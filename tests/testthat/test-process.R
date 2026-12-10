@@ -34,3 +34,21 @@ test_that("axes and passes are detected", {
   expect_true(any(is.na(ps$pass)))
   expect_equal(gait_find_marker(tr, "heel", "left"), "LHEE")
 })
+
+test_that("the pelvis centre bridges single missing markers", {
+  tr <- gait_simulate(n_strides = 3)
+  ref <- gaitR:::.pelvis_centre(tr)
+  nm <- gait_find_marker(tr, "psis", "left")
+  skip_if(is.na(nm))
+  i <- match(nm, gait_point_names(tr))
+  tr$points[10:20, i, ] <- NA
+  pc <- gaitR:::.pelvis_centre(tr)
+  expect_false(anyNA(pc[10:20, ]))
+  expect_equal(pc[1:9, ], ref[1:9, ])
+})
+
+test_that("short overground windows are not taken for treadmill walking", {
+  tr <- gait_simulate(n_strides = 6, speed = 1.3)
+  short <- gait_window(tr, 1, 1.3)
+  expect_false(gait_axes(short)$treadmill)
+})

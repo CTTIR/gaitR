@@ -44,3 +44,38 @@ test_that("the main subject prefix is removed and others are neutral", {
   back <- suppressMessages(gait_read_c3d(f))
   expect_equal(gait_point_names(back), c("LHEE", "RHEE", "SACR", "S2:X"))
 })
+
+test_that("readers keep the file name but never the directory path", {
+  d <- file.path(withr::local_tempdir(), "Patient_Doe_John")
+  dir.create(d)
+  f <- file.path(d, "walk.c3d")
+  file.copy(ext("walk_sim.c3d"), f)
+  tr <- suppressMessages(gait_read_c3d(f))
+  expect_false(any(grepl("Doe", c(tr$provenance$source, gait_history(tr)$details))))
+  expect_true(any(grepl("walk.c3d", gait_history(tr)$details, fixed = TRUE)))
+})
+
+test_that("the C3D writer handles more than 255 points, channels and events", {
+  n <- 50L
+  pts <- array(rnorm(n * 300 * 3), dim = c(n, 300, 3),
+               dimnames = list(NULL, sprintf("M%03d", 1:300), c("x", "y", "z")))
+  an <- matrix(seq_len(n * 2 * 300), ncol = 300, dimnames = list(NULL, sprintf("A%03d", 1:300)))
+  ev <- data.frame(side = rep(c("left", "right"), 150), type = "foot_strike",
+                   time = seq(0, 0.49, length.out = 300))
+  tr <- gait_trial(points = pts, rate = 100, analogs = an, analog_rate = 200, events = ev,
+                   space = "lab", vertical = "z")
+  f <- withr::local_tempfile(fileext = ".c3d")
+  gait_write_c3d(tr, f)
+  back <- suppressMessages(gait_read_c3d(f))
+  expect_equal(dimnames(back$points)[[2]], sprintf("M%03d", 1:300))
+  expect_equal(unname(back$analogs[, 300]), unname(an[, 300]), tolerance = 1e-6)
+  expect_equal(nrow(back$events), 300)
+})
+
+test_that("the C3D writer converts metres to millimetres", {
+  pts <- array(1.5, dim = c(10, 1, 3), dimnames = list(NULL, "M1", c("x", "y", "z")))
+  tr <- gait_trial(points = pts, rate = 100, point_unit = "m", space = "lab", vertical = "z")
+  f <- withr::local_tempfile(fileext = ".c3d")
+  gait_write_c3d(tr, f)
+  expect_equal(unname(suppressMessages(gait_read_c3d(f))$points[1, 1, 1]), 1500)
+})

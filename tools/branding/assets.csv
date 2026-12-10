@@ -35,3 +35,4 @@ gaitR,icon-192.png,pkgdown/favicon/web-app-manifest-192x192.png
 gaitR,icon-512.png,pkgdown/favicon/web-app-manifest-512x512.png
 gaitR,lockup-dark.svg,vignettes/figures/logo-dark.svg
 gaitR,lockup.svg,vignettes/figures/logo.svg
+gaitR,icon-128.png,inst/app/www/gaitR-icon.png

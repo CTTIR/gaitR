@@ -16,18 +16,25 @@ gait_cycles(
 
 \item{stride_time}{Plausible range of stride durations in seconds.}
 
-\item{source}{Which events to use: \code{"auto"} prefers algorithm events and
-falls back to events from the file; or \code{"algorithm"}, \code{"file"}, \code{"user"}.}
+\item{source}{Which events to use: \code{"auto"} takes the first available of
+algorithm, file, force-plate and user events; or name one of them. The
+choice is stored in the column \code{source} and used by
+\code{\link[=gait_spatiotemporal]{gait_spatiotemporal()}}.}
 
 \item{...}{Passed to \code{\link[=gait_passes]{gait_passes()}}.}
 }
 \value{
-The \code{gait_trial} with \code{x$cycles} filled.
+The \code{gait_trial} with \code{x$cycles} filled. When force-plate events
+are present (see \code{\link[=gait_events_forceplate]{gait_events_forceplate()}}), the column \code{force_plate}
+marks cycles whose foot strike lies within 50 ms of a clean plate contact
+of the same foot. Joint moments and powers of inverse-dynamics models such
+as 'Plug-in Gait' are only meaningful in those cycles.
 }
 \description{
 Builds gait cycles (strides) from consecutive foot strikes of the same side
-and checks each cycle: it must lie within one walking pass, last between
-\code{stride_time} seconds, and contain exactly one foot off of the same side.
+and checks each cycle: it must lie within one walking pass, its duration
+must lie within \code{stride_time} (seconds), and it must contain exactly one
+foot off of the same side.
 Opposite-side foot off and foot strike within the cycle are recorded when
 present; they are needed for double support and step parameters.
 }

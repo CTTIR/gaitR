@@ -9,7 +9,8 @@ gait_read_keypoints(
   rate,
   skeleton = c("mediapipe33", "body25", "coco17", "halpe26"),
   image_size = NULL,
-  mirror = FALSE
+  mirror = FALSE,
+  min_confidence = NULL
 )
 }
 \arguments{
@@ -23,6 +24,9 @@ gait_read_keypoints(
 coordinates (as written by 'MediaPipe') to pixels.}
 
 \item{mirror}{Swap sides for mirrored videos.}
+
+\item{min_confidence}{Optional threshold below which samples are set to
+missing; see \code{\link[=gait_keypoints_from_table]{gait_keypoints_from_table()}}.}
 }
 \value{
 A \code{gait_trial} in \code{"image"} space.

@@ -1,5 +1,33 @@
 # gaitR (development version)
 
+* `gait_app()` opens a local 'shiny' app (bound to 127.0.0.1) for the whole
+  chain: example, simulated or uploaded trials, processing settings, events
+  against file and force-plate references, curves with a normative band, Gait
+  Profile Score, spatiotemporal parameters, stick figures, residual analysis,
+  downloads and an R script that reproduces the settings.
+* Example data from Van Criekinge et al. (2023), released under CC0:
+  `vancriekinge_trials` (three trials of an able-bodied adult and of a
+  person after stroke) and `vancriekinge_reference` (mean and SD of 138
+  able-bodied adults, kinetics only from cycles on a force plate).
+* `gait_reference()` builds normative bands from several people, counting
+  each person once; `gait_profile_score()` computes Gait Variable Scores and
+  the Gait Profile Score (Baker et al. 2009); `plot_gait_profile()` draws the
+  Movement Analysis Profile.
+* `gait_compare_events()` matches detected events to a reference (file or
+  force plates) and reports bias, SD and mean absolute error.
+* `gait_cycles()` marks cycles that start on a force plate (`force_plate`),
+  where joint moments and powers are valid.
+* Graphics reworked: clinical panel names and units, mean ± SD bands, events
+  drawn on the heel trajectories with reference tracks, stroboscopic stick
+  figures in walking direction, `plot_residual_cutoff()`, and group
+  comparisons in `plot_spatiotemporal()`. Joint powers use the 'Plug-in
+  Gait' total power component automatically.
+* Readers keep only the file name as provenance, never the directory path.
+* Anthropometry from C3D files is rounded to remove 32-bit float noise;
+  keypoint tables without a valid `rate` give an informative error.
+* `gait_simulate()` places the knee by two-segment inverse kinematics.
+* New article "A tour of gaitR with open data".
+
 * New default event method `"velocity"`: foot strike from heel speed below
   0.35 times the walking speed (after Ghoussayni et al. 2004), foot off after
   Zeni et al. (2008). Validated on Schreiber and Moissenet (2019), 50 adults

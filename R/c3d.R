@@ -128,6 +128,13 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   te <- pg("TRIAL", "ACTUAL_END_FIELD")
   if (!is.null(ts) && length(ts) >= 2L) first <- .u16(ts[1]) + .u16(ts[2]) * 65536
   if (!is.null(te) && length(te) >= 2L) last <- .u16(te[1]) + .u16(te[2]) * 65536
+  # Without a TRIAL group the 16-bit header limits the frame count; POINT:FRAMES
+  # (integer, possibly stored as unsigned 16 bit, or float) may hold more.
+  pf <- pg("POINT", "FRAMES")
+  if (is.null(te) && !is.null(pf) && length(pf) >= 1L && is.finite(pf[1])) {
+    nf <- if (is.integer(pf) && pf[1] < 0) pf[1] + 65536 else pf[1]
+    if (nf > last - first + 1) last <- first + nf - 1
+  }
   n_frames <- as.integer(last - first + 1)
   bytes_val <- if (is_float) 4L else 2L
   per_frame <- n_points * 4L + per_frame_analog * n_analog_ch
@@ -162,8 +169,18 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
     }
     a <- matrix(as.vector(a), nrow = n_analog_ch)
     analogs <- t(a)
-    off <- pg("ANALOG", "OFFSET")
-    sc <- pg("ANALOG", "SCALE")
+    # More than 255 channels continue in OFFSET2, SCALE2, ...
+    more <- function(name) {
+      v <- pg("ANALOG", name)
+      k <- 2L
+      while (!is.null(nxt <- pg("ANALOG", paste0(name, k)))) {
+        v <- c(v, nxt)
+        k <- k + 1L
+      }
+      v
+    }
+    off <- more("OFFSET")
+    sc <- more("SCALE")
     gs <- pg("ANALOG", "GEN_SCALE")
     off <- if (is.null(off)) rep(0, n_analog_ch) else rep_len(off, n_analog_ch)
     sc <- if (is.null(sc)) rep(1, n_analog_ch) else rep_len(sc, n_analog_ch)
@@ -272,6 +289,7 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   person_terms <- character(0)
   subj <- params$SUBJECTS
   if (!is.null(subj)) person_terms <- unique(c(subj$NAMES, subj$LABEL_PREFIXES))
+  person_terms <- c(person_terms, params$EVENT$SUBJECTS, params$ANALYSIS$SUBJECTS)
   person_terms <- sub(":$", "", trimws(person_terms[nzchar(trimws(person_terms))]))
   prefixes <- ifelse(grepl(":", labels), sub(":.*$", "", labels), "")
   person_terms <- unique(c(person_terms, prefixes[nzchar(prefixes)]))
@@ -293,8 +311,8 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   for (tp in list(c("ANGLES", "angle", "deg"), c("FORCES", "force", "N/kg"),
                   c("MOMENTS", "moment", "Nmm/kg"), c("POWERS", "power", "W/kg"),
                   c("SCALARS", "scalar", ""))) {
-    labs <- pu[[tp[1]]]
-    if (is.null(labs)) next
+    labs <- .c3d_labels(params, "POINT", tp[1], 0L)
+    if (!length(labs)) next
     hit <- sub("^.*:", "", labels) %in% sub("^.*:", "", trimws(labs))
     types[hit] <- tp[2]
     unit_par <- pu[[paste0(sub("S$", "", tp[1]), "_UNITS")]]
@@ -337,10 +355,10 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
                    point_unit = units, analogs = analogs,
                    analog_rate = obj$analog_rate, analog_unit = a_units,
                    events = events, space = "lab", vertical = NA_character_,
-                   start_time = start_time, meta = meta, source = path)
+                   start_time = start_time, meta = meta, source = .source_label(path))
   tr$events$frame <- .time_to_frame(tr, tr$events$time)
   if (keep_parameters) {
-    if (identifiers == "drop") params <- .c3d_strip_identifiers(params)
+    if (identifiers == "drop") params <- .c3d_strip_identifiers(params, person_terms)
     tr$provenance$c3d_parameters <- params
   }
   tr$provenance$md5 <- unname(tools::md5sum(path))
@@ -348,6 +366,9 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
     "<removed>" else basename(path)
   if (identifiers == "drop" && length(person_terms)) {
     tr$provenance$source <- "<c3d file, identifiers removed>"
+    lg <- tr$provenance$log
+    lg$details[lg$step == "create"] <- "source = <c3d file, identifiers removed>"
+    tr$provenance$log <- lg
     cli::cli_inform(c(i = "Removed person identifiers from {.file {basename(path)}}.",
                       " " = "Use {.code identifiers = \"keep\"} to retain them."),
                     .frequency = "once", .frequency_id = "gaitR_c3d_identifiers")
@@ -361,17 +382,32 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   any(vapply(terms, function(t) grepl(t, s, fixed = TRUE, ignore.case = FALSE), logical(1)))
 }
 
-.c3d_strip_identifiers <- function(params) {
+# Removes person identifiers from C3D parameters: the subject name groups,
+# "Name:" prefixes of labels and model outputs, and every occurrence of a
+# known person term in any text parameter.
+.c3d_strip_identifiers <- function(params, terms = character(0)) {
+  terms <- unique(c(terms, params$SUBJECTS$NAMES, params$SUBJECTS$LABEL_PREFIXES,
+                    params$EVENT$SUBJECTS, params$ANALYSIS$SUBJECTS))
+  terms <- sub(":$", "", trimws(terms))
+  terms <- terms[nchar(terms) >= 3L]
+  terms <- terms[order(-nchar(terms))]
   if (!is.null(params$SUBJECTS)) {
     params$SUBJECTS$NAMES <- NULL
     params$SUBJECTS$LABEL_PREFIXES <- NULL
   }
+  params$EVENT$SUBJECTS <- NULL
+  params$ANALYSIS$SUBJECTS <- NULL
+  point_lists <- c("ANGLES", "FORCES", "MOMENTS", "POWERS", "SCALARS", "MODELED_MARKERS",
+                   "REACTIONS")
   for (g in names(params)) {
     for (p in names(params[[g]])) {
       v <- params[[g]][[p]]
-      if (is.character(v) && grepl("LABELS|DESCRIPTIONS", p)) {
-        params[[g]][[p]] <- sub("^.*:", "", v)
+      if (!is.character(v)) next
+      if (grepl("LABELS|DESCRIPTIONS", p) || (g == "POINT" && sub("[0-9]+$", "", p) %in% point_lists)) {
+        v <- sub("^[^:]*:", "", v)
       }
+      for (t in terms) v <- gsub(t, "<removed>", v, fixed = TRUE)
+      params[[g]][[p]] <- v
     }
   }
   params
@@ -395,7 +431,9 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   keep <- intersect(names(pr), c("HEIGHT", "BODYMASS", "LEFTLEGLENGTH", "RIGHTLEGLENGTH",
                                  "LEFTKNEEWIDTH", "RIGHTKNEEWIDTH", "LEFTANKLEWIDTH",
                                  "RIGHTANKLEWIDTH"))
-  out <- lapply(pr[keep], function(v) as.numeric(v[1]))
+  # Values are stored as 32-bit floats: round away the conversion noise
+  # (79.3000030517578 -> 79.3).
+  out <- lapply(pr[keep], function(v) signif(as.numeric(v[1]), 6))
   names(out) <- tolower(names(out))
   out
 }
@@ -497,7 +535,10 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
 #'
 #' Writes points, analog channels and events to an Intel floating point C3D
 #' file that common software (for example 'Vicon Nexus', 'Mokka', 'ezc3d',
-#' 'c3dr') can open. Person names are never written.
+#' 'c3dr') can open. Person names are never written. Marker coordinates in
+#' metres or centimetres are converted to millimetres; lists of more than 255
+#' labels, channels or events continue in `LABELS2`, `LABELS3`, ... as usual
+#' in C3D.
 #'
 #' @param x A `gait_trial` in `"lab"` space.
 #' @param path Output file path.
@@ -512,6 +553,11 @@ gait_write_c3d <- function(x, path) {
   validate_gait_trial(x)
   if (x$space != "lab") cli::cli_abort("Only {.val lab} space trials can be written to C3D.")
   pts <- x$points
+  if (!is.null(pts)) {
+    to_mm <- c(m = 1000, cm = 10, mm = 1)[tolower(x$point_info$unit)]
+    conv <- x$point_info$type %in% c("marker", "keypoint") & !is.na(to_mm) & to_mm != 1
+    for (j in which(conv)) pts[, j, ] <- pts[, j, ] * to_mm[j]
+  }
   n_frames <- gait_n_frames(x)
   n_points <- dim(pts)[2]
   labels <- dimnames(pts)[[2]]
@@ -531,27 +577,41 @@ gait_write_c3d <- function(x, path) {
     P[[length(P) + 1L]] <<- list(group = group, name = name, type = type, value = value,
                                  dims = dims)
   }
+  # C3D dimensions are single bytes: longer lists continue in NAME2, NAME3, ...
+  add_chunked <- function(group, name, type, value) {
+    idx <- split(seq_along(value), ceiling(seq_along(value) / 255))
+    for (k in seq_along(idx)) {
+      add(group, if (k == 1L) name else paste0(name, k), type, value[idx[[k]]],
+          dims = if (type != -1L) length(idx[[k]]) else NULL)
+    }
+  }
   add("POINT", "USED", 2L, n_points)
-  add("POINT", "FRAMES", 2L, min(n_frames, 32767L))
+  # Up to 65535 frames as unsigned 16-bit integer (stored signed), beyond as
+  # float, as 'ezc3d' and 'Vicon Nexus' do.
+  if (n_frames <= 65535L) {
+    add("POINT", "FRAMES", 2L, if (n_frames > 32767L) n_frames - 65536L else n_frames)
+  } else {
+    add("POINT", "FRAMES", 4L, n_frames)
+  }
   add("POINT", "DATA_START", 2L, 0L)
   add("POINT", "SCALE", 4L, -1)
   add("POINT", "RATE", 4L, x$rate)
   add("POINT", "UNITS", -1L, "mm")
-  if (n_points) add("POINT", "LABELS", -1L, labels)
+  if (n_points) add_chunked("POINT", "LABELS", -1L, labels)
   for (tp in list(c("angle", "ANGLES"), c("force", "FORCES"), c("moment", "MOMENTS"),
                   c("power", "POWERS"), c("scalar", "SCALARS"))) {
-    if (length(by_type(tp[1]))) add("POINT", tp[2], -1L, by_type(tp[1]))
+    if (length(by_type(tp[1]))) add_chunked("POINT", tp[2], -1L, by_type(tp[1]))
   }
   add("ANALOG", "USED", 2L, n_ch)
   add("ANALOG", "RATE", 4L, if (n_ch) x$analog_rate else x$rate)
   add("ANALOG", "GEN_SCALE", 4L, 1)
   if (n_ch) {
-    add("ANALOG", "LABELS", -1L, colnames(an))
-    add("ANALOG", "SCALE", 4L, rep(1, n_ch))
-    add("ANALOG", "OFFSET", 2L, rep(0L, n_ch))
+    add_chunked("ANALOG", "LABELS", -1L, colnames(an))
+    add_chunked("ANALOG", "SCALE", 4L, rep(1, n_ch))
+    add_chunked("ANALOG", "OFFSET", 2L, rep(0L, n_ch))
     au <- x$analog_info$unit
     au[!nzchar(au)] <- " "
-    add("ANALOG", "UNITS", -1L, au)
+    add_chunked("ANALOG", "UNITS", -1L, au)
   }
   add("TRIAL", "ACTUAL_START_FIELD", 2L, .split_u32(first))
   add("TRIAL", "ACTUAL_END_FIELD", 2L, .split_u32(last))
@@ -560,10 +620,14 @@ gait_write_c3d <- function(x, path) {
     ctx <- c(left = "Left", right = "Right", none = "General")[ev$side]
     lab <- vapply(ev$type, .event_label, character(1))
     add("EVENT", "USED", 2L, nrow(ev))
-    add("EVENT", "CONTEXTS", -1L, unname(ctx))
-    add("EVENT", "LABELS", -1L, unname(lab))
+    add_chunked("EVENT", "CONTEXTS", -1L, unname(ctx))
+    add_chunked("EVENT", "LABELS", -1L, unname(lab))
     tm <- rbind(floor(ev$time / 60), ev$time - floor(ev$time / 60) * 60)
-    add("EVENT", "TIMES", 4L, as.vector(tm), dims = c(2L, nrow(ev)))
+    idx <- split(seq_len(nrow(ev)), ceiling(seq_len(nrow(ev)) / 255))
+    for (k in seq_along(idx)) {
+      add("EVENT", if (k == 1L) "TIMES" else paste0("TIMES", k), 4L,
+          as.vector(tm[, idx[[k]], drop = FALSE]), dims = c(2L, length(idx[[k]])))
+    }
   }
   add("MANUFACTURER", "COMPANY", -1L, "gaitR")
   add("MANUFACTURER", "SOFTWARE", -1L, paste("gaitR", utils::packageVersion("gaitR")))
@@ -650,6 +714,7 @@ gait_write_c3d <- function(x, path) {
   nm <- charToRaw(p$name)
   if (p$type == -1L) {
     s <- as.character(p$value)
+    s <- vapply(s, function(z) rawToChar(utils::head(charToRaw(z), 255L)), "", USE.NAMES = FALSE)
     w <- max(1L, nchar(s, type = "bytes"))
     data <- do.call(c, lapply(s, function(z) {
       b <- charToRaw(z)
@@ -658,11 +723,15 @@ gait_write_c3d <- function(x, path) {
     dims <- c(w, length(s))
   } else if (p$type == 2L) {
     data <- writeBin(as.integer(p$value), raw(), size = 2L, endian = "little")
-    dims <- if (length(p$value) > 1L) length(p$value) else integer(0)
+    dims <- if (!is.null(p$dims)) p$dims else if (length(p$value) > 1L) length(p$value) else
+      integer(0)
   } else {
     data <- writeBin(as.double(p$value), raw(), size = 4L, endian = "little")
     dims <- if (!is.null(p$dims)) p$dims else if (length(p$value) > 1L) length(p$value) else
       integer(0)
+  }
+  if (any(dims > 255L)) {
+    cli::cli_abort("C3D parameter {.field {p$name}} is too long ({max(dims)} entries).")
   }
   rest <- c(writeBin(as.integer(p$type), raw(), size = 1L), as.raw(length(dims)),
             as.raw(dims), data, as.raw(0))

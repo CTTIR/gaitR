@@ -28,7 +28,9 @@ gait_to_python <- function(x, convert = FALSE) {
   d <- list(points = unname(x$points), names = gait_point_names(x),
             types = x$point_info$type, units = x$point_info$unit, rate = x$rate,
             start_time = x$start_time, space = x$space,
-            events = list(side = x$events$side, type = x$events$type, time = x$events$time))
+            vertical = x$vertical, meta = x$meta,
+            events = list(side = x$events$side, type = x$events$type, time = x$events$time,
+                          source = x$events$source, method = x$events$method))
   if (!is.null(x$confidence)) d$confidence <- unname(x$confidence)
   if (!is.null(x$signals)) {
     d$signals <- unname(x$signals)
@@ -59,8 +61,11 @@ gait_from_python <- function(data) {
   }
   ev <- data$events
   if (!is.null(ev) && length(ev$time)) {
+    # Events keep their source (file, algorithm, ...) so that gait_cycles()
+    # can select them; events created in Python count as user events.
+    src <- if (length(ev$source)) unlist(ev$source) else "user"
     ev <- data.frame(side = unlist(ev$side), type = unlist(ev$type), time = unlist(ev$time),
-                     source = "python")
+                     source = src, method = if (length(ev$method)) unlist(ev$method) else "python")
   } else ev <- NULL
   space <- data$space %||% "lab"
   conf <- data$confidence
@@ -70,6 +75,7 @@ gait_from_python <- function(data) {
                      "marker"),
                    point_unit = if (is.null(data$units)) NULL else unlist(data$units),
                    confidence = conf, signals = sig, events = ev, space = space,
+                   vertical = data$vertical %||% NA_character_, meta = data$meta %||% list(),
                    start_time = as.numeric(data$start_time %||% 0), source = "python")
   tr$events$frame <- .time_to_frame(tr, tr$events$time)
   tr

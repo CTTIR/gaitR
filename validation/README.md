@@ -3,6 +3,9 @@
 Scripts in this folder check gaitR against open reference datasets. The data
 are downloaded on demand into `validation/data/` and results are written to
 `validation/output/`; neither is part of the repository or the package.
+All tables below were last re-run on 10 December 2026, after the pelvis
+centre was made robust to single missing markers; detection rates rose
+slightly at the slowest speeds, other values changed by tenths.
 
 ```sh
 Rscript validation/schreiber2019.R
@@ -38,9 +41,8 @@ window.
 
 | Method | Event | Speed | n | Detected % | Bias ms | SD ms | MAE ms | Within 20 ms % | Extra |
 |---|---|---|---|---|---|---|---|---|---|
-trials: 1143  subjects: 50 
-| velocity | foot off | all | 1473 | 97.5 | -23.4 | 24.2 | 24.9 | 54.9 | 1 |
-| velocity | foot off | C1 | 315 | 88.3 | -55.9 | 26.1 | 56.1 | 6.8 | 1 |
+| velocity | foot off | all | 1473 | 98.7 | -23.6 | 24.2 | 25.1 | 54.5 | 1 |
+| velocity | foot off | C1 | 315 | 94.0 | -55.0 | 26.1 | 55.2 | 7.4 | 1 |
 | velocity | foot off | C2 | 294 | 100.0 | -29.6 | 17.7 | 30.2 | 30.6 | 0 |
 | velocity | foot off | C3 | 282 | 100.0 | -15.4 | 11.5 | 16.3 | 64.9 | 0 |
 | velocity | foot off | C4 | 303 | 100.0 | -11.2 | 11.7 | 13.0 | 76.6 | 0 |
@@ -57,8 +59,8 @@ trials: 1143  subjects: 50
 | oconnor | foot off | C3 | 282 | 100.0 | -36.9 | 13.0 | 36.9 | 9.9 | 169 |
 | oconnor | foot off | C4 | 303 | 100.0 | -33.0 | 13.2 | 33.1 | 14.5 | 141 |
 | oconnor | foot off | C5 | 279 | 100.0 | -27.1 | 11.4 | 27.2 | 26.2 | 66 |
-| velocity | foot strike | all | 982 | 97.8 | -4.7 | 22.6 | 16.3 | 70.1 | 1 |
-| velocity | foot strike | C1 | 210 | 89.5 | -23.5 | 32.7 | 30.6 | 39.4 | 1 |
+| velocity | foot strike | all | 982 | 98.3 | -4.8 | 22.8 | 16.4 | 69.9 | 1 |
+| velocity | foot strike | C1 | 210 | 91.9 | -23.4 | 33.0 | 30.8 | 39.4 | 1 |
 | velocity | foot strike | C2 | 196 | 100.0 | -12.7 | 19.1 | 19.1 | 55.1 | 0 |
 | velocity | foot strike | C3 | 188 | 100.0 | +1.1 | 14.4 | 11.5 | 83.0 | 0 |
 | velocity | foot strike | C4 | 202 | 100.0 | +3.6 | 12.5 | 10.2 | 86.6 | 0 |
@@ -117,17 +119,17 @@ Rscript validation/vancriekinge2023.R
 
 | Method | Event | Group | n | Detected % | Bias ms | SD ms | MAE ms | Within 20 ms % | Extra |
 |---|---|---|---|---|---|---|---|---|---|
-| velocity | foot off | healthy | 2403 | 98.5 | +0.3 | 15.3 | 11.0 | 85.5 | 19 |
-| velocity | foot off | stroke | 1117 | 89.3 | -17.9 | 29.3 | 27.2 | 45.0 | 11 |
-| zeni | foot off | healthy | 2403 | 98.5 | +0.3 | 15.3 | 11.0 | 85.5 | 20 |
+| velocity | foot off | healthy | 2403 | 99.0 | +0.2 | 15.3 | 11.1 | 85.5 | 21 |
+| velocity | foot off | stroke | 1117 | 89.5 | -17.9 | 29.3 | 27.2 | 45.0 | 11 |
+| zeni | foot off | healthy | 2403 | 99.0 | +0.2 | 15.3 | 11.1 | 85.5 | 23 |
 | zeni | foot off | stroke | 1117 | 89.5 | -17.9 | 29.3 | 27.2 | 45.0 | 42 |
-| oconnor | foot off | healthy | 2403 | 99.2 | -12.2 | 16.9 | 17.2 | 63.3 | 759 |
+| oconnor | foot off | healthy | 2403 | 99.4 | -12.2 | 16.9 | 17.2 | 63.2 | 763 |
 | oconnor | foot off | stroke | 1117 | 89.7 | -27.7 | 31.3 | 33.3 | 35.8 | 138 |
-| velocity | foot strike | healthy | 2422 | 97.6 | -0.4 | 19.9 | 13.3 | 80.4 | 19 |
-| velocity | foot strike | stroke | 1111 | 91.8 | +0.9 | 38.7 | 27.4 | 52.5 | 11 |
-| zeni | foot strike | healthy | 2422 | 97.5 | -45.4 | 19.9 | 46.2 | 5.8 | 20 |
+| velocity | foot strike | healthy | 2422 | 98.3 | -0.5 | 20.0 | 13.4 | 80.3 | 21 |
+| velocity | foot strike | stroke | 1111 | 91.9 | +0.9 | 38.7 | 27.3 | 52.6 | 11 |
+| zeni | foot strike | healthy | 2422 | 98.1 | -45.6 | 19.9 | 46.4 | 5.7 | 23 |
 | zeni | foot strike | stroke | 1111 | 87.5 | -51.9 | 38.5 | 54.7 | 15.1 | 42 |
-| oconnor | foot strike | healthy | 2422 | 95.4 | +0.4 | 18.9 | 12.8 | 81.8 | 759 |
+| oconnor | foot strike | healthy | 2422 | 95.7 | +0.4 | 18.9 | 12.8 | 81.7 | 763 |
 | oconnor | foot strike | stroke | 1111 | 53.2 | -35.6 | 39.3 | 40.6 | 37.2 | 138 |
 
 **Findings.**
@@ -216,27 +218,27 @@ Rscript validation/bertaux2022.R
 | Method | Event | Group | n | Detected % | Bias ms | SD ms | MAE ms | Within 20 ms % |
 |---|---|---|---|---|---|---|---|---|
 | velocity | foot off | healthy | 1508 | 99.5 | +4.1 | 10.8 | 8.2 | 94.7 |
-| velocity | foot off | hip OA after THA | 1224 | 99.7 | -1.8 | 14.3 | 9.7 | 90.8 |
-| velocity | foot off | hip OA before THA | 1349 | 99.7 | +0.0 | 17.6 | 11.5 | 86.5 |
-| zeni | foot off | healthy | 1508 | 99.5 | +4.1 | 10.8 | 8.2 | 94.7 |
-| zeni | foot off | hip OA after THA | 1224 | 99.7 | -1.8 | 14.3 | 9.7 | 90.8 |
-| zeni | foot off | hip OA before THA | 1349 | 99.7 | +0.0 | 17.6 | 11.5 | 86.5 |
+| velocity | foot off | hip OA after THA | 1224 | 99.8 | -1.9 | 14.2 | 9.6 | 90.8 |
+| velocity | foot off | hip OA before THA | 1349 | 99.3 | +0.0 | 17.6 | 11.4 | 86.6 |
+| zeni | foot off | healthy | 1508 | 99.6 | +4.2 | 10.9 | 8.2 | 94.7 |
+| zeni | foot off | hip OA after THA | 1224 | 99.8 | -1.9 | 14.2 | 9.6 | 90.8 |
+| zeni | foot off | hip OA before THA | 1349 | 99.3 | +0.0 | 17.6 | 11.4 | 86.6 |
 | oconnor | foot off | healthy | 1508 | 99.9 | -21.0 | 14.6 | 21.8 | 44.4 |
 | oconnor | foot off | hip OA after THA | 1224 | 99.8 | -26.9 | 17.9 | 27.9 | 32.7 |
-| oconnor | foot off | hip OA before THA | 1349 | 99.6 | -26.5 | 19.9 | 28.0 | 35.0 |
+| oconnor | foot off | hip OA before THA | 1349 | 99.3 | -26.5 | 19.9 | 28.0 | 35.0 |
 | velocity | foot strike | healthy | 1518 | 99.8 | +4.5 | 17.3 | 11.4 | 85.7 |
-| velocity | foot strike | hip OA after THA | 1225 | 99.7 | +4.8 | 20.1 | 14.2 | 77.6 |
-| velocity | foot strike | hip OA before THA | 1350 | 99.6 | +4.9 | 21.0 | 14.8 | 76.7 |
-| zeni | foot strike | healthy | 1518 | 99.9 | -42.9 | 18.0 | 44.7 | 2.3 |
+| velocity | foot strike | hip OA after THA | 1225 | 99.8 | +4.8 | 20.1 | 14.2 | 77.7 |
+| velocity | foot strike | hip OA before THA | 1350 | 99.7 | +4.9 | 21.0 | 14.8 | 76.7 |
+| zeni | foot strike | healthy | 1518 | 99.9 | -42.8 | 18.1 | 44.6 | 2.3 |
 | zeni | foot strike | hip OA after THA | 1225 | 99.8 | -42.0 | 21.4 | 43.7 | 7.0 |
-| zeni | foot strike | hip OA before THA | 1350 | 99.8 | -42.7 | 23.0 | 44.5 | 9.3 |
+| zeni | foot strike | hip OA before THA | 1350 | 99.9 | -42.7 | 23.0 | 44.5 | 9.3 |
 | oconnor | foot strike | healthy | 1518 | 78.9 | +12.2 | 16.2 | 13.8 | 80.1 |
 | oconnor | foot strike | hip OA after THA | 1225 | 72.7 | +5.8 | 16.3 | 12.5 | 81.7 |
-| oconnor | foot strike | hip OA before THA | 1350 | 78.7 | +2.8 | 17.8 | 12.3 | 84.1 |
+| oconnor | foot strike | hip OA before THA | 1350 | 78.7 | +2.7 | 17.7 | 12.3 | 84.2 |
 
 **Findings.** With the force plate as reference, the default method timed
 foot strike with +4.5 to +4.9 ms bias in all three groups (MAE 11–15 ms) and
-foot off with -1.8 to +4.1 ms (MAE 8–12 ms); Zeni foot strike was 42–43 ms
+foot off with -1.9 to +4.2 ms (MAE 8–11 ms); Zeni foot strike was 42–43 ms
 early. The algorithmic events stored in the files lie about 26 ms before the
 plate contact (the default method is +31 ms against them, but +5 ms against
 the plates), which is why they were not used as the reference.

@@ -32,8 +32,10 @@
 #'
 #' All methods lose accuracy at very slow walking (below about 0.4 m/s).
 #'
-#' Events detected by an earlier call with the same method are replaced; events
-#' read from the file are kept unless `replace = TRUE`.
+#' Events detected by an earlier call (with any method) are replaced, so the
+#' algorithm events of a trial always come from one method; to compare
+#' methods, run them on copies of the trial. Events read from the file and
+#' derived from force plates are kept unless `replace = TRUE`.
 #'
 #' @param x A `gait_trial`.
 #' @param method Detection method.
@@ -45,7 +47,8 @@
 #' @param replace Remove all existing events (including those from the file)
 #'   first.
 #' @param threshold For `method = "velocity"`: heel speed at foot strike as a
-#'   fraction of the walking speed.
+#'   fraction of the walking speed (values below 5), or as an absolute speed
+#'   in mm/s (values of 5 and above).
 #' @param ... Passed to [gait_passes()].
 #' @return The `gait_trial` with events (`source = "algorithm"`).
 #' @references
@@ -107,7 +110,7 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
   if (replace) {
     old <- .empty_events()
   } else {
-    old <- old[!(old$source == "algorithm" & old$method %in% method & old$side %in% sides), ]
+    old <- old[!(old$source == "algorithm" & old$side %in% sides), ]
   }
   if (!is.null(new)) {
     new_ev <- tibble::tibble(side = new$side, type = new$type,
@@ -150,8 +153,9 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
 
 # Foot velocity refinement (after Ghoussayni et al. 2004): Zeni events give
 # the search windows; foot strike is the first frame in which the sagittal
-# heel speed falls below `threshold` times the walking speed, foot off the
-# last frame before the toe speed rises above it.
+# heel speed falls below `threshold` times the walking speed (interpolated
+# between frames). Foot off is kept from the Zeni method, which agreed better
+# with force plates in the validation.
 .events_velocity <- function(h, t, pel, ax, passes, rate, min_stride_time, threshold) {
   z <- .events_zeni(h, t, pel, ax, passes, rate, min_stride_time)
   pa <- ax$progression
@@ -163,7 +167,6 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
     sqrt(vx^2 + vz^2)
   }
   hs <- sp(h)
-  ts <- sp(t)
   pv <- abs(.deriv(.smooth(pel[, pa], k), 1 / rate))
   mask <- .pass_mask(passes)
   walk <- stats::median(pv[mask], na.rm = TRUE)
@@ -172,30 +175,19 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
   n <- length(hs)
   w_before <- round(0.10 * rate)
   w_after <- round(0.25 * rate)
-  refine <- function(i, type) {
+  refine <- function(i) {
     i0 <- floor(i)
-    if (type == "foot_strike") {
-      idx <- max(1L, i0 - w_before):min(n, i0 + w_after)
-      hit <- idx[which(hs[idx] < thr)]
-      if (!length(hit)) return(NA_real_)
-      j <- hit[1]
-      if (j > 1L && is.finite(hs[j - 1L]) && hs[j - 1L] != hs[j]) {
-        j <- j - 1 + (hs[j - 1L] - thr) / (hs[j - 1L] - hs[j])
-      }
-      j
-    } else {
-      idx <- max(1L, i0 - w_after):min(n, i0 + w_before)
-      hit <- idx[which(ts[idx] < thr)]
-      if (!length(hit)) return(NA_real_)
-      j <- hit[length(hit)]
-      if (j < n && is.finite(ts[j + 1L]) && ts[j + 1L] != ts[j]) {
-        j <- j + (thr - ts[j]) / (ts[j + 1L] - ts[j])
-      }
-      j
+    idx <- max(1L, i0 - w_before):min(n, i0 + w_after)
+    hit <- idx[which(hs[idx] < thr)]
+    if (!length(hit)) return(NA_real_)
+    j <- hit[1]
+    if (j > 1L && is.finite(hs[j - 1L]) && hs[j - 1L] != hs[j]) {
+      j <- j - 1 + (hs[j - 1L] - thr) / (hs[j - 1L] - hs[j])
     }
+    max(1, j)
   }
   fs <- z$type == "foot_strike"
-  if (any(fs)) z$index[fs] <- as.numeric(mapply(refine, z$index[fs], z$type[fs]))
+  if (any(fs)) z$index[fs] <- vapply(z$index[fs], refine, numeric(1))
   z[is.finite(z$index), , drop = FALSE]
 }
 
@@ -239,17 +231,24 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
 #' Segment gait cycles
 #'
 #' Builds gait cycles (strides) from consecutive foot strikes of the same side
-#' and checks each cycle: it must lie within one walking pass, last between
-#' `stride_time` seconds, and contain exactly one foot off of the same side.
+#' and checks each cycle: it must lie within one walking pass, its duration
+#' must lie within `stride_time` (seconds), and it must contain exactly one
+#' foot off of the same side.
 #' Opposite-side foot off and foot strike within the cycle are recorded when
 #' present; they are needed for double support and step parameters.
 #'
 #' @param x A `gait_trial` with events (see [gait_detect_events()]).
 #' @param stride_time Plausible range of stride durations in seconds.
-#' @param source Which events to use: `"auto"` prefers algorithm events and
-#'   falls back to events from the file; or `"algorithm"`, `"file"`, `"user"`.
+#' @param source Which events to use: `"auto"` takes the first available of
+#'   algorithm, file, force-plate and user events; or name one of them. The
+#'   choice is stored in the column `source` and used by
+#'   [gait_spatiotemporal()].
 #' @param ... Passed to [gait_passes()].
-#' @return The `gait_trial` with `x$cycles` filled.
+#' @return The `gait_trial` with `x$cycles` filled. When force-plate events
+#'   are present (see [gait_events_forceplate()]), the column `force_plate`
+#'   marks cycles whose foot strike lies within 50 ms of a clean plate contact
+#'   of the same foot. Joint moments and powers of inverse-dynamics models such
+#'   as 'Plug-in Gait' are only meaningful in those cycles.
 #' @export
 #' @examples
 #' tr <- gait_detect_events(gait_simulate(n_strides = 5))
@@ -260,11 +259,14 @@ gait_cycles <- function(x, stride_time = c(0.6, 2.5),
   source <- match.arg(source)
   ev <- x$events
   if (source == "auto") {
-    source <- if (any(ev$source == "algorithm")) "algorithm" else
-      if (any(ev$source == "file")) "file" else "user"
+    have <- intersect(c("algorithm", "file", "forceplate", "user"), ev$source)
+    source <- if (length(have)) have[1] else "algorithm"
   }
   ev <- ev[ev$source == source & ev$type %in% c("foot_strike", "foot_off"), ]
-  if (!nrow(ev)) cli::cli_abort("No foot strike/foot off events; run {.fn gait_detect_events} first.")
+  if (!nrow(ev)) {
+    cli::cli_abort(c("No foot strike/foot off events from source {.val {source}}.",
+                     i = "Run {.fn gait_detect_events} or choose another {.arg source}."))
+  }
   passes <- tryCatch(gait_passes(x, ...), error = function(e) NULL)
   pass_at <- function(tm) {
     if (is.null(passes)) return(1L)
@@ -305,6 +307,12 @@ gait_cycles <- function(x, stride_time = c(0.6, 2.5),
     cyc <- cyc[order(cyc$side, cyc$start_time), ]
     cyc$cycle <- stats::ave(seq_len(nrow(cyc)), cyc$side, FUN = seq_along)
   }
+  fp <- x$events[x$events$source == "forceplate" & x$events$type == "foot_strike", ]
+  if (nrow(fp) && nrow(cyc)) {
+    cyc$force_plate <- vapply(seq_len(nrow(cyc)), function(i)
+      any(fp$side == cyc$side[i] & abs(fp$time - cyc$start_time[i]) < 0.05), logical(1))
+  }
+  cyc$source <- rep(source, nrow(cyc))
   x$cycles <- cyc
   .log_step(x, "cycles", sprintf("source = %s, cycles = %d, valid = %d", source, nrow(cyc),
                                  sum(cyc$valid)))
@@ -375,7 +383,7 @@ gait_normalise <- function(x, variables = NULL, n = 101L, include_invalid = FALS
 }
 
 .variable_side <- function(v) {
-  if (grepl("^L[A-Z]|_l$|_left$|^left_|^l_", v)) return("left")
-  if (grepl("^R[A-Z]|_r$|_right$|^right_|^r_", v)) return("right")
+  if (grepl("^L[A-Z]|_l$|_left$|_left_|^left_|^l_", v)) return("left")
+  if (grepl("^R[A-Z]|_r$|_right$|_right_|^right_|^r_", v)) return("right")
   NA_character_
 }

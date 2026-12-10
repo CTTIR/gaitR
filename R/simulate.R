@@ -170,9 +170,25 @@ gait_simulate <- function(n_strides = 6, speed = 1.3, cadence = 110, rate = 100,
   list(hip = hip, knee = knee, ankle = ankle)
 }
 
+# Knee from hip and ankle with rigid thigh and shank (two-link inverse
+# kinematics, knee anterior); a leg longer than both segments stays straight.
+.sim_knee <- function(hx, hz, ax, az, thigh = 460, shank = 450) {
+  dx <- ax - hx
+  dz <- az - hz
+  d <- pmax(sqrt(dx^2 + dz^2), 1e-6)
+  ux <- dx / d
+  uz <- dz / d
+  dd <- pmin(d, thigh + shank)
+  a <- (thigh^2 - shank^2 + dd^2) / (2 * dd)
+  h <- sqrt(pmax(thigh^2 - a^2, 0))
+  a <- ifelse(d > thigh + shank, d * thigh / (thigh + shank), a)
+  cbind(hx + a * ux - h * uz, hz + a * uz + h * ux)
+}
+
 .sim_pass <- function(tt, d, origin, L, stride_t, stance, foot, w, asymmetry) {
   n <- length(tt)
-  pel_x <- (tt / stride_t * L) - 0.25 * L
+  # Hip joint centre (pelvis + 40 mm) above the ankle (heel + 50 mm) at mid-stance.
+  pel_x <- (tt / stride_t * L) - stance / 2 * L - foot + 50 - 40
   pel_z <- 950 + 12 * cos(4 * pi * tt / stride_t)
   pel_y <- 15 * sin(2 * pi * tt / stride_t)
   st_r <- min(0.75, stance * (1 + asymmetry))
@@ -194,8 +210,9 @@ gait_simulate <- function(n_strides = 6, speed = 1.3, cadence = 110, rate = 100,
     ankle_z <- hz + 50
     hip_x <- pel_x + 40
     hip_z <- pel_z - 80
-    knee_x <- (hip_x + ankle_x) / 2 + 60
-    knee_z <- (hip_z + ankle_z) / 2
+    kn <- .sim_knee(hip_x, hip_z, ankle_x, ankle_z)
+    knee_x <- kn[, 1]
+    knee_z <- kn[, 2]
     m[, 5 + j, ] <- put(knee_x, ml(side) * 1.1, knee_z)
     m[, 7 + j, ] <- put(ankle_x, ml(side) * 1.2, ankle_z)
     m[, 9 + j, ] <- put(hx, ml(side), hz)

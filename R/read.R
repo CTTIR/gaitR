@@ -22,8 +22,8 @@ gait_read <- function(path, format = NULL, ...) {
     if (ext == "csv" && length(hit) > 1L) {
       first <- trimws(sub("^\ufeff", "", readLines(path, n = 40L, warn = FALSE)))
       first <- sub(",+$", "", first)
-      hit <- if (any(first %in% c("Trajectories", "Model Outputs", "Devices", "Events",
-                                  "Joints", "Segments"))) "vicon_csv" else "keypoints"
+      nexus <- c("Trajectories", "Model Outputs", "Devices", "Events", "Joints", "Segments")
+      hit <- if (any(tolower(first) %in% tolower(nexus))) "vicon_csv" else "keypoints"
     }
     if (!length(hit)) {
       cli::cli_abort(c("No reader for {.file {basename(path)}}.",

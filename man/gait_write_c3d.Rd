@@ -17,7 +17,10 @@ gait_write_c3d(x, path)
 \description{
 Writes points, analog channels and events to an Intel floating point C3D
 file that common software (for example 'Vicon Nexus', 'Mokka', 'ezc3d',
-'c3dr') can open. Person names are never written.
+'c3dr') can open. Person names are never written. Marker coordinates in
+metres or centimetres are converted to millimetres; lists of more than 255
+labels, channels or events continue in \code{LABELS2}, \code{LABELS3}, ... as usual
+in C3D.
 }
 \examples{
 tr <- gait_simulate(n_strides = 3)

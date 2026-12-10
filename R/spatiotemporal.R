@@ -1,8 +1,10 @@
 #' Spatiotemporal gait parameters
 #'
 #' Computes temporal and spatial parameters for every valid gait cycle.
-#' Spatial parameters use the heel position at foot strike, measured along the
-#' walking direction (lengths) and perpendicular to it (width). They need 3D
+#' Spatial parameters use the heel position at foot strike in the horizontal
+#' plane. The walking direction of each stride is the line between the two
+#' foot strikes of the same foot, so the results do not depend on how the
+#' walkway is aligned with the laboratory axes. They need 3D
 #' data walked over ground; for treadmill trials pass `treadmill_speed`, for
 #' image space trials only temporal parameters are returned.
 #'
@@ -15,11 +17,16 @@
 #'   plus terminal (foot strike of the other side to foot off of S), in percent;
 #' * step time: time from the preceding foot strike of the other side to the
 #'   foot strike of S;
-#' * stride length: progression of S's heel between its consecutive foot
-#'   strikes; speed = stride length / stride time;
-#' * step length and step width: distance along and across the walking
-#'   direction between the other heel at its preceding foot strike and S's
-#'   heel at foot strike.
+#' * stride length: horizontal distance of S's heel between its consecutive
+#'   foot strikes; speed = stride length / stride time;
+#' * step length and step width: distance along and perpendicular to the
+#'   stride line of S between the other heel at its preceding foot strike and
+#'   S's heel at foot strike.
+#'
+#' 'Vicon Nexus' uses the toe marker and counts the step from the opposite
+#' foot strike inside the cycle; pass `markers = list(heel_left = "LTOE",
+#' heel_right = "RTOE")` to reproduce its lengths and widths. The first cycle
+#' of a side has no step time when no opposite foot strike precedes it.
 #'
 #' @param x A `gait_trial` with cycles (see [gait_cycles()]).
 #' @param treadmill_speed Belt speed in m/s for treadmill trials.
@@ -36,10 +43,15 @@
 #' gait_spatiotemporal_summary(st)
 gait_spatiotemporal <- function(x, treadmill_speed = NULL, markers = NULL) {
   cyc <- x$cycles
-  if (!nrow(cyc)) cli::cli_abort("No cycles; run {.fn gait_cycles} first.")
+  if (!nrow(cyc)) cli::cli_abort("No cycles; run {.fn gait_cycles} first or check the events.")
   cyc <- cyc[cyc$valid, ]
+  if (!nrow(cyc)) {
+    cli::cli_abort(c("None of the {nrow(x$cycles)} cycles is valid.",
+                     i = "See {.code x$cycles$reason}."))
+  }
   ev <- x$events[x$events$type == "foot_strike", ]
-  src <- if (any(ev$source == "algorithm")) "algorithm" else unique(ev$source)[1]
+  src <- if ("source" %in% names(cyc)) cyc$source[1] else
+    if (any(ev$source == "algorithm")) "algorithm" else unique(ev$source)[1]
   ev <- ev[ev$source == src, ]
   lab <- x$space == "lab"
   ax <- if (lab) gait_axes(x) else NULL
@@ -73,12 +85,17 @@ gait_spatiotemporal <- function(x, treadmill_speed = NULL, markers = NULL) {
         h0 <- at(heel[[s]], cc$start_time)
         h1 <- at(heel[[s]], cc$end_time)
         names(h0) <- names(h1) <- c("x", "y", "z")
-        stride_len <- abs(h1[ax$progression] - h0[ax$progression]) / 1000
-        if (is.finite(step_time) && !is.null(heel[[o]])) {
+        hp <- c(ax$progression, ax$mediolateral)
+        v <- (h1 - h0)[hp]
+        stride_len <- sqrt(sum(v^2)) / 1000
+        if (is.finite(stride_len) && stride_len > 0 && is.finite(step_time) &&
+            !is.null(heel[[o]])) {
+          u <- v / sqrt(sum(v^2))
           ho <- at(heel[[o]], prev_ofs)
           names(ho) <- c("x", "y", "z")
-          step_len <- (h0[ax$progression] - ho[ax$progression]) * d / 1000
-          step_wid <- abs(h0[ax$mediolateral] - ho[ax$mediolateral]) / 1000
+          w <- (h0 - ho)[hp]
+          step_len <- sum(w * u) / 1000
+          step_wid <- abs(w[1] * u[2] - w[2] * u[1]) / 1000
         }
       }
     }

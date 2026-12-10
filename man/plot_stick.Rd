@@ -4,25 +4,39 @@
 \alias{plot_stick}
 \title{Plot a stick figure}
 \usage{
-plot_stick(x, time = x$start_time, plane = c("sagittal", "frontal"))
+plot_stick(
+  x,
+  time = x$start_time,
+  plane = c("sagittal", "frontal"),
+  cycle = NULL,
+  n = 9L
+)
 }
 \arguments{
 \item{x}{A \code{gait_trial}.}
 
-\item{time}{Time of the frame in seconds (nearest frame is used); several
-times give overlaid figures.}
+\item{time}{Time(s) of the frame(s) in seconds (nearest frame is used).}
 
 \item{plane}{\code{"sagittal"} or \code{"frontal"} (ignored for image space).}
+
+\item{cycle}{Optional row number of \code{x$cycles} (after \code{\link[=gait_cycles]{gait_cycles()}}):
+draw \code{n} frames spread over that cycle instead of \code{time}.}
+
+\item{n}{Number of frames for \code{cycle}.}
 }
 \value{
 A 'ggplot2' object.
 }
 \description{
-Draws the points of one frame, connected by segments, in the sagittal
-(progression/vertical) or frontal (mediolateral/vertical) plane, or in image
-coordinates for keypoint trials.
+Draws the points of one or more frames, connected by segments, in the
+sagittal (progression/vertical) or frontal (mediolateral/vertical) plane, or
+in image coordinates for keypoint trials. Several frames are drawn as a
+stroboscopic sequence that fades from early (light) to late (dark); with
+\code{cycle} the frames are spread evenly over one gait cycle.
 }
 \examples{
 tr <- gait_simulate(n_strides = 3)
 plot_stick(tr, time = c(0.2, 0.5, 0.8))
+tr <- gait_cycles(gait_detect_events(tr))
+plot_stick(tr, cycle = 1)
 }

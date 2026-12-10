@@ -10,31 +10,41 @@ plot_gait_curves(
   component = "x",
   reference = NULL,
   x = NULL,
-  cycles = TRUE
+  cycles = FALSE,
+  band = TRUE,
+  ncol = NULL
 )
 }
 \arguments{
 \item{data}{Output of \code{\link[=gait_normalise]{gait_normalise()}}.}
 
-\item{variables}{Variables to show (default: all in \code{data}).}
+\item{variables}{Variables to show (default: all in \code{data}), in panel order.}
 
 \item{component}{Component to show (\code{"x"} is the sagittal plane for
 'Plug-in Gait' angles).}
 
 \item{reference}{Optional data frame with columns \code{variable}, \code{percent},
-\code{mean}, \code{sd} (and optionally \code{component}) for a normative band.}
+\code{mean}, \code{sd} (and optionally \code{component}) for a normative band, for
+example from \code{\link[=gait_reference]{gait_reference()}}.}
 
 \item{x}{A \code{gait_trial} to mark mean foot off per side (optional).}
 
 \item{cycles}{Show single cycles as thin lines.}
+
+\item{band}{Show the cycle-to-cycle variability (mean +/- SD) per side.}
+
+\item{ncol}{Number of panel columns.}
 }
 \value{
 A 'ggplot2' object.
 }
 \description{
-Draws time-normalised curves (from \code{\link[=gait_normalise]{gait_normalise()}}) per side: thin lines
-for single cycles and a thick line for the mean, optionally with a
-reference band (mean +/- SD), and a vertical line at mean foot off.
+Draws time-normalised curves (from \code{\link[=gait_normalise]{gait_normalise()}}) per side: the mean
+over cycles as a thick line, the cycle-to-cycle variability as a band
+(mean +/- SD) and, optionally, the single cycles as thin lines. A normative
+reference can be shown as a grey band, and mean foot off per side as a
+dashed line. 'Plug-in Gait' variables get clinical panel titles (for
+example "Knee flexion/extension") and units.
 }
 \examples{
 tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 6)))

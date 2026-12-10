@@ -27,8 +27,11 @@ files by default.
 }
 \details{
 Pseudonyms are derived from the original identifier with a keyed hash
-(\code{salt}), so the same person gets the same pseudonym across trials as long
-as the same \code{salt} is used. Keep the salt secret and separate from the data.
+(HMAC-SHA-256 with \code{salt} as key, 16 hexadecimal digits), so the same person
+gets the same pseudonym across trials as long as the same \code{salt} is used.
+Keep the salt secret and separate from the data. When the trial carries no
+identifier (C3D readers remove names by default), \code{id} must be given:
+otherwise different people would get the same pseudonym.
 }
 \examples{
 tr <- gait_simulate(n_strides = 2)

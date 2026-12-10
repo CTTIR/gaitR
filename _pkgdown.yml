@@ -9,6 +9,14 @@ template:
 
 development:
   mode: auto
+articles:
+  - title: "Articles"
+    contents:
+      - gaitR
+      - showcase
+      - data-sources
+      - python
+
 navbar:
   structure:
     left: [intro, reference, articles, news]
@@ -55,6 +63,7 @@ reference:
     contents:
       - gait_detect_events
       - gait_forceplates
+      - gait_compare_events
       - gait_cycles
       - gait_normalise
   - title: "Parameters"
@@ -62,13 +71,27 @@ reference:
       - gait_spatiotemporal
       - gait_spatiotemporal_summary
       - gait_angle_2d
+  - title: "Normative data and scores"
+    contents:
+      - gait_reference
+      - gait_profile_score
+  - title: "Example data"
+    desc: "Open data (CC0) from Van Criekinge et al. (2023)"
+    contents:
+      - vancriekinge_trials
+      - vancriekinge_reference
   - title: "Graphics"
     contents:
       - plot_gait_curves
       - plot_gait_events
       - plot_spatiotemporal
+      - plot_gait_profile
       - plot_stick
+      - plot_residual_cutoff
       - gait_colours
+  - title: "Interactive app"
+    contents:
+      - gait_app
   - title: "Simulation"
     contents:
       - gait_simulate

@@ -13,7 +13,9 @@
 #' @param x A `gait_trial`.
 #' @param proximal,joint,distal Point names (for example hip, knee, ankle).
 #' @param plane `"sagittal"`, `"frontal"` or `"image"`.
-#' @param name Name of the new signal.
+#' @param name Name of the new signal. The default keeps the side of the
+#'   joint name (`LKNE_angle`, `knee_left_angle`), so that [gait_normalise()]
+#'   uses the cycles of that side.
 #' @return The `gait_trial` with a new signal (degrees). `gait_angle_2d()`
 #'   returns 180 degrees minus the inner angle, so a straight limb is 0.
 #' @export
@@ -24,7 +26,7 @@
 #' summary(tr$signals)
 gait_angle_2d <- function(x, proximal, joint, distal, plane = c("sagittal", "frontal",
                                                                  "image"),
-                          name = paste0("angle_", joint)) {
+                          name = paste0(joint, "_angle")) {
   plane <- match.arg(plane)
   if (x$space == "image") plane <- "image"
   ax <- gait_axes(x)

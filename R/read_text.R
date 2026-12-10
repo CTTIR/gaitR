@@ -15,8 +15,12 @@ gait_read_vicon_csv <- function(path) {
   lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
   lines <- sub("\r$", "", lines)
   lines <- sub("^\ufeff", "", lines)
-  heads <- which(sub(",+$", "", trimws(lines)) %in% c("Trajectories", "Model Outputs", "Devices", "Joints",
-                                      "Segments", "Events"))
+  known <- c("Trajectories", "Model Outputs", "Devices", "Joints", "Segments", "Events")
+  hd <- sub(",+$", "", trimws(lines))
+  heads <- which(tolower(hd) %in% tolower(known))
+  # Section names are matched regardless of case (some exports write them in
+  # capitals) and used in their usual spelling below.
+  lines[heads] <- known[match(tolower(hd[heads]), tolower(known))]
   if (!length(heads)) cli::cli_abort("No 'Vicon Nexus' sections found in {.file {path}}.")
   bounds <- c(heads, length(lines) + 1L)
   sections <- list()
@@ -91,7 +95,7 @@ gait_read_vicon_csv <- function(path) {
   tr <- gait_trial(points = points, rate = rate, point_type = unname(types),
                    point_unit = unname(units), analogs = analogs, analog_rate = arate,
                    events = ev, space = "lab", start_time = start_time,
-                   meta = list(system = "Vicon Nexus (CSV export)"), source = path)
+                   meta = list(system = "Vicon Nexus (CSV export)"), source = .source_label(path))
   tr$events$frame <- .time_to_frame(tr, tr$events$time)
   .log_step(tr, "read_vicon_csv", sprintf("sections = %s", paste(names(sections),
                                                                    collapse = ", ")))
@@ -122,11 +126,21 @@ gait_read_vicon_csv <- function(path) {
 #' storage file (`.mot`, `.sto`), for example inverse kinematics results, as
 #' scalar signals; rotational coordinates are returned in degrees.
 #'
+#' Rotational coordinates are recognised by the usual 'OpenSim' coordinate
+#' names (`hip_flexion_r`, `knee_angle_l`, `pelvis_tilt`, ...) or given with
+#' `angles`. Only they are converted from radians when the header says
+#' `inDegrees=no`; without an `inDegrees` line they are taken as radians only
+#' if no value exceeds 2 pi. Translations and centre of pressure are in metres,
+#' forces in newtons and moments in newton metres; other columns (muscle
+#' forces, activations) are kept unchanged without a unit.
+#'
 #' 'OpenCap' sessions contain both file types (`MarkerData/*.trc` and
 #' `OpenSimData/Kinematics/*.mot`); read them separately and combine with
 #' [gait_add_signals()].
 #'
 #' @param path File path.
+#' @param angles For `gait_read_mot()`: optional names of the rotational
+#'   columns, replacing the recognition by name.
 #' @return A `gait_trial`.
 #' @export
 #' @examples
@@ -162,18 +176,19 @@ gait_read_trc <- function(path) {
   for (k in seq_len(nm)) arr[, k, ] <- m[, 2L + 3L * (k - 1L) + 1:3] * f_units
   tr <- gait_trial(points = arr, rate = rate, point_type = "marker", point_unit = "mm",
                    space = "lab", start_time = m[1, 2],
-                   meta = list(system = "OpenSim TRC"), source = path)
+                   meta = list(system = "OpenSim TRC"), source = .source_label(path))
   .log_step(tr, "read_trc", sprintf("markers = %d, units = %s", nm, units))
 }
 
 #' @rdname gait_read_trc
 #' @export
-gait_read_mot <- function(path) {
+gait_read_mot <- function(path, angles = NULL) {
   lines <- sub("\r$", "", readLines(path, warn = FALSE))
   eh <- which(tolower(trimws(lines)) == "endheader")
   if (!length(eh)) cli::cli_abort("No {.code endheader} line in {.file {path}}.")
   header <- lines[seq_len(eh[1] - 1L)]
-  in_deg <- any(grepl("^inDegrees\\s*=\\s*yes", header, ignore.case = TRUE))
+  deg_line <- grep("^inDegrees\\s*=", header, ignore.case = TRUE, value = TRUE)
+  in_deg <- if (length(deg_line)) grepl("yes", deg_line[1], ignore.case = TRUE) else NA
   cols <- strsplit(trimws(lines[eh[1] + 1L]), "\t")[[1]]
   cols <- trimws(cols)
   body <- lines[(eh[1] + 2L):length(lines)]
@@ -182,13 +197,22 @@ gait_read_mot <- function(path) {
   colnames(m) <- cols[seq_len(ncol(m))]
   time <- m[, 1]
   sig <- m[, -1, drop = FALSE]
-  rot <- !grepl("_tx$|_ty$|_tz$|force|_v[xyz]$|_p[xyz]$|moment|torque", colnames(sig))
+  cn <- colnames(sig)
+  trans <- grepl("_t[xyz]$|_p[xyz]$", cn)
+  force <- grepl("force|_v[xyz]$", cn, ignore.case = TRUE) & !trans
+  moment <- grepl("moment|torque", cn, ignore.case = TRUE)
+  rot <- if (!is.null(angles)) cn %in% angles else
+    grepl(paste0("tilt|list|rotation|flexion|extension|adduction|abduction|_angle|",
+                 "bending|pro_sup|deviation|elevation|inversion|subtalar|",
+                 "^(hip|knee|ankle|lumbar|arm|elbow|wrist)_"), cn, ignore.case = TRUE) &
+    !trans & !force & !moment
+  if (is.na(in_deg)) in_deg <- !any(rot) || any(abs(sig[, rot]) > 2 * pi, na.rm = TRUE)
   if (!in_deg) sig[, rot] <- sig[, rot] * 180 / pi
-  units <- ifelse(rot, "deg", "m")
+  units <- ifelse(rot, "deg", ifelse(trans, "m", ifelse(force, "N", ifelse(moment, "Nm", ""))))
   rate <- 1 / stats::median(diff(time))
   tr <- gait_trial(points = NULL, rate = rate, signals = sig, signal_unit = units,
                    space = "lab", vertical = "y", start_time = time[1],
-                   meta = list(system = "OpenSim motion"), source = path)
+                   meta = list(system = "OpenSim motion"), source = .source_label(path))
   .log_step(tr, "read_mot", sprintf("channels = %d, degrees = %s", ncol(sig), in_deg))
 }
 

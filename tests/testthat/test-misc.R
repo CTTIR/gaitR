@@ -39,3 +39,45 @@ test_that("plots are built", {
   expect_named(gait_colours(), c("left", "right", "both", "accent", "band"))
   expect_s3_class(theme_gait(), "theme")
 })
+
+test_that("pseudonyms need an identifier and do not keep the file hash", {
+  tr <- gait_simulate(n_strides = 2)
+  tr$meta$subject_id <- NA_character_
+  tr$provenance$md5 <- "abc"
+  expect_error(gait_deidentify(tr, salt = "s"), "id")
+  out <- gait_deidentify(tr, id = "P02")
+  expect_null(out$provenance$md5)
+  tr$meta$subject_id <- "Jane Doe"
+  expect_match(gait_deidentify(tr, salt = "s")$meta$subject_id, "^S[0-9a-f]{16}$")
+})
+
+test_that("identifiers are removed from every C3D text parameter", {
+  params <- list(
+    SUBJECTS = list(NAMES = "Jane_Doe", LABEL_PREFIXES = "Jane_Doe:"),
+    EVENT = list(SUBJECTS = c("Jane_Doe", "Jane_Doe"), LABELS = c("Foot Strike", "Foot Off")),
+    ANALYSIS = list(SUBJECTS = "19500101_20230101F", NAMES = "Speed"),
+    POINT = list(LABELS = c("Jane_Doe:LHEE", "Jane_Doe:RHEE"),
+                 ANGLES = c("Jane_Doe:LKneeAngles", "Jane_Doe:RKneeAngles"),
+                 MODELED_MARKERS = "Jane_Doe:LKJC"),
+    PROCESSING = list(NOTE = "recorded with Jane_Doe present")
+  )
+  out <- gaitR:::.c3d_strip_identifiers(params, "Jane_Doe")
+  txt <- unlist(out)
+  expect_false(any(grepl("Jane|19500101", txt)))
+  expect_equal(out$POINT$ANGLES, c("LKneeAngles", "RKneeAngles"))
+  expect_equal(out$EVENT$LABELS, c("Foot Strike", "Foot Off"))
+})
+
+test_that("the pseudonym hash is HMAC-SHA-256", {
+  expect_equal(gaitR:::.hmac_sha256("key", "The quick brown fox jumps over the lazy dog"),
+               "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8")
+})
+
+test_that("the Python layout keeps event sources, the vertical axis and meta", {
+  tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 4)))
+  back <- gait_from_python(gait_to_python(tr, convert = TRUE))
+  expect_equal(back$events$source, tr$events$source)
+  expect_equal(back$vertical, tr$vertical)
+  expect_equal(back$meta$subject_id, tr$meta$subject_id)
+  expect_true(any(gait_cycles(back)$cycles$valid))
+})

@@ -32,7 +32,8 @@ same type on the same side are at least 0.5 times this far apart.}
 first.}
 
 \item{threshold}{For \code{method = "velocity"}: heel speed at foot strike as a
-fraction of the walking speed.}
+fraction of the walking speed (values below 5), or as an absolute speed
+in mm/s (values of 5 and above).}
 
 \item{...}{Passed to \code{\link[=gait_passes]{gait_passes()}}.}
 }
@@ -74,8 +75,10 @@ Experimental; validate against a reference system before use.
 
 All methods lose accuracy at very slow walking (below about 0.4 m/s).
 
-Events detected by an earlier call with the same method are replaced; events
-read from the file are kept unless \code{replace = TRUE}.
+Events detected by an earlier call (with any method) are replaced, so the
+algorithm events of a trial always come from one method; to compare
+methods, run them on copies of the trial. Events read from the file and
+derived from force plates are kept unless \code{replace = TRUE}.
 }
 \examples{
 tr <- gait_simulate(n_strides = 5)

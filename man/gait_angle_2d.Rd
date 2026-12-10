@@ -11,7 +11,7 @@ gait_angle_2d(
   joint,
   distal,
   plane = c("sagittal", "frontal", "image"),
-  name = paste0("angle_", joint)
+  name = paste0(joint, "_angle")
 )
 
 gait_foot_progression(x, sides = c("left", "right"))
@@ -23,7 +23,9 @@ gait_foot_progression(x, sides = c("left", "right"))
 
 \item{plane}{\code{"sagittal"}, \code{"frontal"} or \code{"image"}.}
 
-\item{name}{Name of the new signal.}
+\item{name}{Name of the new signal. The default keeps the side of the
+joint name (\code{LKNE_angle}, \code{knee_left_angle}), so that \code{\link[=gait_normalise]{gait_normalise()}}
+uses the cycles of that side.}
 
 \item{sides}{Sides to compute.}
 }

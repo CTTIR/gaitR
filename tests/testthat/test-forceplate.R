@@ -26,3 +26,11 @@ test_that("force-plate events are found for a clean contact", {
   expect_equal(ev$time, c(fs, fo), tolerance = 0.01)
   expect_length(gait_forceplates(gait_read_c3d(ext("walk_sim.c3d"))), 0L)
 })
+
+test_that("gait_cycles marks cycles that start on a force plate", {
+  tr <- gait_cycles(gait_events_forceplate(vancriekinge_trials$stroke_1), source = "file")
+  expect_type(tr$cycles$force_plate, "logical")
+  expect_true(any(tr$cycles$force_plate))
+  expect_false(all(tr$cycles$force_plate))
+  expect_false("force_plate" %in% names(gait_cycles(gait_detect_events(gait_simulate(n_strides = 3)))$cycles))
+})

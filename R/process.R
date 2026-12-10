@@ -30,8 +30,8 @@ gait_fill_gaps <- function(x, max_gap = 10L, method = c("spline", "linear"),
       x$points[, i, k] <- nv
     }
   }
-  .log_step(x, "fill_gaps", sprintf("method = %s, max_gap = %d, samples filled = %d",
-                                    method, as.integer(max_gap), filled %/% 3L))
+  .log_step(x, "fill_gaps", sprintf("method = %s, max_gap = %d, coordinates filled = %d",
+                                    method, as.integer(max_gap), filled))
 }
 
 .fill_vec <- function(v, max_gap, method) {
@@ -234,16 +234,41 @@ gait_find_marker <- function(x, role, side = c("left", "right")) {
 }
 
 .pelvis_centre <- function(x) {
+  # Frame by frame: midpoint of the anterior (ASIS) and of the posterior
+  # markers (PSIS, SACR), averaged; a frame with one group missing uses the
+  # other, so single missing markers do not leave gaps.
+  get <- function(nm) if (is.na(nm)) NULL else gait_point(x, nm)
+  asis <- list(get(gait_find_marker(x, "asis", "left")), get(gait_find_marker(x, "asis", "right")))
+  post <- list(get(gait_find_marker(x, "psis", "left")), get(gait_find_marker(x, "psis", "right")),
+               get(.first_present(x, c("SACR", "SACRUM", "S1"))))
+  mid <- function(ms, need_all) {
+    ms <- ms[!vapply(ms, is.null, logical(1))]
+    if (!length(ms) || (need_all && length(ms) < 2L)) return(NULL)
+    a <- simplify2array(ms)
+    m <- apply(a, c(1, 2), mean, na.rm = TRUE)
+    if (need_all) m[apply(is.na(a), 1, any), ] <- NA_real_
+    m[is.nan(m)] <- NA_real_
+    m
+  }
+  front <- mid(asis, need_all = TRUE)
+  back <- mid(post, need_all = FALSE)
+  if (!is.null(front) || !is.null(back)) {
+    if (is.null(front)) return(back)
+    if (is.null(back)) return(front)
+    out <- (front + back) / 2
+    only_f <- is.na(out[, 1]) & !is.na(front[, 1])
+    only_b <- is.na(out[, 1]) & !is.na(back[, 1])
+    out[only_f, ] <- front[only_f, ]
+    out[only_b, ] <- back[only_b, ]
+    return(out)
+  }
   cands <- list(
-    c(gait_find_marker(x, "asis", "left"), gait_find_marker(x, "asis", "right"),
-      gait_find_marker(x, "psis", "left"), gait_find_marker(x, "psis", "right")),
-    c(gait_find_marker(x, "psis", "left"), gait_find_marker(x, "psis", "right")),
-    .first_present(x, c("SACR", "SACRUM", "S1", "mid_hip")),
+    .first_present(x, c("mid_hip")),
     c(gait_find_marker(x, "hip", "left"), gait_find_marker(x, "hip", "right"))
   )
   for (cnd in cands) {
     cnd <- cnd[!is.na(cnd)]
-    if (length(cnd) && (length(cnd) %in% c(1L, 2L, 4L))) {
+    if (length(cnd) %in% c(1L, 2L)) {
       ms <- lapply(cnd, function(p) gait_point(x, p))
       return(Reduce(`+`, ms) / length(ms))
     }
@@ -256,7 +281,8 @@ gait_find_marker <- function(x, role, side = c("left", "right")) {
 #'
 #' Determines the vertical axis (from the position of the pelvis relative to
 #' the feet), the axis of walking progression and whether the trial was
-#' recorded on a treadmill (little pelvis displacement). For image space
+#' recorded on a treadmill (pelvis displacement below 40 cm and below
+#' 0.15 m/s on average). For image space
 #' trials the vertical axis is `y` (pointing down) and progression is `x`.
 #'
 #' @param x A `gait_trial`.
@@ -289,7 +315,10 @@ gait_axes <- function(x) {
   }
   hor <- setdiff(ax, v)
   rng <- apply(pel[, hor, drop = FALSE], 2, function(c) diff(range(c, na.rm = TRUE)))
-  treadmill <- max(rng) < 400
+  # Treadmill: the pelvis stays within 40 cm and moves slower than
+  # 0.15 m/s on average (short overground windows also cover little distance).
+  dur <- gait_n_frames(x) / x$rate
+  treadmill <- max(rng) < 400 && max(rng) / dur < 150
   if (treadmill && !is.na(heel)) {
     rel <- gait_point(x, heel)[, hor, drop = FALSE] - pel[, hor, drop = FALSE]
     rng <- apply(rel, 2, function(c) diff(range(c, na.rm = TRUE)))

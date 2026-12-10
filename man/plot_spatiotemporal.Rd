@@ -7,19 +7,25 @@
 plot_spatiotemporal(
   st,
   parameters = c("speed", "cadence", "stride_length", "step_length", "stance_pct",
-    "double_support_pct")
+    "double_support_pct"),
+  ncol = 3
 )
 }
 \arguments{
-\item{st}{Output of \code{\link[=gait_spatiotemporal]{gait_spatiotemporal()}}.}
+\item{st}{Output of \code{\link[=gait_spatiotemporal]{gait_spatiotemporal()}}, optionally with a \code{group}
+column.}
 
 \item{parameters}{Parameters to show.}
+
+\item{ncol}{Number of panel columns.}
 }
 \value{
 A 'ggplot2' object.
 }
 \description{
-Shows per-cycle values of selected parameters by side.
+Shows per-cycle values of selected parameters by side, as box plots with the
+single cycles. With a \code{group} column in \code{st} (for example after binding the
+results of several people), groups are shown side by side.
 }
 \examples{
 tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 6)))

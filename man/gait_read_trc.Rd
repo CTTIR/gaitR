@@ -7,10 +7,13 @@
 \usage{
 gait_read_trc(path)
 
-gait_read_mot(path)
+gait_read_mot(path, angles = NULL)
 }
 \arguments{
 \item{path}{File path.}
+
+\item{angles}{For \code{gait_read_mot()}: optional names of the rotational
+columns, replacing the recognition by name.}
 }
 \value{
 A \code{gait_trial}.
@@ -22,6 +25,14 @@ storage file (\code{.mot}, \code{.sto}), for example inverse kinematics results,
 scalar signals; rotational coordinates are returned in degrees.
 }
 \details{
+Rotational coordinates are recognised by the usual 'OpenSim' coordinate
+names (\code{hip_flexion_r}, \code{knee_angle_l}, \code{pelvis_tilt}, ...) or given with
+\code{angles}. Only they are converted from radians when the header says
+\code{inDegrees=no}; without an \code{inDegrees} line they are taken as radians only
+if no value exceeds 2 pi. Translations and centre of pressure are in metres,
+forces in newtons and moments in newton metres; other columns (muscle
+forces, activations) are kept unchanged without a unit.
+
 'OpenCap' sessions contain both file types (\verb{MarkerData/*.trc} and
 \verb{OpenSimData/Kinematics/*.mot}); read them separately and combine with
 \code{\link[=gait_add_signals]{gait_add_signals()}}.

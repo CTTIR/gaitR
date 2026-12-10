@@ -9,22 +9,26 @@ gait_keypoints_from_table(
   rate,
   image_size = NULL,
   mirror = FALSE,
+  min_confidence = NULL,
   meta = list(),
   source = "table"
 )
 }
 \arguments{
-\item{data}{Data frame with columns \code{frame} (integer, from 1), \code{landmark},
-\code{x}, \code{y} and optionally \code{z} and \code{confidence}.}
+\item{data}{Data frame with columns \code{frame} (integer, counted from 0 or
+1), \code{landmark}, \code{x}, \code{y} and optionally \code{z} and \code{confidence}.}
 
 \item{rate}{Video frame rate in Hz.}
 
 \item{image_size}{Optional \code{c(width, height)} in pixels. If given and the
-coordinates are normalised (all within 0 to 1), they are converted to
-pixels.}
+coordinates are normalised (nearly all within 0 to 1; pose estimators
+place occluded landmarks slightly outside), they are converted to pixels.}
 
 \item{mirror}{Set to \code{TRUE} for mirrored (selfie) videos: left and right
 labels are swapped and x is flipped.}
+
+\item{min_confidence}{Optional threshold: samples with a lower confidence
+are set to missing, so that gap filling and filtering bridge them.}
 
 \item{meta, source}{See \code{\link[=gait_trial]{gait_trial()}}.}
 }

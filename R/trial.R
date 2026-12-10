@@ -31,7 +31,8 @@
 #' @param analog_unit Units of `analogs` (recycled).
 #' @param events Optional data frame of gait events with columns `side`
 #'   (`"left"`, `"right"` or `"none"`), `type` (for example `"foot_strike"`,
-#'   `"foot_off"`) and `time` (seconds from the first frame).
+#'   `"foot_off"`) and `time` (seconds, on the same clock as `start_time`:
+#'   an event at the first frame has `time = start_time`).
 #' @param space `"lab"` for 3D laboratory coordinates or `"image"` for 2D image
 #'   coordinates.
 #' @param vertical Name of the vertical axis (`"x"`, `"y"` or `"z"`), or `NA` to
@@ -371,6 +372,13 @@ gait_history <- function(x) {
   x$provenance$log
 }
 
+# Only the file name is kept as provenance: directory paths often hold names
+# of people or clinics.
+.source_label <- function(path) {
+  if (dir.exists(path)) basename(normalizePath(path, mustWork = FALSE)) else basename(path)
+}
+
+
 # ---- internal helpers --------------------------------------------------------
 
 .empty_log <- function() {
@@ -394,7 +402,7 @@ gait_history <- function(x) {
                  end_time = numeric(0), foot_off_time = numeric(0),
                  opposite_foot_off_time = numeric(0),
                  opposite_foot_strike_time = numeric(0),
-                 valid = logical(0), reason = character(0))
+                 valid = logical(0), reason = character(0), source = character(0))
 }
 
 .as_events <- function(events) {

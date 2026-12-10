@@ -52,12 +52,14 @@ gait_skeleton <- function(skeleton = c("mediapipe33", "body25", "coco17", "halpe
 #' `gait_trial` in image space. This is the general entry point for output of
 #' any pose estimation tool: export it as CSV, read it and pass it here.
 #'
-#' @param data Data frame with columns `frame` (integer, from 1), `landmark`,
-#'   `x`, `y` and optionally `z` and `confidence`.
+#' @param data Data frame with columns `frame` (integer, counted from 0 or
+#'   1), `landmark`, `x`, `y` and optionally `z` and `confidence`.
 #' @param rate Video frame rate in Hz.
 #' @param image_size Optional `c(width, height)` in pixels. If given and the
-#'   coordinates are normalised (all within 0 to 1), they are converted to
-#'   pixels.
+#'   coordinates are normalised (nearly all within 0 to 1; pose estimators
+#'   place occluded landmarks slightly outside), they are converted to pixels.
+#' @param min_confidence Optional threshold: samples with a lower confidence
+#'   are set to missing, so that gap filling and filtering bridge them.
 #' @param mirror Set to `TRUE` for mirrored (selfie) videos: left and right
 #'   labels are swapped and x is flipped.
 #' @param meta,source See [gait_trial()].
@@ -68,11 +70,24 @@ gait_skeleton <- function(skeleton = c("mediapipe33", "body25", "coco17", "halpe
 #'                  x = c(100, 140, 101, 141, 102, 142), y = 500, confidence = 0.9)
 #' gait_keypoints_from_table(df, rate = 30)
 gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FALSE,
-                                      meta = list(), source = "table") {
+                                      min_confidence = NULL, meta = list(),
+                                      source = "table") {
+  if (missing(rate) || !is.numeric(rate) || length(rate) != 1L || !is.finite(rate) || rate <= 0) {
+    cli::cli_abort(c("{.arg rate} must be the video frame rate in Hz, for example {.code rate = 30}.",
+                     i = "Keypoint files store frame numbers, not times."))
+  }
   data <- as.data.frame(data)
   need <- c("frame", "landmark", "x", "y")
   if (!all(need %in% names(data))) cli::cli_abort("{.arg data} needs columns {.field {need}}.")
   if (!"z" %in% names(data)) data$z <- NA_real_
+  fr <- suppressWarnings(as.numeric(data$frame))
+  if (anyNA(fr) || any(fr != round(fr)) || any(fr < 0)) {
+    cli::cli_abort("{.field frame} must hold whole frame numbers counted from 0 or 1.")
+  }
+  if (anyDuplicated(data.frame(fr, data$landmark))) {
+    cli::cli_abort("Each frame and landmark must occur once; is there more than one person?")
+  }
+  data$frame <- as.integer(fr) + if (min(fr) == 0) 1L else 0L
   lm <- unique(as.character(data$landmark))
   n <- max(data$frame)
   arr <- array(NA_real_, dim = c(n, length(lm), 3L), dimnames = list(NULL, lm, c("x", "y", "z")))
@@ -84,10 +99,15 @@ gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FA
   if ("confidence" %in% names(data)) {
     conf <- matrix(NA_real_, n, length(lm), dimnames = list(NULL, lm))
     conf[idx] <- data$confidence
+    if (!is.null(min_confidence)) {
+      low <- !is.na(conf) & conf < min_confidence
+      for (k in 1:3) arr[, , k][low] <- NA_real_
+    }
   }
   if (!is.null(image_size)) {
     xy <- arr[, , 1:2]
-    if (all(xy >= 0 & xy <= 1, na.rm = TRUE)) {
+    inside <- mean(xy >= 0 & xy <= 1, na.rm = TRUE)
+    if (all(xy > -0.5 & xy < 1.5, na.rm = TRUE) && inside > 0.9) {
       arr[, , 1] <- arr[, , 1] * image_size[1]
       arr[, , 2] <- arr[, , 2] * image_size[2]
       arr[, , 3] <- arr[, , 3] * image_size[1]
@@ -104,8 +124,9 @@ gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FA
   tr <- gait_trial(points = arr, rate = rate, point_type = "keypoint", point_unit = "px",
                    confidence = conf, space = "image", vertical = "y", meta = meta,
                    source = source)
-  .log_step(tr, "keypoints_from_table", sprintf("landmarks = %d, frames = %d, mirror = %s",
-                                                length(lm), n, mirror))
+  .log_step(tr, "keypoints_from_table",
+            sprintf("landmarks = %d, frames = %d, mirror = %s, min_confidence = %s",
+                    length(lm), n, mirror, format(min_confidence %||% "none")))
 }
 
 #' Read pose estimation keypoints
@@ -128,6 +149,8 @@ gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FA
 #' @param image_size Optional `c(width, height)` to convert normalised
 #'   coordinates (as written by 'MediaPipe') to pixels.
 #' @param mirror Swap sides for mirrored videos.
+#' @param min_confidence Optional threshold below which samples are set to
+#'   missing; see [gait_keypoints_from_table()].
 #' @return A `gait_trial` in `"image"` space.
 #' @export
 #' @examples
@@ -135,7 +158,7 @@ gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FA
 #' gait_read_keypoints(f, rate = 30)
 gait_read_keypoints <- function(path, rate, skeleton = c("mediapipe33", "body25", "coco17",
                                                          "halpe26"),
-                                image_size = NULL, mirror = FALSE) {
+                                image_size = NULL, mirror = FALSE, min_confidence = NULL) {
   skeleton_given <- !missing(skeleton)
   skeleton <- match.arg(skeleton)
   if (dir.exists(path)) {
@@ -146,8 +169,8 @@ gait_read_keypoints <- function(path, rate, skeleton = c("mediapipe33", "body25"
     df <- .read_keypoint_csv(path)
   }
   gait_keypoints_from_table(df, rate = rate, image_size = image_size, mirror = mirror,
-                            meta = list(system = "pose estimation keypoints"),
-                            source = path)
+                            min_confidence = min_confidence, meta = list(system = "pose estimation keypoints"),
+                            source = .source_label(path))
 }
 
 .read_keypoint_csv <- function(path) {
@@ -159,7 +182,10 @@ gait_read_keypoints <- function(path, rate, skeleton = c("mediapipe33", "body25"
   }
   xc <- grep("_x$", names(d), value = TRUE)
   if (!"frame" %in% names(d) || !length(xc)) {
-    cli::cli_abort("Unrecognised keypoint CSV layout in {.file {path}}.")
+    cli::cli_abort(c("{.file {basename(path)}} is neither a 'Vicon Nexus' export nor a keypoint table.",
+                     i = paste("Keypoint tables need columns {.field frame}, {.field landmark},",
+                               "{.field x}, {.field y} or {.field frame} and {.field <landmark>_x}."),
+                     i = "Tables of results (angles, parameters) can be read with {.fn utils::read.csv}."))
   }
   lm <- sub("_x$", "", xc)
   out <- lapply(lm, function(l) {
