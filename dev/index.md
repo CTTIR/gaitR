@@ -91,8 +91,15 @@ can be used as alternative engines for cross-checks:
   ms) in subjects not used for tuning. On an independent Vicon Plug-in
   Gait dataset (Van Criekinge et al. 2023; 138 able-bodied adults, 50
   after stroke) foot strike bias was -0.4 ms (MAE 13 ms) and +0.9 ms (27
-  ms) after stroke; see
+  ms) after stroke. Against force plates, foot strike bias was -1.5 ms
+  (MAE 10 ms) in Parkinson’s disease (Viglialoro et al. 2025) and +4.5
+  to +4.9 ms (MAE 11–15 ms) in hip osteoarthritis before and after
+  arthroplasty (Bertaux et al. 2022); see
   [`validation/README.md`](https://cttir.github.io/gaitR/dev/validation/README.md).
+- **Force plates:**
+  [`gait_events_forceplate()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
+  derives reference events from clean single-foot plate contacts in C3D
+  files.
 - **Cycles:**
   [`gait_cycles()`](https://cttir.github.io/gaitR/dev/reference/gait_cycles.md)
   segments strides and records why a cycle is rejected;

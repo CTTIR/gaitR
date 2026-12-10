@@ -15,7 +15,10 @@
 - TRC files without a `PathFileType` line (Vicon Nexus exports) are
   read, and the vertical axis of TRC files is detected instead of
   assumed.
-- Validation in Parkinson’s disease (Viglialoro et al. 2025).
+- Validation in Parkinson’s disease (Viglialoro et al. 2025) and in hip
+  osteoarthritis before and after arthroplasty (Bertaux et al. 2022).
+- C3D events without a time are dropped; the default event method no
+  longer fails on trials in which no foot strike can be refined.
 - ISB and CAST marker names (`FCC`, `FM1`, `FM2`, `FAL`, `FLE`, `IAS`,
   `IPS`) are recognised.
 - Event names from different systems (`Foot Strike1`, `Heel Strike`,

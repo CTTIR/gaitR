@@ -51,7 +51,8 @@
 <li>
 <code><a href="../reference/gait_forceplates.html">gait_forceplates()</a></code> and <code><a href="../reference/gait_forceplates.html">gait_events_forceplate()</a></code> derive reference foot strike and foot off from force plates in C3D files, using only clean single-foot contacts.</li>
 <li>TRC files without a <code>PathFileType</code> line (Vicon Nexus exports) are read, and the vertical axis of TRC files is detected instead of assumed.</li>
-<li>Validation in Parkinson’s disease (Viglialoro et al. 2025).</li>
+<li>Validation in Parkinson’s disease (Viglialoro et al. 2025) and in hip osteoarthritis before and after arthroplasty (Bertaux et al. 2022).</li>
+<li>C3D events without a time are dropped; the default event method no longer fails on trials in which no foot strike can be refined.</li>
 <li>ISB and CAST marker names (<code>FCC</code>, <code>FM1</code>, <code>FM2</code>, <code>FAL</code>, <code>FLE</code>, <code>IAS</code>, <code>IPS</code>) are recognised.</li>
 <li>Event names from different systems (<code>Foot Strike1</code>, <code>Heel Strike</code>, <code>Initial Contact</code>, <code>Toe Off</code>) are harmonised to <code>foot_strike</code> and <code>foot_off</code>.</li>
 <li>C3D labels with several subject prefixes: the prefix of the measured subject is removed, further subjects or props get <code>S2:</code>, <code>S3:</code> (found on the Van Criekinge et al. 2023 data).</li>
