@@ -71,11 +71,16 @@ Methods:
 - `"velocity"` (default): foot strike is the first frame in which the
   sagittal speed of the heel falls below `threshold` times the walking
   speed (after Ghoussayni et al. 2004), searched around the Zeni
-  estimate; foot off follows Zeni. On 50 adults walking overground at
-  five speeds (Schreiber and Moissenet 2019; threshold chosen on 25,
-  tested on the other 25) foot strike had a bias of +4 ms and a mean
-  absolute error of 10 ms at self-selected speed, against -37 ms and 37
-  ms for Zeni. See `validation/README.md` in the source repository.
+  estimate; foot off follows Zeni. On a treadmill (see
+  [`gait_axes()`](https://cttir.github.io/gaitR/dev/reference/gait_axes.md))
+  the heel does not come to rest in the laboratory; the method then
+  works on the trial with the belt movement added back
+  ([`gait_treadmill_to_overground()`](https://cttir.github.io/gaitR/dev/reference/gait_treadmill_to_overground.md)),
+  with a message. On 50 adults walking overground at five speeds
+  (Schreiber and Moissenet 2019; threshold chosen on 25, tested on the
+  other 25) foot strike had a bias of +4 ms and a mean absolute error of
+  10 ms at self-selected speed, against -37 ms and 37 ms for Zeni. See
+  `validation/README.md` in the source repository.
 
 - `"zeni"` (Zeni et al. 2008): foot strike at the most anterior position
   of the heel relative to the pelvis, foot off at the most posterior

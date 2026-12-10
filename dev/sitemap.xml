@@ -5,7 +5,9 @@
 <url><loc>https://cttir.github.io/gaitR/dev/articles/gaitR.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/articles/index.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/articles/python.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/articles/reconstruction-3d.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/articles/showcase.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/articles/validation.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/authors.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/index.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/news/index.html</loc></url>
@@ -46,6 +48,7 @@
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_spatiotemporal_summary.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_to_image.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_to_python.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/gait_treadmill_to_overground.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_trial.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_window.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_write_c3d.html</loc></url>

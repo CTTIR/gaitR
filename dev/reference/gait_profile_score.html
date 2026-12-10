@@ -37,7 +37,18 @@ doi:10.1016/j.gaitpost.2009.05.020
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/gaitR.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Deep dive</h6></li>
+    <li><a class="dropdown-item" href="../articles/showcase.html">Worked example: walking after stroke</a></li>
+    <li><a class="dropdown-item" href="../articles/reconstruction-3d.html">Three-dimensional reconstruction and animation</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Gait events and force plates: methods and validation</a></li>
+    <li><a class="dropdown-item" href="../articles/python.html">Working with Python tools</a></li>
+  </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -97,7 +108,9 @@ GVS over the kinematic variables (Baker et al. 2009,
 rotation, hip flexion, abduction and rotation, knee flexion, ankle
 dorsiflexion and foot progression ('Plug-in Gait' names). Variables missing
 in the data or the reference are left out and reported in the attribute
-<code>missing</code>. The values depend on the reference, so compare scores only
+<code>missing</code>. The overall score (<code>side = "both"</code>) counts the pelvis once, as
+in Baker's GDI-GPS calculator: the 9 variables of the left side and the 6
+hip, knee, ankle and foot variables of the right side. The values depend on the reference, so compare scores only
 when they come from the same reference.</p>
     </div>
 

@@ -66,7 +66,7 @@ names(vancriekinge_trials)
 #> [1] "healthy_1" "healthy_2" "healthy_3" "stroke_1"  "stroke_2"  "stroke_3" 
 vancriekinge_trials$stroke_1
 #> <gait_trial> lab space, 397 frames at 100 Hz (3.97 s)
-#> Points: marker 69
+#> Points: angle 10, marker 47, moment 6, power 6
 #> Analogs: 24 channels at 1000 Hz
 #> Events: left foot_off 3, left foot_strike 4, right foot_off 4, right foot_strike 3
 #> Meta: subject_id = stroke01; trial = 1; condition = stroke; system = Vicon Nexus 2.13.0.138379h; anthropometry = 80 1710

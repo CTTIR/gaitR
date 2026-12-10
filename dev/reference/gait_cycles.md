@@ -3,9 +3,13 @@
 Builds gait cycles (strides) from consecutive foot strikes of the same
 side and checks each cycle: it must lie within one walking pass, its
 duration must lie within `stride_time` (seconds), and it must contain
-exactly one foot off of the same side. Opposite-side foot off and foot
-strike within the cycle are recorded when present; they are needed for
-double support and step parameters.
+exactly one foot off of the same side. A missed foot strike merges two
+strides into one cycle; such cycles are recognised by two opposite-side
+foot strikes or foot offs inside (`reason` `"opposite_events"`) or by a
+duration above 1.5 times the median of the other valid cycles of that
+side (`"long"`, with at least three cycles). Opposite-side foot off and
+foot strike within the cycle are recorded when present; they are needed
+for double support and step parameters.
 
 ## Usage
 

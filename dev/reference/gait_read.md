@@ -37,7 +37,7 @@ A `gait_trial`.
 f <- system.file("extdata", "walk_sim.c3d", package = "gaitR")
 gait_read(f)
 #> <gait_trial> lab space, 451 frames at 100 Hz (4.51 s)
-#> Points: marker 18
+#> Points: angle 6, marker 12
 #> Events: left foot_off 4, left foot_strike 4, right foot_off 4, right foot_strike 4
 #> Meta: system = gaitR 0.1.0
 gait_readers()

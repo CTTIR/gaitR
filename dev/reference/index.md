@@ -49,7 +49,7 @@ The gait_trial structure and access to its contents
 
 ## Processing
 
-Gap filling, filtering, walking direction and passes
+Gap filling, filtering, walking direction, passes and treadmill walking
 
 - [`gait_fill_gaps()`](https://cttir.github.io/gaitR/dev/reference/gait_fill_gaps.md)
   : Fill gaps in point trajectories
@@ -63,6 +63,8 @@ Gap filling, filtering, walking direction and passes
   : Detect straight walking passes
 - [`gait_find_marker()`](https://cttir.github.io/gaitR/dev/reference/gait_find_marker.md)
   : Find the point used for an anatomical role
+- [`gait_treadmill_to_overground()`](https://cttir.github.io/gaitR/dev/reference/gait_treadmill_to_overground.md)
+  : Treadmill walking as overground walking
 
 ## Events and cycles
 

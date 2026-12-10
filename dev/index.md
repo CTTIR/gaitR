@@ -54,22 +54,25 @@ with these data, including the Gait Profile Score and joint kinetics.
 ### Three-dimensional reconstruction
 
 ![Animated three-dimensional skeleton of an able-bodied adult walking
-over force plates, with the ground reaction force vector, next to the
-knee angles of both sides and the vertical force with a moving time
+over force plates, shown at the same time from an oblique, a side and a
+front view, with the ground reaction force vector; below, the knee
+angles of both sides and the vertical force with a moving time
 cursor](reference/figures/README-walk.gif)
 
 ``` r
 
 x <- gait_events_forceplate(vancriekinge_trials$healthy_1)
-plot_skeleton_3d(x, time = 3.3)                      # one instant, any camera angle
-plot_butterfly(x)                                     # ground reaction force vectors
-gait_animate(x, "walk.gif", from = 2.76, to = 3.74)   # the animation above
+plot_skeleton_3d(x, time = 3.3)          # one instant, any camera angle
+plot_butterfly(x)                         # ground reaction force vectors
+gait_animate(x, "walk.gif", from = 2.76, to = 3.74,
+             views = "standard")          # the animation above, three views
 ```
 
-The skeleton comes from the full ‘Plug-in Gait’ marker set and joint
-centres, the force vector from the centre of pressure computed from the
-force plates. Simulated trials and pose estimation keypoints work the
-same way.
+One reconstruction, three points of view in step: oblique, side
+(sagittal plane) and front (frontal plane). The skeleton comes from the
+full ‘Plug-in Gait’ marker set and joint centres, the force vector from
+the centre of pressure computed from the force plates. Simulated trials
+and pose estimation keypoints work the same way.
 
 ## Interactive app
 
@@ -125,21 +128,28 @@ can be used as alternative engines for cross-checks:
   Zeni et al. (2008); Zeni and the foot velocity algorithm of O’Connor
   et al. (2007) are available as alternatives. Events stored in files
   are kept alongside, so detected and reference events can be compared.
-  Validated against labelled events of 50 adults at five walking speeds
-  (Schreiber and Moissenet 2019): at self-selected speed, foot strike
-  bias +4 ms (mean absolute error 10 ms) and foot off bias -11 ms (13
-  ms) in subjects not used for tuning. On an independent Vicon Plug-in
-  Gait dataset (Van Criekinge et al. 2023; 138 able-bodied adults, 50
-  after stroke) foot strike bias was -0.4 ms (MAE 13 ms) and +0.9 ms (27
-  ms) after stroke. Against force plates, foot strike bias was -1.5 ms
-  (MAE 10 ms) in Parkinson’s disease (Viglialoro et al. 2025) and +4.5
-  to +4.9 ms (MAE 11–15 ms) in hip osteoarthritis before and after
-  arthroplasty (Bertaux et al. 2022); see
+  Checked on 9,400 trials of nine open datasets (healthy adults, stroke,
+  Parkinson’s disease, hip osteoarthritis, transtibial prosthesis,
+  ramps, treadmill): against events set or corrected by hand (four
+  datasets), foot strike bias was -5 to +8 ms; on GaitRec-VR (events
+  corrected by two experts) 96 % of foot strikes and 98 % of foot offs
+  were within 20 ms. Against force plates the kinematic foot strike lies
+  -2 to +22 ms from the plate contact, depending on the laboratory. See
+  [`vignette("validation")`](https://cttir.github.io/gaitR/dev/articles/validation.md)
+  and
   [`validation/README.md`](https://cttir.github.io/gaitR/dev/validation/README.md).
+- **Treadmill:** treadmill walking is recognised and
+  [`gait_treadmill_to_overground()`](https://cttir.github.io/gaitR/dev/reference/gait_treadmill_to_overground.md)
+  adds the belt movement back (belt speed estimated from the markers, at
+  most 2.5 % off on 304 trials), so events and step lengths work as
+  overground.
 - **Force plates:**
+  [`gait_forceplates()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
+  gives the ground reaction force, centre of pressure and free moment
+  for C3D plate types 1 to 4 (agreement with ‘Visual3D’ within 1.6 N and
+  0.7 mm on 1,641 trials);
   [`gait_events_forceplate()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
-  derives reference events from clean single-foot plate contacts in C3D
-  files.
+  derives reference events from clean single-foot plate contacts.
 - **Cycles:**
   [`gait_cycles()`](https://cttir.github.io/gaitR/dev/reference/gait_cycles.md)
   segments strides and records why a cycle is rejected;
@@ -188,15 +198,28 @@ parameters, and
 [`gait_to_image()`](https://cttir.github.io/gaitR/dev/reference/gait_to_image.md)
 projects them into a video view. The tests use them to check event
 detection and parameters; you can use them to test your own pipeline.
-The example files in `inst/extdata` are simulated: gaitR contains no
-recording of a person.
+The example files in `inst/extdata` are simulated; the only recordings
+of people in gaitR are the published CC0 trials of Van Criekinge et
+al. (2023) in `vancriekinge_trials`.
 
-## Vignettes
+## Articles
+
+Get started:
 
 - [`vignette("gaitR", package = "gaitR")`](https://cttir.github.io/gaitR/dev/articles/gaitR.md):
   from file to gait parameters
 - [`vignette("data-sources", package = "gaitR")`](https://cttir.github.io/gaitR/dev/articles/data-sources.md):
   readers, markerless data and checks
+
+Deep dive:
+
+- [`vignette("showcase", package = "gaitR")`](https://cttir.github.io/gaitR/dev/articles/showcase.md):
+  worked example, walking after stroke
+- [`vignette("reconstruction-3d", package = "gaitR")`](https://cttir.github.io/gaitR/dev/articles/reconstruction-3d.md):
+  three-dimensional reconstruction and animation, step by step
+- [`vignette("validation", package = "gaitR")`](https://cttir.github.io/gaitR/dev/articles/validation.md):
+  how events and force plates are computed and how well they agree with
+  reference data
 - [`vignette("python", package = "gaitR")`](https://cttir.github.io/gaitR/dev/articles/python.md):
   working with Python tools
 

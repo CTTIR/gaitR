@@ -33,7 +33,18 @@ gait_read_c3d() and reduced to keep the package small:"><meta property="og:image
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/gaitR.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Deep dive</h6></li>
+    <li><a class="dropdown-item" href="../articles/showcase.html">Worked example: walking after stroke</a></li>
+    <li><a class="dropdown-item" href="../articles/reconstruction-3d.html">Three-dimensional reconstruction and animation</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Gait events and force plates: methods and validation</a></li>
+    <li><a class="dropdown-item" href="../articles/python.html">Working with Python tools</a></li>
+  </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -107,7 +118,7 @@ the other model outputs and person identifiers are not included.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "healthy_1" "healthy_2" "healthy_3" "stroke_1"  "stroke_2"  "stroke_3" </span>
 <span class="r-in"><span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">stroke_1</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;gait_trial&gt;</span> <span style="color: #00BB00;">lab</span> space, 397 frames at 100 Hz (3.97 s)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Points: marker 69</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Points: angle 10, marker 47, moment 6, power 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Analogs: 24 channels at 1000 Hz</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Events: left foot_off 3, left foot_strike 4, right foot_off 4, right foot_strike 3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Meta: subject_id = stroke01; trial = 1; condition = stroke; system = Vicon Nexus 2.13.0.138379h; anthropometry = 80 1710</span>

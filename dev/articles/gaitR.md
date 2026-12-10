@@ -23,7 +23,7 @@ path <- system.file("extdata", "walk_sim.c3d", package = "gaitR")
 trial <- gait_read(path)
 trial
 #> <gait_trial> lab space, 451 frames at 100 Hz (4.51 s)
-#> Points: marker 18
+#> Points: angle 6, marker 12
 #> Events: left foot_off 4, left foot_strike 4, right foot_off 4, right foot_strike 4
 #> Meta: system = gaitR 0.1.0
 ```
@@ -220,12 +220,41 @@ gait_history(trial)
 #> # A tibble: 5 × 3
 #>   step          details                                      when               
 #>   <chr>         <chr>                                        <dttm>             
-#> 1 create        source = walk_sim.c3d                        2026-12-10 11:54:56
-#> 2 read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-10 11:54:56
-#> 3 filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-10 11:54:57
-#> 4 detect_events method = velocity, sides = left/right, even… 2026-12-10 11:54:57
-#> 5 cycles        source = algorithm, cycles = 5, valid = 5    2026-12-10 11:54:58
+#> 1 create        source = walk_sim.c3d                        2026-12-10 13:36:20
+#> 2 read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-10 13:36:20
+#> 3 filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-10 13:36:20
+#> 4 detect_events method = velocity, sides = left/right, even… 2026-12-10 13:36:20
+#> 5 cycles        source = algorithm, cycles = 5, valid = 5    2026-12-10 13:36:21
 ```
+
+## See it in three dimensions
+
+With full-body markers and force plates, the walk can be drawn in three
+dimensions, with the ground reaction force under the feet:
+
+``` r
+
+healthy <- gait_events_forceplate(vancriekinge_trials$healthy_1)
+plot_skeleton_3d(healthy, time = 3.3)
+```
+
+![](gaitR_files/figure-html/skeleton-1.png)
+
+## Where to go next
+
+The *Deep dive* articles take each part further:
+
+- [`vignette("showcase")`](https://cttir.github.io/gaitR/dev/articles/showcase.md):
+  a worked example comparing an able-bodied adult with a person after
+  stroke, from markers to the Gait Profile Score.
+- [`vignette("reconstruction-3d")`](https://cttir.github.io/gaitR/dev/articles/reconstruction-3d.md):
+  the three-dimensional reconstruction in stages, from one instant to an
+  animation seen from three sides.
+- [`vignette("validation")`](https://cttir.github.io/gaitR/dev/articles/validation.md):
+  how the event methods and the force plate processing work and how they
+  compare with reference data of more than 10,000 trials.
+- [`vignette("python")`](https://cttir.github.io/gaitR/dev/articles/python.md):
+  using gaitR from Python.
 
 ## Simulated gait
 

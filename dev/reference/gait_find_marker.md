@@ -21,7 +21,7 @@ gait_find_marker(x, role, side = c("left", "right"))
 - role:
 
   One of `"heel"`, `"toe"`, `"ankle"`, `"asis"`, `"psis"`, `"hip"`,
-  `"knee"`, `"shoulder"`.
+  `"knee"`, `"shoulder"`, `"elbow"`, `"wrist"`, `"hand"`.
 
 - side:
 

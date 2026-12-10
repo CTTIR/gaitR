@@ -5,8 +5,12 @@ Spatial parameters use the heel position at foot strike in the
 horizontal plane. The walking direction of each stride is the line
 between the two foot strikes of the same foot, so the results do not
 depend on how the walkway is aligned with the laboratory axes. They need
-3D data walked over ground; for treadmill trials pass `treadmill_speed`,
-for image space trials only temporal parameters are returned.
+3D data; on a treadmill (see
+[`gait_axes()`](https://cttir.github.io/gaitR/dev/reference/gait_axes.md))
+the belt movement is added back with
+[`gait_treadmill_to_overground()`](https://cttir.github.io/gaitR/dev/reference/gait_treadmill_to_overground.md),
+from `treadmill_speed` when given and otherwise from the estimated belt
+speed. For image space trials only temporal parameters are returned.
 
 ## Usage
 
@@ -23,7 +27,7 @@ gait_spatiotemporal(x, treadmill_speed = NULL, markers = NULL)
 
 - treadmill_speed:
 
-  Belt speed in m/s for treadmill trials.
+  Belt speed in m/s for treadmill trials, or `NULL` to estimate it.
 
 - markers:
 

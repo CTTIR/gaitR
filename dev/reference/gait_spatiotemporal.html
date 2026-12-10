@@ -3,15 +3,19 @@
 Spatial parameters use the heel position at foot strike in the horizontal
 plane. The walking direction of each stride is the line between the two
 foot strikes of the same foot, so the results do not depend on how the
-walkway is aligned with the laboratory axes. They need 3D
-data walked over ground; for treadmill trials pass treadmill_speed, for
-image space trials only temporal parameters are returned."><meta property="og:description" content="Computes temporal and spatial parameters for every valid gait cycle.
+walkway is aligned with the laboratory axes. They need 3D data; on a
+treadmill (see gait_axes()) the belt movement is added back with
+gait_treadmill_to_overground(), from treadmill_speed when given and
+otherwise from the estimated belt speed. For image space trials only
+temporal parameters are returned."><meta property="og:description" content="Computes temporal and spatial parameters for every valid gait cycle.
 Spatial parameters use the heel position at foot strike in the horizontal
 plane. The walking direction of each stride is the line between the two
 foot strikes of the same foot, so the results do not depend on how the
-walkway is aligned with the laboratory axes. They need 3D
-data walked over ground; for treadmill trials pass treadmill_speed, for
-image space trials only temporal parameters are returned."><meta property="og:image" content="https://cttir.github.io/gaitR/logo.svg"><meta name="robots" content="noindex"><meta name="theme-color" content="#1565c0"><script defer data-domain="cttir.github.io/gaitr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script><!-- Package browser icons -->
+walkway is aligned with the laboratory axes. They need 3D data; on a
+treadmill (see gait_axes()) the belt movement is added back with
+gait_treadmill_to_overground(), from treadmill_speed when given and
+otherwise from the estimated belt speed. For image space trials only
+temporal parameters are returned."><meta property="og:image" content="https://cttir.github.io/gaitR/logo.svg"><meta name="robots" content="noindex"><meta name="theme-color" content="#1565c0"><script defer data-domain="cttir.github.io/gaitr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script><!-- Package browser icons -->
 <link rel="icon" type="image/x-icon" href="../favicon.ico?v=df86b518b1e6">
 <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=df86b518b1e6">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=df86b518b1e6">
@@ -37,7 +41,18 @@ image space trials only temporal parameters are returned."><meta property="og:im
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/gaitR.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Deep dive</h6></li>
+    <li><a class="dropdown-item" href="../articles/showcase.html">Worked example: walking after stroke</a></li>
+    <li><a class="dropdown-item" href="../articles/reconstruction-3d.html">Three-dimensional reconstruction and animation</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Gait events and force plates: methods and validation</a></li>
+    <li><a class="dropdown-item" href="../articles/python.html">Working with Python tools</a></li>
+  </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -59,9 +74,11 @@ image space trials only temporal parameters are returned."><meta property="og:im
 Spatial parameters use the heel position at foot strike in the horizontal
 plane. The walking direction of each stride is the line between the two
 foot strikes of the same foot, so the results do not depend on how the
-walkway is aligned with the laboratory axes. They need 3D
-data walked over ground; for treadmill trials pass <code>treadmill_speed</code>, for
-image space trials only temporal parameters are returned.</p>
+walkway is aligned with the laboratory axes. They need 3D data; on a
+treadmill (see <code><a href="gait_axes.html">gait_axes()</a></code>) the belt movement is added back with
+<code><a href="gait_treadmill_to_overground.html">gait_treadmill_to_overground()</a></code>, from <code>treadmill_speed</code> when given and
+otherwise from the estimated belt speed. For image space trials only
+temporal parameters are returned.</p>
     </div>
 
     <div class="section level2">
@@ -78,7 +95,8 @@ image space trials only temporal parameters are returned.</p>
 
 
 <dt id="arg-treadmill-speed">treadmill_speed<a class="anchor" aria-label="anchor" href="#arg-treadmill-speed"></a></dt>
-<dd><p>Belt speed in m/s for treadmill trials.</p></dd>
+<dd><p>Belt speed in m/s for treadmill trials, or <code>NULL</code> to
+estimate it.</p></dd>
 
 
 <dt id="arg-markers">markers<a class="anchor" aria-label="anchor" href="#arg-markers"></a></dt>

@@ -9,7 +9,7 @@ event detection.
 ## Usage
 
 ``` r
-gait_forceplates(x)
+gait_forceplates(x, zero = c("unloaded", "parameter", "none"))
 
 gait_events_forceplate(x, threshold = 20, min_contact = 0.15, margin = 30)
 ```
@@ -19,12 +19,30 @@ gait_events_forceplate(x, threshold = 20, min_contact = 0.15, margin = 30)
 - x:
 
   A `gait_trial` read from a C3D file with `keep_parameters = TRUE` (the
-  default) and analog channels. For plates of type 2 (six channels:
-  forces and moments about the transducer origin) `gait_forceplates()`
-  also returns the ground reaction force acting on the person and the
-  centre of pressure, both in laboratory coordinates (corners define the
-  plate axes as in the C3D standard; the centre of pressure follows from
-  the moments and `FORCE_PLATFORM:ORIGIN`).
+  default) and analog channels. For plates of C3D types 1 to 4
+  `gait_forceplates()` also returns the ground reaction force acting on
+  the person, the centre of pressure and the free moment, in laboratory
+  coordinates: type 1 (forces and the centre of pressure stored
+  directly), type 2 (forces and moments about the transducer origin, for
+  example AMTI and Bertec), type 3 (Kistler, eight channels) and type 4
+  (six channels in volts with `FORCE_PLATFORM:CAL_MATRIX`). The plate
+  axes follow from the corners as in the C3D standard.
+  `FORCE_PLATFORM:ORIGIN` is read in either sign convention: the
+  standard stores the vector from the plate origin to the centre of the
+  surface (z negative), older files the opposite vector (z positive). By
+  default (`zero = "unloaded"`) the offset of the unloaded plate, the
+  median of the samples below 20 N, is removed; `"parameter"` uses the
+  frames given in `FORCE_PLATFORM:ZERO` instead and `"none"` keeps the
+  signals as stored. On a treadmill the plates are rarely free of load,
+  so the offset is less certain there. Force units N or kN and moment
+  units N mm, N m or kN m are converted, in any spelling (`"N.m"`,
+  `"Nm"`).
+
+- zero:
+
+  How the offset of the unloaded plate is removed: `"unloaded"` (median
+  of the samples below 20 N), `"parameter"` (the frames in
+  `FORCE_PLATFORM:ZERO`) or `"none"`.
 
 - threshold:
 
@@ -43,10 +61,11 @@ gait_events_forceplate(x, threshold = 20, min_contact = 0.15, margin = 30)
 
 `gait_forceplates()`: a list with one element per plate (`corners`, a 4
 x 3 matrix in mm; `fz`, the vertical force magnitude in N at the analog
-rate; `type`; for type 2 plates `force`, an n x 3 matrix in N, and
-`cop`, an n x 3 matrix in mm, missing while the plate is unloaded).
-`gait_events_forceplate()`: the `gait_trial` with events of source
-`"forceplate"`.
+rate; `type`; for plates of types 1 to 4 `force`, an n x 3 matrix in N,
+`cop`, an n x 3 matrix in mm, and `free_moment`, the moment about the
+vertical axis through the centre of pressure in N mm, both missing while
+the plate is unloaded). `gait_events_forceplate()`: the `gait_trial`
+with events of source `"forceplate"`.
 
 ## Details
 
@@ -61,6 +80,11 @@ and the same foot does not load another plate at the same time. On Vicon
 data of 138 adults (Van Criekinge et al. 2023) 97 % of these events
 agreed within 20 ms with the labelled events of the dataset. Event times
 are interpolated between analog samples.
+
+## References
+
+Motion Lab Systems (2008). The C3D File Format User Guide, chapter on
+the FORCE_PLATFORM group. <https://www.c3d.org/>
 
 ## Examples
 

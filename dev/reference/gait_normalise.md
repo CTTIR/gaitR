@@ -8,7 +8,13 @@ side; other variables over the cycles of both sides.
 ## Usage
 
 ``` r
-gait_normalise(x, variables = NULL, n = 101L, include_invalid = FALSE)
+gait_normalise(
+  x,
+  variables = NULL,
+  n = 101L,
+  include_invalid = FALSE,
+  max_gap = 5L
+)
 ```
 
 ## Arguments
@@ -30,6 +36,14 @@ gait_normalise(x, variables = NULL, n = 101L, include_invalid = FALSE)
 - include_invalid:
 
   Also normalise cycles flagged as invalid.
+
+- max_gap:
+
+  Longest run of missing frames inside a cycle that is still bridged by
+  interpolation. Curves with a longer gap, with missing data at the
+  start or end of the cycle, or with less than 90 % of samples are
+  returned as `NA` (fill short gaps first with
+  [`gait_fill_gaps()`](https://cttir.github.io/gaitR/dev/reference/gait_fill_gaps.md)).
 
 ## Value
 

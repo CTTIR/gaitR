@@ -44,8 +44,11 @@ The standard set has nine variables per side: pelvic tilt, obliquity and
 rotation, hip flexion, abduction and rotation, knee flexion, ankle
 dorsiflexion and foot progression ('Plug-in Gait' names). Variables
 missing in the data or the reference are left out and reported in the
-attribute `missing`. The values depend on the reference, so compare
-scores only when they come from the same reference.
+attribute `missing`. The overall score (`side = "both"`) counts the
+pelvis once, as in Baker's GDI-GPS calculator: the 9 variables of the
+left side and the 6 hip, knee, ankle and foot variables of the right
+side. The values depend on the reference, so compare scores only when
+they come from the same reference.
 
 ## Examples
 
