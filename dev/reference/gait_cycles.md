@@ -13,7 +13,7 @@ parameters.
 gait_cycles(
   x,
   stride_time = c(0.6, 2.5),
-  source = c("auto", "algorithm", "file", "user"),
+  source = c("auto", "algorithm", "file", "forceplate", "user"),
   ...
 )
 ```

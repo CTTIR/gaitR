@@ -251,6 +251,9 @@ Gap filling, filtering, walking direction and passes
 
 - [`gait_detect_events()`](https://cttir.github.io/gaitR/dev/reference/gait_detect_events.md)
   : Detect gait events from kinematics
+- [`gait_forceplates()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
+  [`gait_events_forceplate()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
+  : Force plates and force-plate gait events
 - [`gait_cycles()`](https://cttir.github.io/gaitR/dev/reference/gait_cycles.md)
   : Segment gait cycles
 - [`gait_normalise()`](https://cttir.github.io/gaitR/dev/reference/gait_normalise.md)
