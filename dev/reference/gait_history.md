@@ -27,7 +27,7 @@ gait_history(tr)
 #> # A tibble: 3 × 3
 #>   step     details                                           when               
 #>   <chr>    <chr>                                             <dttm>             
-#> 1 create   source = simulation                               2026-12-10 13:35:55
-#> 2 simulate strides = 3, passes = 1, speed = 1.3, cadence = … 2026-12-10 13:35:55
-#> 3 filter   Butterworth low-pass, 2nd order dual pass, cutof… 2026-12-10 13:35:55
+#> 1 create   source = simulation                               2026-12-10 13:56:29
+#> 2 simulate strides = 3, passes = 1, speed = 1.3, cadence = … 2026-12-10 13:56:29
+#> 3 filter   Butterworth low-pass, 2nd order dual pass, cutof… 2026-12-10 13:56:29
 ```
