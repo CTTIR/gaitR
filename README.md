@@ -52,6 +52,21 @@ Van Criekinge et al. (2023, *Scientific Data*, CC0). The article
 "A tour of gaitR with open data" walks through all functions with these
 data, including the Gait Profile Score and joint kinetics.
 
+### Three-dimensional reconstruction
+
+<img src="man/figures/README-walk.gif" alt="Animated three-dimensional skeleton of an able-bodied adult walking over force plates, with the ground reaction force vector, next to the knee angles of both sides and the vertical force with a moving time cursor" width="100%" />
+
+```r
+x <- gait_events_forceplate(vancriekinge_trials$healthy_1)
+plot_skeleton_3d(x, time = 3.3)                      # one instant, any camera angle
+plot_butterfly(x)                                     # ground reaction force vectors
+gait_animate(x, "walk.gif", from = 2.76, to = 3.74)   # the animation above
+```
+
+The skeleton comes from the full 'Plug-in Gait' marker set and joint
+centres, the force vector from the centre of pressure computed from the force
+plates. Simulated trials and pose estimation keypoints work the same way.
+
 ## Interactive app
 
 ```r

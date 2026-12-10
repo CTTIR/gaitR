@@ -18,9 +18,16 @@
 #'
 #' @param x A `gait_trial` read from a C3D file with
 #'   `keep_parameters = TRUE` (the default) and analog channels.
+#' For plates of type 2 (six channels: forces and moments about the
+#' transducer origin) `gait_forceplates()` also returns the ground reaction
+#' force acting on the person and the centre of pressure, both in laboratory
+#' coordinates (corners define the plate axes as in the C3D standard; the
+#' centre of pressure follows from the moments and `FORCE_PLATFORM:ORIGIN`).
+#'
 #' @return `gait_forceplates()`: a list with one element per plate (`corners`,
 #'   a 4 x 3 matrix in mm; `fz`, the vertical force magnitude in N at the
-#'   analog rate; `type`). `gait_events_forceplate()`: the `gait_trial` with
+#'   analog rate; `type`; for type 2 plates `force`, an n x 3 matrix in N, and
+#'   `cop`, an n x 3 matrix in mm, missing while the plate is unloaded). `gait_events_forceplate()`: the `gait_trial` with
 #'   events of source `"forceplate"`.
 #' @export
 #' @examples
@@ -52,8 +59,14 @@ gait_forceplates <- function(x) {
     fz <- abs(fz - q[[which.max(near)]])
     cn <- t(corners[, , p])
     colnames(cn) <- c("x", "y", "z")
-    out[[length(out) + 1L]] <- list(plate = p, type = type[p], corners = cn,
-                                    fz = fz)
+    pl <- list(plate = p, type = type[p], corners = cn, fz = fz)
+    if (type[p] == 2L && length(ch) >= 6L) {
+      og <- if (is.null(fp$ORIGIN)) c(0, 0, 0) else
+        matrix(as.numeric(fp$ORIGIN), nrow = 3L)[, min(p, length(fp$ORIGIN) %/% 3L)]
+      pl <- c(pl, .plate_vectors(x$analogs[, ch[1:6], drop = FALSE],
+                                 x$analog_info$unit[ch[1:6]], cn, og, loaded = fz > 20))
+    }
+    out[[length(out) + 1L]] <- pl
   }
   out
 }
@@ -152,4 +165,43 @@ gait_events_forceplate <- function(x, threshold = 20, min_contact = 0.15, margin
   n_ok <- if (length(rows)) nrow(ev) %/% 2L else 0L
   .log_step(x, "events_forceplate", sprintf("threshold = %g N, clean contacts = %d",
                                             threshold, n_ok))
+}
+
+# Force and centre of pressure of a type 2 plate in laboratory coordinates.
+# Plate axes from the corners (C3D: corner 1 in the +x+y quadrant, 2 in -x+y,
+# 3 in -x-y, 4 in +x-y); ORIGIN is the transducer origin relative to the
+# centre of the plate surface, in plate axes. With moments about the origin,
+# the point of force application on the surface is
+# x = (-oz Fx - My) / Fz, y = (Mx - oz Fy) / Fz.
+.plate_vectors <- function(a, units, corners, origin, loaded) {
+  a <- as.matrix(a)
+  scale <- ifelse(tolower(units) %in% c("kn"), 1000, 1)
+  scale[4:6] <- ifelse(tolower(units[4:6]) == "nm", 1000, ifelse(tolower(units[4:6]) == "knm", 1e6, 1))
+  a <- sweep(a, 2L, scale, "*")
+  # remove the offset of the unloaded plate
+  if (any(!loaded)) a <- sweep(a, 2L, apply(a[!loaded, , drop = FALSE], 2L, stats::median), "-")
+  xh <- corners[1, ] - corners[2, ]
+  yh <- corners[1, ] - corners[4, ]
+  xh <- xh / sqrt(sum(xh^2))
+  yh <- yh / sqrt(sum(yh^2))
+  zh <- c(xh[2] * yh[3] - xh[3] * yh[2], xh[3] * yh[1] - xh[1] * yh[3],
+          xh[1] * yh[2] - xh[2] * yh[1])
+  R <- cbind(xh, yh, zh)
+  centre <- colMeans(corners)
+  Fx <- a[, 1]; Fy <- a[, 2]; Fz <- a[, 3]; Mx <- a[, 4]; My <- a[, 5]
+  oz <- origin[3]
+  px <- (-oz * Fx - My) / Fz + origin[1]
+  py <- (Mx - oz * Fy) / Fz + origin[2]
+  cop <- cbind(px, py, 0) %*% t(R)
+  cop <- sweep(cop, 2L, centre, "+")
+  force <- -(a[, 1:3] %*% t(R))
+  # The reaction force on the person points up: fix the sign if the plate
+  # axes were defined the other way round.
+  if (any(loaded)) {
+    up <- which.max(abs(colMeans(force[loaded, , drop = FALSE])))
+    if (mean(force[loaded, up]) < 0) force <- -force
+  }
+  cop[!loaded, ] <- NA_real_
+  dimnames(cop) <- dimnames(force) <- list(NULL, c("x", "y", "z"))
+  list(force = force, cop = cop)
 }

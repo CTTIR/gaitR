@@ -6,8 +6,14 @@
 #' Criekinge et al. (2023). Each element is a `gait_trial` read with
 #' [gait_read_c3d()] and reduced to keep the package small:
 #'
-#' * lower-body markers (`LASI`, `RASI`, `LPSI`, `RPSI`, and per side `THI`,
-#'   `KNE`, `TIB`, `ANK`, `HEE`, `TOE`);
+#' * the full-body 'Plug-in Gait' markers: head (`LFHD`, `RFHD`, `LBHD`,
+#'   `RBHD`), trunk (`C7`, `T10`, `CLAV`, `STRN`), arms (per side `SHO`, `ELB`,
+#'   `WRA`, `WRB`, `FIN`), pelvis (`LASI`, `RASI`, `LPSI`, `RPSI`, `SACR`) and
+#'   legs (per side `THI`, `KNE`, `TIB`, `ANK`, `HEE`, `TOE`);
+#' * the joint centres computed by the model, renamed from the segment origins
+#'   of 'Plug-in Gait': hip `LHJC` (from `LFEP`), knee `LKJC` (`LFEO`), ankle
+#'   `LAJC` (`LTIO`), shoulder `LSJC` (`LHUP`), elbow `LEJC` (`LHUO`) and wrist
+#'   `LWJC` (`LRAO`), and the same for the right side, plus `CentreOfMass`;
 #' * 'Plug-in Gait' joint angles (pelvis, hip, knee, ankle, foot progression),
 #'   moments and powers (hip, knee, ankle) as computed by 'Vicon Nexus';
 #' * the force plate channels at 1000 Hz with the `FORCE_PLATFORM` parameters,
@@ -15,8 +21,8 @@
 #' * the events stored in the files (force plates and markers, visually
 #'   checked by the authors).
 #'
-#' Coordinates are rounded to 0.01 mm and forces to 0.01 N. EMG, upper-body
-#' markers and person identifiers are not included.
+#' Coordinates are rounded to 0.1 mm, model outputs and forces to 0.01. EMG,
+#' the other model outputs and person identifiers are not included.
 #'
 #' @format A named list of six `gait_trial` objects.
 #' @source Van Criekinge T, Saeys W, Truijen S, Vereeck L, Sloot LH, Hallemans

@@ -34,3 +34,30 @@ test_that("gait_cycles marks cycles that start on a force plate", {
   expect_false(all(tr$cycles$force_plate))
   expect_false("force_plate" %in% names(gait_cycles(gait_detect_events(gait_simulate(n_strides = 3)))$cycles))
 })
+
+test_that("type 2 plates give centre of pressure and force in the lab", {
+  tr <- gait_simulate(n_strides = 2, seed = 2)
+  ar <- 1000
+  n <- gait_n_frames(tr) * 10
+  load <- seq_len(n) > n / 4 & seq_len(n) < n / 2
+  px <- 60
+  py <- -40
+  fz <- ifelse(load, -700, 0)
+  an <- cbind(Fx1 = 0, Fy1 = 0, Fz1 = fz, Mx1 = py * fz, My1 = -px * fz, Mz1 = 0)
+  tr$analogs <- an
+  tr$analog_rate <- ar
+  tr$analog_info <- tibble::tibble(name = colnames(an), unit = c("N", "N", "N", "Nmm", "Nmm", "Nmm"))
+  cx <- 1000
+  cy <- 100
+  tr$provenance$c3d_parameters <- list(FORCE_PLATFORM = list(
+    USED = 1L, TYPE = 2L, CHANNEL = 1:6, ORIGIN = c(0, 0, 0),
+    CORNERS = c(cx + 250, cy + 200, 0, cx + 250, cy - 200, 0,
+                cx - 250, cy - 200, 0, cx - 250, cy + 200, 0)))
+  p <- gait_forceplates(tr)[[1]]
+  expect_equal(dim(p$cop), c(n, 3L))
+  k <- which(load)[10]
+  # plate x axis = lab y, plate y axis = lab x for these corners
+  expect_equal(unname(p$cop[k, ]), c(cx + py, cy + px, 0), tolerance = 1e-8)
+  expect_equal(unname(p$force[k, ]), c(0, 0, 700), tolerance = 1e-8)
+  expect_true(all(is.na(p$cop[!load & seq_len(n) < n / 4, 1])))
+})

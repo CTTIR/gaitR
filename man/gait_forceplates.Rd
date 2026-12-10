@@ -11,7 +11,12 @@ gait_events_forceplate(x, threshold = 20, min_contact = 0.15, margin = 30)
 }
 \arguments{
 \item{x}{A \code{gait_trial} read from a C3D file with
-\code{keep_parameters = TRUE} (the default) and analog channels.}
+\code{keep_parameters = TRUE} (the default) and analog channels.
+For plates of type 2 (six channels: forces and moments about the
+transducer origin) \code{gait_forceplates()} also returns the ground reaction
+force acting on the person and the centre of pressure, both in laboratory
+coordinates (corners define the plate axes as in the C3D standard; the
+centre of pressure follows from the moments and \code{FORCE_PLATFORM:ORIGIN}).}
 
 \item{threshold}{Vertical force in newtons that defines contact.}
 
@@ -23,7 +28,8 @@ outline and still count as over the plate.}
 \value{
 \code{gait_forceplates()}: a list with one element per plate (\code{corners},
 a 4 x 3 matrix in mm; \code{fz}, the vertical force magnitude in N at the
-analog rate; \code{type}). \code{gait_events_forceplate()}: the \code{gait_trial} with
+analog rate; \code{type}; for type 2 plates \code{force}, an n x 3 matrix in N, and
+\code{cop}, an n x 3 matrix in mm, missing while the plate is unloaded). \code{gait_events_forceplate()}: the \code{gait_trial} with
 events of source \code{"forceplate"}.
 }
 \description{

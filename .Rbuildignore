@@ -15,3 +15,4 @@
 ^\.git$
 ^\.gitattributes$
 ^tools$
+^man/figures/README-walk\.gif$

@@ -87,6 +87,9 @@ reference:
       - plot_spatiotemporal
       - plot_gait_profile
       - plot_stick
+      - plot_skeleton_3d
+      - plot_butterfly
+      - gait_animate
       - plot_residual_cutoff
       - gait_colours
   - title: "Interactive app"

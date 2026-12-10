@@ -26,8 +26,14 @@ Criekinge et al. (2023). Each element is a \code{gait_trial} read with
 }
 \details{
 \itemize{
-\item lower-body markers (\code{LASI}, \code{RASI}, \code{LPSI}, \code{RPSI}, and per side \code{THI},
-\code{KNE}, \code{TIB}, \code{ANK}, \code{HEE}, \code{TOE});
+\item the full-body 'Plug-in Gait' markers: head (\code{LFHD}, \code{RFHD}, \code{LBHD},
+\code{RBHD}), trunk (\code{C7}, \code{T10}, \code{CLAV}, \code{STRN}), arms (per side \code{SHO}, \code{ELB},
+\code{WRA}, \code{WRB}, \code{FIN}), pelvis (\code{LASI}, \code{RASI}, \code{LPSI}, \code{RPSI}, \code{SACR}) and
+legs (per side \code{THI}, \code{KNE}, \code{TIB}, \code{ANK}, \code{HEE}, \code{TOE});
+\item the joint centres computed by the model, renamed from the segment origins
+of 'Plug-in Gait': hip \code{LHJC} (from \code{LFEP}), knee \code{LKJC} (\code{LFEO}), ankle
+\code{LAJC} (\code{LTIO}), shoulder \code{LSJC} (\code{LHUP}), elbow \code{LEJC} (\code{LHUO}) and wrist
+\code{LWJC} (\code{LRAO}), and the same for the right side, plus \code{CentreOfMass};
 \item 'Plug-in Gait' joint angles (pelvis, hip, knee, ankle, foot progression),
 moments and powers (hip, knee, ankle) as computed by 'Vicon Nexus';
 \item the force plate channels at 1000 Hz with the \code{FORCE_PLATFORM} parameters,
@@ -36,8 +42,8 @@ so \code{\link[=gait_events_forceplate]{gait_events_forceplate()}} works;
 checked by the authors).
 }
 
-Coordinates are rounded to 0.01 mm and forces to 0.01 N. EMG, upper-body
-markers and person identifiers are not included.
+Coordinates are rounded to 0.1 mm, model outputs and forces to 0.01. EMG,
+the other model outputs and person identifiers are not included.
 }
 \examples{
 names(vancriekinge_trials)

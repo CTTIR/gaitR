@@ -13,13 +13,27 @@ src <- paste("Van Criekinge et al. (2023) Sci Data 10:852,",
              "doi:10.1038/s41597-023-02767-y; figshare 6503791 (CC0 1.0)")
 
 sides <- function(v) c(paste0("L", v), paste0("R", v))
-keep_markers <- c("LASI", "RASI", "LPSI", "RPSI", sides(c("THI", "KNE", "TIB", "ANK", "HEE", "TOE")))
+keep_markers <- c("LFHD", "RFHD", "LBHD", "RBHD", "C7", "T10", "CLAV", "STRN",
+                  sides(c("SHO", "ELB", "WRA", "WRB", "FIN")),
+                  "LASI", "RASI", "LPSI", "RPSI", "SACR",
+                  sides(c("THI", "KNE", "TIB", "ANK", "HEE", "TOE")))
+# 'Plug-in Gait' segment origins that are joint centres, renamed to the usual
+# names: femur proximal = hip, femur origin = knee, tibia origin = ankle,
+# humerus proximal = shoulder, humerus origin = elbow, radius origin = wrist.
+joint_centres <- c(FEP = "HJC", FEO = "KJC", TIO = "AJC", HUP = "SJC", HUO = "EJC", RAO = "WJC")
+jc_from <- sides(names(joint_centres))
+jc_to <- sides(unname(joint_centres))
 keep_model <- c(sides(c("PelvisAngles", "HipAngles", "KneeAngles", "AnkleAngles",
                         "FootProgressAngles", "HipMoment", "KneeMoment", "AnkleMoment",
                         "HipPower", "KneePower", "AnklePower")))
 
 trim <- function(tr, id, trial) {
-  keep <- intersect(c(keep_markers, keep_model), dimnames(tr$points)[[2]])
+  nm <- dimnames(tr$points)[[2]]
+  hit <- match(jc_from, nm)
+  nm[hit[!is.na(hit)]] <- jc_to[!is.na(hit)]
+  dimnames(tr$points)[[2]] <- nm
+  tr$point_info$name <- nm
+  keep <- intersect(c(keep_markers, jc_to, "CentreOfMass", keep_model), nm)
   tr$points <- tr$points[, keep, , drop = FALSE]
   tr$point_info <- tr$point_info[match(keep, tr$point_info$name), ]
   # force plate channels only (the FORCE_PLATFORM CHANNEL indices point here)
@@ -38,7 +52,11 @@ trim <- function(tr, id, trial) {
   tr$meta$trial <- trial
   tr$meta$condition <- if (startsWith(id, "stroke")) "stroke" else "healthy"
   tr$meta$anthropometry <- lapply(tr$meta$anthropometry, function(v) round(v, 1))
-  tr$points <- round(tr$points, 2)
+  # markers and joint centres to 0.1 mm, model outputs (angles, moments,
+  # powers) to 0.01
+  mk <- dimnames(tr$points)[[2]] %in% c(keep_markers, jc_to, "CentreOfMass")
+  tr$points[, mk, ] <- round(tr$points[, mk, ], 1)
+  tr$points[, !mk, ] <- round(tr$points[, !mk, ], 2)
   tr$analogs <- round(tr$analogs, 2)
   tr
 }
