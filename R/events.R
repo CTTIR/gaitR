@@ -195,8 +195,8 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
     }
   }
   fs <- z$type == "foot_strike"
-  z$index[fs] <- mapply(refine, z$index[fs], z$type[fs])
-  z[is.finite(z$index), ]
+  if (any(fs)) z$index[fs] <- as.numeric(mapply(refine, z$index[fs], z$type[fs]))
+  z[is.finite(z$index), , drop = FALSE]
 }
 
 .events_oconnor <- function(h, t, ax, passes, rate, min_stride_time) {

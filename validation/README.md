@@ -194,3 +194,53 @@ against the file events.
 The data also showed that TRC exports from Vicon Nexus may lack the
 `PathFileType` line and use Z as the vertical axis; the TRC reader now
 handles both.
+
+## Gait events: hip osteoarthritis, Bertaux et al. (2022)
+
+Bertaux A, et al. (2022). Gait analysis dataset of healthy volunteers and
+patients before and 6 months after total hip arthroplasty. *Scientific Data*
+9:399. <https://doi.org/10.1038/s41597-022-01483-3>. Data: figshare
+13656233, 14420645, 14420756, 15022827 (CC BY 4.0).
+
+4,696 walking trials of healthy volunteers and of patients with hip
+osteoarthritis before and six months after total hip arthroplasty (THA);
+Vicon Nexus 1.8.5 at 100 Hz, two force plates at 1000 Hz. The events in the
+files were set by an algorithm, so the reference is the force plate
+(`gait_events_forceplate()`, clean single-foot contacts). Nothing was tuned
+on these data.
+
+```sh
+Rscript validation/bertaux2022.R
+```
+
+| Method | Event | Group | n | Detected % | Bias ms | SD ms | MAE ms | Within 20 ms % |
+|---|---|---|---|---|---|---|---|---|
+| velocity | foot off | healthy | 1508 | 99.5 | +4.1 | 10.8 | 8.2 | 94.7 |
+| velocity | foot off | hip OA after THA | 1224 | 99.7 | -1.8 | 14.3 | 9.7 | 90.8 |
+| velocity | foot off | hip OA before THA | 1349 | 99.7 | +0.0 | 17.6 | 11.5 | 86.5 |
+| zeni | foot off | healthy | 1508 | 99.5 | +4.1 | 10.8 | 8.2 | 94.7 |
+| zeni | foot off | hip OA after THA | 1224 | 99.7 | -1.8 | 14.3 | 9.7 | 90.8 |
+| zeni | foot off | hip OA before THA | 1349 | 99.7 | +0.0 | 17.6 | 11.5 | 86.5 |
+| oconnor | foot off | healthy | 1508 | 99.9 | -21.0 | 14.6 | 21.8 | 44.4 |
+| oconnor | foot off | hip OA after THA | 1224 | 99.8 | -26.9 | 17.9 | 27.9 | 32.7 |
+| oconnor | foot off | hip OA before THA | 1349 | 99.6 | -26.5 | 19.9 | 28.0 | 35.0 |
+| velocity | foot strike | healthy | 1518 | 99.8 | +4.5 | 17.3 | 11.4 | 85.7 |
+| velocity | foot strike | hip OA after THA | 1225 | 99.7 | +4.8 | 20.1 | 14.2 | 77.6 |
+| velocity | foot strike | hip OA before THA | 1350 | 99.6 | +4.9 | 21.0 | 14.8 | 76.7 |
+| zeni | foot strike | healthy | 1518 | 99.9 | -42.9 | 18.0 | 44.7 | 2.3 |
+| zeni | foot strike | hip OA after THA | 1225 | 99.8 | -42.0 | 21.4 | 43.7 | 7.0 |
+| zeni | foot strike | hip OA before THA | 1350 | 99.8 | -42.7 | 23.0 | 44.5 | 9.3 |
+| oconnor | foot strike | healthy | 1518 | 78.9 | +12.2 | 16.2 | 13.8 | 80.1 |
+| oconnor | foot strike | hip OA after THA | 1225 | 72.7 | +5.8 | 16.3 | 12.5 | 81.7 |
+| oconnor | foot strike | hip OA before THA | 1350 | 78.7 | +2.8 | 17.8 | 12.3 | 84.1 |
+
+**Findings.** With the force plate as reference, the default method timed
+foot strike with +4.5 to +4.9 ms bias in all three groups (MAE 11–15 ms) and
+foot off with -1.8 to +4.1 ms (MAE 8–12 ms); Zeni foot strike was 42–43 ms
+early. The algorithmic events stored in the files lie about 26 ms before the
+plate contact (the default method is +31 ms against them, but +5 ms against
+the plates), which is why they were not used as the reference.
+
+Two defects found on these data were fixed: events without a time (NaN) in
+C3D files are dropped, and the default method no longer fails on a trial in
+which no foot strike can be refined.

@@ -425,8 +425,10 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   n <- min(n, length(lab), length(time))
   if (is.null(ctx)) ctx <- rep("General", n)
   type <- .norm_event_type(lab[seq_len(n)])
-  data.frame(side = .norm_side(ctx[seq_len(n)]), type = type, time = time[seq_len(n)],
-             source = "file", method = "c3d", stringsAsFactors = FALSE)
+  out <- data.frame(side = .norm_side(ctx[seq_len(n)]), type = type, time = time[seq_len(n)],
+                    source = "file", method = "c3d", stringsAsFactors = FALSE)
+  # Some exports keep events without a time (NaN); they carry no information.
+  out[is.finite(out$time), , drop = FALSE]
 }
 
 # ---- alternative engines -----------------------------------------------------------

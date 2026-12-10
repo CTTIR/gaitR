@@ -63,3 +63,12 @@ test_that("events from files are used when no algorithm ran", {
   tr <- gait_cycles(gait_read(ext("walk_sim.c3d")))
   expect_gte(sum(tr$cycles$valid), 4L)
 })
+
+test_that("velocity method copes with trials without foot strikes", {
+  tr <- gait_simulate(n_strides = 6, seed = 3)
+  truth <- tr$truth$events
+  fs <- truth$time[truth$type == "foot_strike"]
+  short <- gait_window(tr, from = fs[2] + 0.05, to = fs[2] + 0.30)
+  expect_no_error(ev <- gait_detect_events(short, method = "velocity", replace = TRUE))
+  expect_true(is.numeric(ev$events$time))
+})
