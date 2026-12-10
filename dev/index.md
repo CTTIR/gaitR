@@ -39,12 +39,32 @@ curves <- gait_normalise(trial, variables = c("LHipAngles", "RHipAngles",
 plot_gait_curves(curves, x = trial)
 ```
 
-![Hip, knee and ankle angles over the gait cycle for the left and right
-side, with mean foot off marked](reference/figures/README-curves.png)
+![Hip, knee and ankle angles over the gait cycle of a person after
+stroke, left and right side with their variability, against the grey
+normative band of 138 able-bodied
+adults](reference/figures/README-curves.png)
 
-The figure shows a simulated asymmetric gait
-(`gait_simulate(asymmetry = 0.12)`): the right side has a longer stance
-(later foot off, dashed lines) and less knee flexion in swing.
+The figure shows three walks of a person after stroke against the
+normative band (mean ± SD) of 138 able-bodied adults. Both ship with the
+package (`vancriekinge_trials`, `vancriekinge_reference`) from the open
+dataset of Van Criekinge et al. (2023, *Scientific Data*, CC0). The
+article “A tour of gaitR with open data” walks through all functions
+with these data, including the Gait Profile Score and joint kinetics.
+
+## Interactive app
+
+``` r
+
+gait_app()
+```
+
+opens a local app (it listens on 127.0.0.1 only, nothing leaves the
+computer) for the example data, a simulated trial or your own C3D, CSV,
+TRC, MOT or keypoint file: processing settings, detected events against
+the file and force plates, curves with the normative band, Gait Profile
+Score, spatiotemporal parameters, stick figures, residual analysis,
+downloads and an R script that reproduces the result. It needs the
+suggested packages **shiny** and **bslib**.
 
 ## Data sources
 

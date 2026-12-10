@@ -10,7 +10,8 @@ gait_read_keypoints(
   rate,
   skeleton = c("mediapipe33", "body25", "coco17", "halpe26"),
   image_size = NULL,
-  mirror = FALSE
+  mirror = FALSE,
+  min_confidence = NULL
 )
 ```
 
@@ -37,6 +38,11 @@ gait_read_keypoints(
 - mirror:
 
   Swap sides for mirrored videos.
+
+- min_confidence:
+
+  Optional threshold below which samples are set to missing; see
+  [`gait_keypoints_from_table()`](https://cttir.github.io/gaitR/dev/reference/gait_keypoints_from_table.md).
 
 ## Value
 

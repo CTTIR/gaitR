@@ -50,13 +50,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/gaitR.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
-    <li><a class="dropdown-item" href="../articles/python.html">Working with Python tools</a></li>
-  </ul>
-</li>
+<li class="active nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -276,13 +270,19 @@ as a reader:</p>
 <h2 id="sharing-data">Sharing data<a class="anchor" aria-label="anchor" href="#sharing-data"></a>
 </h2>
 <p><code><a href="../reference/gait_deidentify.html">gait_deidentify()</a></code> replaces the subject identifier with a
-keyed pseudonym and removes dates and source paths. Use the same secret
-<code>salt</code> for all trials of a study and keep it separate from
-the data.</p>
+keyed pseudonym (HMAC-SHA-256) and removes dates, source paths and the
+file hash. Use the same secret <code>salt</code> for all trials of a
+study and keep it separate from the data. The C3D reader has already
+removed person names, so a trial read from C3D carries no identifier;
+give the study identifier as <code>id</code> then, or set it first and
+derive the pseudonym from it:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_deidentify.html">gait_deidentify</a></span><span class="op">(</span><span class="va">c3d</span>, salt <span class="op">=</span> <span class="st">"study-secret"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_deidentify.html">gait_deidentify</a></span><span class="op">(</span><span class="va">c3d</span>, id <span class="op">=</span> <span class="st">"P017"</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">subject_id</span></span>
-<span><span class="co">#&gt; [1] "S57fe909ad2"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "P017"</span></span>
+<span><span class="va">c3d</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">subject_id</span> <span class="op">&lt;-</span> <span class="st">"hospital-number-12345"</span></span>
+<span><span class="fu"><a href="../reference/gait_deidentify.html">gait_deidentify</a></span><span class="op">(</span><span class="va">c3d</span>, salt <span class="op">=</span> <span class="st">"study-secret"</span><span class="op">)</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">subject_id</span></span>
+<span><span class="co">#&gt; [1] "Sda384acf95c03b5a"</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

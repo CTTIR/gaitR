@@ -46,5 +46,5 @@ A list with `cutoff` (Hz) and `table` (cut-off and residual).
 ``` r
 tr <- gait_simulate(n_strides = 4, noise = 1.5)
 gait_residual_cutoff(tr)$cutoff
-#> [1] 7
+#> [1] 7.5
 ```

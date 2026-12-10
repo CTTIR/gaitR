@@ -5,14 +5,17 @@
 <url><loc>https://cttir.github.io/gaitR/dev/articles/gaitR.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/articles/index.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/articles/python.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/articles/showcase.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/authors.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/index.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/news/index.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gaitR-package.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_add_signals.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_angle_2d.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/gait_app.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_axes.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_colours.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/gait_compare_events.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_cycles.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_deidentify.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_detect_events.html</loc></url>
@@ -25,12 +28,14 @@
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_normalise.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_passes.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_point.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/gait_profile_score.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_properties.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_read.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_read_c3d.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_read_keypoints.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_read_trc.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_read_vicon_csv.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/gait_reference.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_register_reader.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_residual_cutoff.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_set_point.html</loc></url>
@@ -46,8 +51,12 @@
 <url><loc>https://cttir.github.io/gaitR/dev/reference/index.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_gait_curves.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_gait_events.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/plot_gait_profile.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/plot_residual_cutoff.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_spatiotemporal.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_stick.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/validate_gait_trial.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/vancriekinge_reference.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/vancriekinge_trials.html</loc></url>
 </urlset>
 

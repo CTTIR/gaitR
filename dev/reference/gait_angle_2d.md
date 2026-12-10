@@ -15,7 +15,7 @@ gait_angle_2d(
   joint,
   distal,
   plane = c("sagittal", "frontal", "image"),
-  name = paste0("angle_", joint)
+  name = paste0(joint, "_angle")
 )
 
 gait_foot_progression(x, sides = c("left", "right"))
@@ -37,7 +37,10 @@ gait_foot_progression(x, sides = c("left", "right"))
 
 - name:
 
-  Name of the new signal.
+  Name of the new signal. The default keeps the side of the joint name
+  (`LKNE_angle`, `knee_left_angle`), so that
+  [`gait_normalise()`](https://cttir.github.io/gaitR/dev/reference/gait_normalise.md)
+  uses the cycles of that side.
 
 - sides:
 
@@ -62,10 +65,10 @@ tr <- gait_angle_2d(tr, "LASI", "LKNE", "LANK", name = "knee_flexion_left")
 tr <- gait_foot_progression(tr)
 summary(tr$signals)
 #>  knee_flexion_left foot_progression_left foot_progression_right
-#>  Min.   : 6.788    Min.   :0             Min.   :0             
-#>  1st Qu.: 9.291    1st Qu.:0             1st Qu.:0             
-#>  Median :10.564    Median :0             Median :0             
-#>  Mean   :10.014    Mean   :0             Mean   :0             
-#>  3rd Qu.:10.815    3rd Qu.:0             3rd Qu.:0             
-#>  Max.   :11.753    Max.   :0             Max.   :0             
+#>  Min.   : 1.354    Min.   :0             Min.   :0             
+#>  1st Qu.:42.567    1st Qu.:0             1st Qu.:0             
+#>  Median :50.102    Median :0             Median :0             
+#>  Mean   :47.325    Mean   :0             Mean   :0             
+#>  3rd Qu.:57.800    3rd Qu.:0             3rd Qu.:0             
+#>  Max.   :68.252    Max.   :0             Max.   :0             
 ```

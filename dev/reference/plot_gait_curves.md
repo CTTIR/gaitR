@@ -2,9 +2,11 @@
 
 Draws time-normalised curves (from
 [`gait_normalise()`](https://cttir.github.io/gaitR/dev/reference/gait_normalise.md))
-per side: thin lines for single cycles and a thick line for the mean,
-optionally with a reference band (mean +/- SD), and a vertical line at
-mean foot off.
+per side: the mean over cycles as a thick line, the cycle-to-cycle
+variability as a band (mean +/- SD) and, optionally, the single cycles
+as thin lines. A normative reference can be shown as a grey band, and
+mean foot off per side as a dashed line. 'Plug-in Gait' variables get
+clinical panel titles (for example "Knee flexion/extension") and units.
 
 ## Usage
 
@@ -15,7 +17,9 @@ plot_gait_curves(
   component = "x",
   reference = NULL,
   x = NULL,
-  cycles = TRUE
+  cycles = FALSE,
+  band = TRUE,
+  ncol = NULL
 )
 ```
 
@@ -28,7 +32,7 @@ plot_gait_curves(
 
 - variables:
 
-  Variables to show (default: all in `data`).
+  Variables to show (default: all in `data`), in panel order.
 
 - component:
 
@@ -38,7 +42,8 @@ plot_gait_curves(
 - reference:
 
   Optional data frame with columns `variable`, `percent`, `mean`, `sd`
-  (and optionally `component`) for a normative band.
+  (and optionally `component`) for a normative band, for example from
+  [`gait_reference()`](https://cttir.github.io/gaitR/dev/reference/gait_reference.md).
 
 - x:
 
@@ -47,6 +52,14 @@ plot_gait_curves(
 - cycles:
 
   Show single cycles as thin lines.
+
+- band:
+
+  Show the cycle-to-cycle variability (mean +/- SD) per side.
+
+- ncol:
+
+  Number of panel columns.
 
 ## Value
 

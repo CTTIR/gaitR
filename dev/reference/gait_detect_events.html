@@ -31,11 +31,7 @@ events."><meta property="og:image" content="https://cttir.github.io/gaitR/logo.s
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/gaitR.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
-    <li><a class="dropdown-item" href="../articles/python.html">Working with Python tools</a></li>
-  </ul></li>
+<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -106,7 +102,8 @@ first.</p></dd>
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
 <dd><p>For <code>method = "velocity"</code>: heel speed at foot strike as a
-fraction of the walking speed.</p></dd>
+fraction of the walking speed (values below 5), or as an absolute speed
+in mm/s (values of 5 and above).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -142,8 +139,10 @@ into the camera. Foot strike is the end of the downward movement of the
 heel in the image, foot off the start of the upward movement of the toe.
 Experimental; validate against a reference system before use.</p></li>
 </ul><p>All methods lose accuracy at very slow walking (below about 0.4 m/s).</p>
-<p>Events detected by an earlier call with the same method are replaced; events
-read from the file are kept unless <code>replace = TRUE</code>.</p>
+<p>Events detected by an earlier call (with any method) are replaced, so the
+algorithm events of a trial always come from one method; to compare
+methods, run them on copies of the trial. Events read from the file and
+derived from force plates are kept unless <code>replace = TRUE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -168,27 +167,28 @@ detection of gait events using kinematic data. <em>Gait &amp; Posture</em>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="gait_simulate.html">gait_simulate</a></span><span class="op">(</span>n_strides <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">gait_detect_events</span><span class="op">(</span><span class="va">tr</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">tr</span><span class="op">$</span><span class="va">events</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 18 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 19 × 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    side  type         time frame source    method  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> right foot_strike 0.557    57 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> left  foot_off    0.662    67 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> left  foot_strike 1.10    111 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> right foot_off    1.21    122 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> right foot_strike 1.65    166 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> left  foot_off    1.75    176 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> left  foot_strike 2.19    220 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> right foot_off    2.30    231 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> right foot_strike 2.74    275 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> left  foot_off    2.84    285 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> left  foot_strike 3.28    329 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> right foot_off    3.39    340 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">13</span> right foot_strike 3.83    384 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">14</span> left  foot_off    3.93    394 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">15</span> left  foot_strike 4.38    439 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">16</span> right foot_off    4.48    449 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">17</span> right foot_strike 4.92    493 algorithm velocity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">18</span> left  foot_off    5.03    504 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> right foot_off    0.116    13 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> right foot_strike 0.557    57 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> left  foot_off    0.662    67 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> left  foot_strike 1.10    111 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> right foot_off    1.21    122 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> right foot_strike 1.65    166 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> left  foot_off    1.75    176 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> left  foot_strike 2.19    220 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> right foot_off    2.30    231 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> right foot_strike 2.74    275 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> left  foot_off    2.84    285 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> left  foot_strike 3.28    329 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">13</span> right foot_off    3.39    340 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">14</span> right foot_strike 3.83    384 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">15</span> left  foot_off    3.93    394 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">16</span> left  foot_strike 4.38    439 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">17</span> right foot_off    4.48    449 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">18</span> right foot_strike 4.92    493 algorithm velocity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">19</span> left  foot_off    5.03    504 algorithm velocity</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

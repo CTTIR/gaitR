@@ -71,6 +71,8 @@ Gap filling, filtering, walking direction and passes
 - [`gait_forceplates()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
   [`gait_events_forceplate()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
   : Force plates and force-plate gait events
+- [`gait_compare_events()`](https://cttir.github.io/gaitR/dev/reference/gait_compare_events.md)
+  : Compare detected gait events with reference events
 - [`gait_cycles()`](https://cttir.github.io/gaitR/dev/reference/gait_cycles.md)
   : Segment gait cycles
 - [`gait_normalise()`](https://cttir.github.io/gaitR/dev/reference/gait_normalise.md)
@@ -86,6 +88,22 @@ Gap filling, filtering, walking direction and passes
   [`gait_foot_progression()`](https://cttir.github.io/gaitR/dev/reference/gait_angle_2d.md)
   : Projected joint angles and foot progression
 
+## Normative data and scores
+
+- [`gait_reference()`](https://cttir.github.io/gaitR/dev/reference/gait_reference.md)
+  : Build a normative reference from gait curves
+- [`gait_profile_score()`](https://cttir.github.io/gaitR/dev/reference/gait_profile_score.md)
+  : Gait Profile Score and Gait Variable Scores
+
+## Example data
+
+Open data (CC0) from Van Criekinge et al. (2023)
+
+- [`vancriekinge_trials`](https://cttir.github.io/gaitR/dev/reference/vancriekinge_trials.md)
+  : Example gait trials from an open dataset
+- [`vancriekinge_reference`](https://cttir.github.io/gaitR/dev/reference/vancriekinge_reference.md)
+  : Normative gait curves of able-bodied adults
+
 ## Graphics
 
 - [`plot_gait_curves()`](https://cttir.github.io/gaitR/dev/reference/plot_gait_curves.md)
@@ -94,11 +112,21 @@ Gap filling, filtering, walking direction and passes
   : Plot trajectories with gait events
 - [`plot_spatiotemporal()`](https://cttir.github.io/gaitR/dev/reference/plot_spatiotemporal.md)
   : Plot spatiotemporal parameters
+- [`plot_gait_profile()`](https://cttir.github.io/gaitR/dev/reference/plot_gait_profile.md)
+  : Plot the Movement Analysis Profile
 - [`plot_stick()`](https://cttir.github.io/gaitR/dev/reference/plot_stick.md)
   : Plot a stick figure
+- [`plot_residual_cutoff()`](https://cttir.github.io/gaitR/dev/reference/plot_residual_cutoff.md)
+  : Plot a residual analysis for the filter cut-off
 - [`gait_colours()`](https://cttir.github.io/gaitR/dev/reference/gait_colours.md)
   [`theme_gait()`](https://cttir.github.io/gaitR/dev/reference/gait_colours.md)
   : Colours and theme for gait graphics
+
+## Interactive app
+
+- [`gait_app()`](https://cttir.github.io/gaitR/dev/reference/gait_app.md)
+  [`gait_app_object()`](https://cttir.github.io/gaitR/dev/reference/gait_app.md)
+  : Interactive gait analysis app
 
 ## Simulation
 

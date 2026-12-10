@@ -2,8 +2,9 @@
 
 Determines the vertical axis (from the position of the pelvis relative
 to the feet), the axis of walking progression and whether the trial was
-recorded on a treadmill (little pelvis displacement). For image space
-trials the vertical axis is `y` (pointing down) and progression is `x`.
+recorded on a treadmill (pelvis displacement below 40 cm and below 0.15
+m/s on average). For image space trials the vertical axis is `y`
+(pointing down) and progression is `x`.
 
 ## Usage
 

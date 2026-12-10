@@ -23,7 +23,7 @@ path <- system.file("extdata", "walk_sim.c3d", package = "gaitR")
 trial <- gait_read(path)
 trial
 #> <gait_trial> lab space, 451 frames at 100 Hz (4.51 s)
-#> Points: angle 6, marker 12
+#> Points: marker 18
 #> Events: left foot_off 4, left foot_strike 4, right foot_off 4, right foot_strike 4
 #> Meta: system = gaitR 0.1.0
 ```
@@ -159,7 +159,7 @@ ev[ev$type == "foot_strike", c("side", "time", "source")]
 
 trial <- gait_cycles(trial)
 trial$cycles
-#> # A tibble: 5 × 9
+#> # A tibble: 5 × 10
 #>   side  cycle start_time end_time foot_off_time opposite_foot_off_time
 #>   <chr> <int>      <dbl>    <dbl>         <dbl>                  <dbl>
 #> 1 left      1      1.13      2.24          1.78                  1.23 
@@ -167,8 +167,8 @@ trial$cycles
 #> 3 right     1      0.576     1.69          1.23                  0.673
 #> 4 right     2      1.69      2.80          2.34                  1.78 
 #> 5 right     3      2.80      3.91          3.45                  2.90 
-#> # ℹ 3 more variables: opposite_foot_strike_time <dbl>, valid <lgl>,
-#> #   reason <chr>
+#> # ℹ 4 more variables: opposite_foot_strike_time <dbl>, valid <lgl>,
+#> #   reason <chr>, source <chr>
 st <- gait_spatiotemporal(trial)
 gait_spatiotemporal_summary(st)
 #> # A tibble: 30 × 7
@@ -220,11 +220,11 @@ gait_history(trial)
 #> # A tibble: 5 × 3
 #>   step          details                                      when               
 #>   <chr>         <chr>                                        <dttm>             
-#> 1 create        source = /home/runner/work/_temp/Library/ga… 2026-12-10 09:42:02
-#> 2 read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-10 09:42:02
-#> 3 filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-10 09:42:03
-#> 4 detect_events method = velocity, sides = left/right, even… 2026-12-10 09:42:03
-#> 5 cycles        source = algorithm, cycles = 5, valid = 5    2026-12-10 09:42:04
+#> 1 create        source = walk_sim.c3d                        2026-12-10 11:16:46
+#> 2 read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-10 11:16:46
+#> 3 filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-10 11:16:46
+#> 4 detect_events method = velocity, sides = left/right, even… 2026-12-10 11:16:46
+#> 5 cycles        source = algorithm, cycles = 5, valid = 5    2026-12-10 11:16:48
 ```
 
 ## Simulated gait

@@ -33,11 +33,7 @@ model outputs. The result is added as a signal."><meta property="og:image" conte
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/gaitR.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
-    <li><a class="dropdown-item" href="../articles/python.html">Working with Python tools</a></li>
-  </ul></li>
+<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -70,7 +66,7 @@ model outputs. The result is added as a signal.</p>
 <span>  <span class="va">joint</span>,</span>
 <span>  <span class="va">distal</span>,</span>
 <span>  plane <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sagittal"</span>, <span class="st">"frontal"</span>, <span class="st">"image"</span><span class="op">)</span>,</span>
-<span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"angle_"</span>, <span class="va">joint</span><span class="op">)</span></span>
+<span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">joint</span>, <span class="st">"_angle"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">gait_foot_progression</span><span class="op">(</span><span class="va">x</span>, sides <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"right"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -93,7 +89,9 @@ model outputs. The result is added as a signal.</p>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
-<dd><p>Name of the new signal.</p></dd>
+<dd><p>Name of the new signal. The default keeps the side of the
+joint name (<code>LKNE_angle</code>, <code>knee_left_angle</code>), so that <code><a href="gait_normalise.html">gait_normalise()</a></code>
+uses the cycles of that side.</p></dd>
 
 
 <dt id="arg-sides">sides<a class="anchor" aria-label="anchor" href="#arg-sides"></a></dt>
@@ -119,12 +117,12 @@ plane, positive for out-toeing (external rotation).</p>
 <span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">gait_foot_progression</span><span class="op">(</span><span class="va">tr</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">tr</span><span class="op">$</span><span class="va">signals</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  knee_flexion_left foot_progression_left foot_progression_right</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Min.   : 6.788    Min.   :0             Min.   :0             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1st Qu.: 9.291    1st Qu.:0             1st Qu.:0             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Median :10.564    Median :0             Median :0             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Mean   :10.014    Mean   :0             Mean   :0             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  3rd Qu.:10.815    3rd Qu.:0             3rd Qu.:0             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Max.   :11.753    Max.   :0             Max.   :0             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Min.   : 1.354    Min.   :0             Min.   :0             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1st Qu.:42.567    1st Qu.:0             1st Qu.:0             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Median :50.102    Median :0             Median :0             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Mean   :47.325    Mean   :0             Mean   :0             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3rd Qu.:57.800    3rd Qu.:0             3rd Qu.:0             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Max.   :68.252    Max.   :0             Max.   :0             </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

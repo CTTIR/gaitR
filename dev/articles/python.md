@@ -25,15 +25,17 @@ Python:
 trial <- gait_detect_events(gait_simulate(n_strides = 3))
 d <- gait_to_python(trial, convert = TRUE)
 str(d, max.level = 1)
-#> List of 8
-#>  $ points    : num [1:333, 1:18, 1:3] -255 -242 -229 -216 -203 ...
+#> List of 10
+#>  $ points    : num [1:333, 1:18, 1:3] -535 -522 -509 -496 -483 ...
 #>  $ names     : chr [1:18] "LASI" "RASI" "LPSI" "RPSI" ...
 #>  $ types     : chr [1:18] "marker" "marker" "marker" "marker" ...
 #>  $ units     : chr [1:18] "mm" "mm" "mm" "mm" ...
 #>  $ rate      : num 100
 #>  $ start_time: num 0
 #>  $ space     : chr "lab"
-#>  $ events    :List of 3
+#>  $ vertical  : chr "z"
+#>  $ meta      :List of 5
+#>  $ events    :List of 5
 back <- gait_from_python(d)
 all.equal(unname(back$points), unname(trial$points))
 #> [1] TRUE

@@ -199,13 +199,19 @@ gait_register_reader("my_format", read_my_format, extensions = "myfmt",
 ## Sharing data
 
 [`gait_deidentify()`](https://cttir.github.io/gaitR/dev/reference/gait_deidentify.md)
-replaces the subject identifier with a keyed pseudonym and removes dates
-and source paths. Use the same secret `salt` for all trials of a study
-and keep it separate from the data.
+replaces the subject identifier with a keyed pseudonym (HMAC-SHA-256)
+and removes dates, source paths and the file hash. Use the same secret
+`salt` for all trials of a study and keep it separate from the data. The
+C3D reader has already removed person names, so a trial read from C3D
+carries no identifier; give the study identifier as `id` then, or set it
+first and derive the pseudonym from it:
 
 ``` r
 
-d <- gait_deidentify(c3d, salt = "study-secret")
+d <- gait_deidentify(c3d, id = "P017")
 d$meta$subject_id
-#> [1] "S57fe909ad2"
+#> [1] "P017"
+c3d$meta$subject_id <- "hospital-number-12345"
+gait_deidentify(c3d, salt = "study-secret")$meta$subject_id
+#> [1] "Sda384acf95c03b5a"
 ```

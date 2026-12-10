@@ -52,7 +52,8 @@ gait_detect_events(
 - threshold:
 
   For `method = "velocity"`: heel speed at foot strike as a fraction of
-  the walking speed.
+  the walking speed (values below 5), or as an absolute speed in mm/s
+  (values of 5 and above).
 
 - ...:
 
@@ -96,8 +97,10 @@ Methods:
 
 All methods lose accuracy at very slow walking (below about 0.4 m/s).
 
-Events detected by an earlier call with the same method are replaced;
-events read from the file are kept unless `replace = TRUE`.
+Events detected by an earlier call (with any method) are replaced, so
+the algorithm events of a trial always come from one method; to compare
+methods, run them on copies of the trial. Events read from the file and
+derived from force plates are kept unless `replace = TRUE`.
 
 ## References
 
@@ -127,25 +130,26 @@ detection of gait events using kinematic data. *Gait & Posture*
 tr <- gait_simulate(n_strides = 5)
 tr <- gait_detect_events(tr)
 tr$events
-#> # A tibble: 18 × 6
+#> # A tibble: 19 × 6
 #>    side  type         time frame source    method  
 #>    <chr> <chr>       <dbl> <int> <chr>     <chr>   
-#>  1 right foot_strike 0.557    57 algorithm velocity
-#>  2 left  foot_off    0.662    67 algorithm velocity
-#>  3 left  foot_strike 1.10    111 algorithm velocity
-#>  4 right foot_off    1.21    122 algorithm velocity
-#>  5 right foot_strike 1.65    166 algorithm velocity
-#>  6 left  foot_off    1.75    176 algorithm velocity
-#>  7 left  foot_strike 2.19    220 algorithm velocity
-#>  8 right foot_off    2.30    231 algorithm velocity
-#>  9 right foot_strike 2.74    275 algorithm velocity
-#> 10 left  foot_off    2.84    285 algorithm velocity
-#> 11 left  foot_strike 3.28    329 algorithm velocity
-#> 12 right foot_off    3.39    340 algorithm velocity
-#> 13 right foot_strike 3.83    384 algorithm velocity
-#> 14 left  foot_off    3.93    394 algorithm velocity
-#> 15 left  foot_strike 4.38    439 algorithm velocity
-#> 16 right foot_off    4.48    449 algorithm velocity
-#> 17 right foot_strike 4.92    493 algorithm velocity
-#> 18 left  foot_off    5.03    504 algorithm velocity
+#>  1 right foot_off    0.116    13 algorithm velocity
+#>  2 right foot_strike 0.557    57 algorithm velocity
+#>  3 left  foot_off    0.662    67 algorithm velocity
+#>  4 left  foot_strike 1.10    111 algorithm velocity
+#>  5 right foot_off    1.21    122 algorithm velocity
+#>  6 right foot_strike 1.65    166 algorithm velocity
+#>  7 left  foot_off    1.75    176 algorithm velocity
+#>  8 left  foot_strike 2.19    220 algorithm velocity
+#>  9 right foot_off    2.30    231 algorithm velocity
+#> 10 right foot_strike 2.74    275 algorithm velocity
+#> 11 left  foot_off    2.84    285 algorithm velocity
+#> 12 left  foot_strike 3.28    329 algorithm velocity
+#> 13 right foot_off    3.39    340 algorithm velocity
+#> 14 right foot_strike 3.83    384 algorithm velocity
+#> 15 left  foot_off    3.93    394 algorithm velocity
+#> 16 left  foot_strike 4.38    439 algorithm velocity
+#> 17 right foot_off    4.48    449 algorithm velocity
+#> 18 right foot_strike 4.92    493 algorithm velocity
+#> 19 left  foot_off    5.03    504 algorithm velocity
 ```

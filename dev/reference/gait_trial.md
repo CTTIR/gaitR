@@ -81,7 +81,8 @@ gait_trial(
 
   Optional data frame of gait events with columns `side` (`"left"`,
   `"right"` or `"none"`), `type` (for example `"foot_strike"`,
-  `"foot_off"`) and `time` (seconds from the first frame).
+  `"foot_off"`) and `time` (seconds, on the same clock as `start_time`:
+  an event at the first frame has `time = start_time`).
 
 - space:
 

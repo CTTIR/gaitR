@@ -1,11 +1,12 @@
 # Spatiotemporal gait parameters
 
 Computes temporal and spatial parameters for every valid gait cycle.
-Spatial parameters use the heel position at foot strike, measured along
-the walking direction (lengths) and perpendicular to it (width). They
-need 3D data walked over ground; for treadmill trials pass
-`treadmill_speed`, for image space trials only temporal parameters are
-returned.
+Spatial parameters use the heel position at foot strike in the
+horizontal plane. The walking direction of each stride is the line
+between the two foot strikes of the same foot, so the results do not
+depend on how the walkway is aligned with the laboratory axes. They need
+3D data walked over ground; for treadmill trials pass `treadmill_speed`,
+for image space trials only temporal parameters are returned.
 
 ## Usage
 
@@ -51,12 +52,18 @@ Definitions per cycle of side S (starting with foot strike of S):
 - step time: time from the preceding foot strike of the other side to
   the foot strike of S;
 
-- stride length: progression of S's heel between its consecutive foot
-  strikes; speed = stride length / stride time;
+- stride length: horizontal distance of S's heel between its consecutive
+  foot strikes; speed = stride length / stride time;
 
-- step length and step width: distance along and across the walking
-  direction between the other heel at its preceding foot strike and S's
-  heel at foot strike.
+- step length and step width: distance along and perpendicular to the
+  stride line of S between the other heel at its preceding foot strike
+  and S's heel at foot strike.
+
+'Vicon Nexus' uses the toe marker and counts the step from the opposite
+foot strike inside the cycle; pass
+`markers = list(heel_left = "LTOE", heel_right = "RTOE")` to reproduce
+its lengths and widths. The first cycle of a side has no step time when
+no opposite foot strike precedes it.
 
 ## See also
 

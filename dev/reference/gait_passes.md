@@ -41,5 +41,5 @@ p <- gait_passes(tr)
 table(p$pass, useNA = "ifany")
 #> 
 #>    1    2 <NA> 
-#>  446  444  194 
+#>  446  443  195 
 ```
