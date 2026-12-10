@@ -29,8 +29,16 @@ with `data-raw/vancriekinge.R`.
 
 ## Details
 
-- lower-body markers (`LASI`, `RASI`, `LPSI`, `RPSI`, and per side
-  `THI`, `KNE`, `TIB`, `ANK`, `HEE`, `TOE`);
+- the full-body 'Plug-in Gait' markers: head (`LFHD`, `RFHD`, `LBHD`,
+  `RBHD`), trunk (`C7`, `T10`, `CLAV`, `STRN`), arms (per side `SHO`,
+  `ELB`, `WRA`, `WRB`, `FIN`), pelvis (`LASI`, `RASI`, `LPSI`, `RPSI`,
+  `SACR`) and legs (per side `THI`, `KNE`, `TIB`, `ANK`, `HEE`, `TOE`);
+
+- the joint centres computed by the model, renamed from the segment
+  origins of 'Plug-in Gait': hip `LHJC` (from `LFEP`), knee `LKJC`
+  (`LFEO`), ankle `LAJC` (`LTIO`), shoulder `LSJC` (`LHUP`), elbow
+  `LEJC` (`LHUO`) and wrist `LWJC` (`LRAO`), and the same for the right
+  side, plus `CentreOfMass`;
 
 - 'Plug-in Gait' joint angles (pelvis, hip, knee, ankle, foot
   progression), moments and powers (hip, knee, ankle) as computed by
@@ -44,8 +52,8 @@ with `data-raw/vancriekinge.R`.
 - the events stored in the files (force plates and markers, visually
   checked by the authors).
 
-Coordinates are rounded to 0.01 mm and forces to 0.01 N. EMG, upper-body
-markers and person identifiers are not included.
+Coordinates are rounded to 0.1 mm, model outputs and forces to 0.01.
+EMG, the other model outputs and person identifiers are not included.
 
 ## See also
 
@@ -58,7 +66,7 @@ names(vancriekinge_trials)
 #> [1] "healthy_1" "healthy_2" "healthy_3" "stroke_1"  "stroke_2"  "stroke_3" 
 vancriekinge_trials$stroke_1
 #> <gait_trial> lab space, 397 frames at 100 Hz (3.97 s)
-#> Points: angle 10, marker 16, moment 6, power 6
+#> Points: marker 69
 #> Analogs: 24 channels at 1000 Hz
 #> Events: left foot_off 3, left foot_strike 4, right foot_off 4, right foot_strike 3
 #> Meta: subject_id = stroke01; trial = 1; condition = stroke; system = Vicon Nexus 2.13.0.138379h; anthropometry = 80 1710

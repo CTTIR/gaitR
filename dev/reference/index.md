@@ -116,6 +116,12 @@ Open data (CC0) from Van Criekinge et al. (2023)
   : Plot the Movement Analysis Profile
 - [`plot_stick()`](https://cttir.github.io/gaitR/dev/reference/plot_stick.md)
   : Plot a stick figure
+- [`plot_skeleton_3d()`](https://cttir.github.io/gaitR/dev/reference/plot_skeleton_3d.md)
+  : Three-dimensional skeleton of a trial
+- [`plot_butterfly()`](https://cttir.github.io/gaitR/dev/reference/plot_butterfly.md)
+  : Butterfly diagram of the ground reaction force
+- [`gait_animate()`](https://cttir.github.io/gaitR/dev/reference/gait_animate.md)
+  : Animate a trial
 - [`plot_residual_cutoff()`](https://cttir.github.io/gaitR/dev/reference/plot_residual_cutoff.md)
   : Plot a residual analysis for the filter cut-off
 - [`gait_colours()`](https://cttir.github.io/gaitR/dev/reference/gait_colours.md)

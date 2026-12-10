@@ -19,7 +19,12 @@ gait_events_forceplate(x, threshold = 20, min_contact = 0.15, margin = 30)
 - x:
 
   A `gait_trial` read from a C3D file with `keep_parameters = TRUE` (the
-  default) and analog channels.
+  default) and analog channels. For plates of type 2 (six channels:
+  forces and moments about the transducer origin) `gait_forceplates()`
+  also returns the ground reaction force acting on the person and the
+  centre of pressure, both in laboratory coordinates (corners define the
+  plate axes as in the C3D standard; the centre of pressure follows from
+  the moments and `FORCE_PLATFORM:ORIGIN`).
 
 - threshold:
 
@@ -38,8 +43,10 @@ gait_events_forceplate(x, threshold = 20, min_contact = 0.15, margin = 30)
 
 `gait_forceplates()`: a list with one element per plate (`corners`, a 4
 x 3 matrix in mm; `fz`, the vertical force magnitude in N at the analog
-rate; `type`). `gait_events_forceplate()`: the `gait_trial` with events
-of source `"forceplate"`.
+rate; `type`; for type 2 plates `force`, an n x 3 matrix in N, and
+`cop`, an n x 3 matrix in mm, missing while the plate is unloaded).
+`gait_events_forceplate()`: the `gait_trial` with events of source
+`"forceplate"`.
 
 ## Details
 

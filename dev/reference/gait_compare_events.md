@@ -62,6 +62,6 @@ attr(cmp, "summary")
 #> # A tibble: 2 × 7
 #>   type            n detected_pct bias_ms sd_ms mae_ms within_20ms_pct
 #>   <chr>       <int>        <dbl>   <dbl> <dbl>  <dbl>           <dbl>
-#> 1 foot_off        3          100   -7.26  1.95   7.26           100  
-#> 2 foot_strike     3          100   17.2   5.32  17.2             66.7
+#> 1 foot_off        3          100   -7.58  2.14   7.58           100  
+#> 2 foot_strike     3          100   17.1   5.31  17.1             66.7
 ```

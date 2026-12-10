@@ -51,6 +51,26 @@ dataset of Van Criekinge et al. (2023, *Scientific Data*, CC0). The
 article “A tour of gaitR with open data” walks through all functions
 with these data, including the Gait Profile Score and joint kinetics.
 
+### Three-dimensional reconstruction
+
+![Animated three-dimensional skeleton of an able-bodied adult walking
+over force plates, with the ground reaction force vector, next to the
+knee angles of both sides and the vertical force with a moving time
+cursor](reference/figures/README-walk.gif)
+
+``` r
+
+x <- gait_events_forceplate(vancriekinge_trials$healthy_1)
+plot_skeleton_3d(x, time = 3.3)                      # one instant, any camera angle
+plot_butterfly(x)                                     # ground reaction force vectors
+gait_animate(x, "walk.gif", from = 2.76, to = 3.74)   # the animation above
+```
+
+The skeleton comes from the full ‘Plug-in Gait’ marker set and joint
+centres, the force vector from the centre of pressure computed from the
+force plates. Simulated trials and pose estimation keypoints work the
+same way.
+
 ## Interactive app
 
 ``` r
@@ -326,6 +346,12 @@ Open data (CC0) from Van Criekinge et al. (2023)
   : Plot the Movement Analysis Profile
 - [`plot_stick()`](https://cttir.github.io/gaitR/dev/reference/plot_stick.md)
   : Plot a stick figure
+- [`plot_skeleton_3d()`](https://cttir.github.io/gaitR/dev/reference/plot_skeleton_3d.md)
+  : Three-dimensional skeleton of a trial
+- [`plot_butterfly()`](https://cttir.github.io/gaitR/dev/reference/plot_butterfly.md)
+  : Butterfly diagram of the ground reaction force
+- [`gait_animate()`](https://cttir.github.io/gaitR/dev/reference/gait_animate.md)
+  : Animate a trial
 - [`plot_residual_cutoff()`](https://cttir.github.io/gaitR/dev/reference/plot_residual_cutoff.md)
   : Plot a residual analysis for the filter cut-off
 - [`gait_colours()`](https://cttir.github.io/gaitR/dev/reference/gait_colours.md)

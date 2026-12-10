@@ -104,11 +104,22 @@
 <span><span class="fu"><a href="reference/plot_gait_curves.html">plot_gait_curves</a></span><span class="op">(</span><span class="va">curves</span>, x <span class="op">=</span> <span class="va">trial</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-curves.png" alt="Hip, knee and ankle angles over the gait cycle of a person after stroke, left and right side with their variability, against the grey normative band of 138 able-bodied adults" width="100%"></p>
 <p>The figure shows three walks of a person after stroke against the normative band (mean ± SD) of 138 able-bodied adults. Both ship with the package (<code>vancriekinge_trials</code>, <code>vancriekinge_reference</code>) from the open dataset of Van Criekinge et al. (2023, <em>Scientific Data</em>, CC0). The article “A tour of gaitR with open data” walks through all functions with these data, including the Gait Profile Score and joint kinetics.</p>
+<div class="section level3">
+<h3 id="three-dimensional-reconstruction">Three-dimensional reconstruction<a class="anchor" aria-label="anchor" href="#three-dimensional-reconstruction"></a>
+</h3>
+<p><img src="reference/figures/README-walk.gif" alt="Animated three-dimensional skeleton of an able-bodied adult walking over force plates, with the ground reaction force vector, next to the knee angles of both sides and the vertical force with a moving time cursor" width="100%"></p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gait_forceplates.html">gait_events_forceplate</a></span><span class="op">(</span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">healthy_1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">x</span>, time <span class="op">=</span> <span class="fl">3.3</span><span class="op">)</span>                      <span class="co"># one instant, any camera angle</span></span>
+<span><span class="fu"><a href="reference/plot_butterfly.html">plot_butterfly</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>                                     <span class="co"># ground reaction force vectors</span></span>
+<span><span class="fu"><a href="reference/gait_animate.html">gait_animate</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"walk.gif"</span>, from <span class="op">=</span> <span class="fl">2.76</span>, to <span class="op">=</span> <span class="fl">3.74</span><span class="op">)</span>   <span class="co"># the animation above</span></span></code></pre></div>
+<p>The skeleton comes from the full ‘Plug-in Gait’ marker set and joint centres, the force vector from the centre of pressure computed from the force plates. Simulated trials and pose estimation keypoints work the same way.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="interactive-app">Interactive app<a class="anchor" aria-label="anchor" href="#interactive-app"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/gait_app.html">gait_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>opens a local app (it listens on 127.0.0.1 only, nothing leaves the computer) for the example data, a simulated trial or your own C3D, CSV, TRC, MOT or keypoint file: processing settings, detected events against the file and force plates, curves with the normative band, Gait Profile Score, spatiotemporal parameters, stick figures, residual analysis, downloads and an R script that reproduces the result. It needs the suggested packages <strong>shiny</strong> and <strong>bslib</strong>.</p>
 </div>

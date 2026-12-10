@@ -17,7 +17,7 @@ names(vancriekinge_trials)
 #> [1] "healthy_1" "healthy_2" "healthy_3" "stroke_1"  "stroke_2"  "stroke_3"
 vancriekinge_trials$stroke_1
 #> <gait_trial> lab space, 397 frames at 100 Hz (3.97 s)
-#> Points: angle 10, marker 16, moment 6, power 6
+#> Points: marker 69
 #> Analogs: 24 channels at 1000 Hz
 #> Events: left foot_off 3, left foot_strike 4, right foot_off 4, right foot_strike 3
 #> Meta: subject_id = stroke01; trial = 1; condition = stroke; system = Vicon Nexus 2.13.0.138379h; anthropometry = 80 1710
@@ -105,8 +105,8 @@ data.frame(event = c("foot strike", "foot off"),
            mae_ms = round(1000 * tapply(abs(cmp$error), cmp$type, mean, na.rm = TRUE)[
              c("foot_strike", "foot_off")], 1))
 #>                   event  n bias_ms mae_ms
-#> foot_strike foot strike 11     4.2   12.1
-#> foot_off       foot off 12    -2.9    5.6
+#> foot_strike foot strike 11     4.1   12.0
+#> foot_off       foot off 12    -3.0    5.7
 ```
 
 The full validation on more than 10,000 events of four open datasets is
@@ -266,11 +266,11 @@ s[s$parameter %in% c("speed", "cadence", "step_length", "stance_pct"), ]
 #>  4 stance_pct  left      6  63.9   1.17     1.82         NA    
 #>  5 stance_pct  right     5  64.3   1.25     1.94         NA    
 #>  6 stance_pct  both     11  64.1   1.16     1.80         -0.563
-#>  7 step_length left      4   0.511 0.00786  1.54         NA    
+#>  7 step_length left      4   0.511 0.00789  1.55         NA    
 #>  8 step_length right     4   0.451 0.0167   3.71         NA    
 #>  9 step_length both      8   0.481 0.0341   7.09         12.4  
 #> 10 speed       left      6   0.809 0.0255   3.15         NA    
-#> 11 speed       right     5   0.820 0.0237   2.89         NA    
+#> 11 speed       right     5   0.820 0.0238   2.90         NA    
 #> 12 speed       both     11   0.814 0.0241   2.96         -1.31
 ```
 
@@ -292,6 +292,101 @@ plot_stick(cycles_stroke, cycle = 2, n = 9)
 ```
 
 ![](showcase_files/figure-html/stick-2.png)
+
+## Three-dimensional reconstruction
+
+The bundled trials keep the full ‘Plug-in Gait’ marker set and the joint
+centres the model computed (`LHJC`, `LKJC`, `LAJC` for hip, knee and
+ankle, `LSJC`, `LEJC`, `LWJC` for shoulder, elbow and wrist, and the
+right side).
+[`plot_skeleton_3d()`](https://cttir.github.io/gaitR/dev/reference/plot_skeleton_3d.md)
+draws the body in perspective with the floor, the force plates (shaded
+while loaded), shadows, the recent path of the heels and the ground
+reaction force from the centre of pressure. The camera can look from any
+direction:
+
+``` r
+
+healthy <- gait_events_forceplate(vancriekinge_trials$healthy_1)
+library(patchwork)
+plot_skeleton_3d(healthy, time = 3.3, azimuth = -35) +
+  plot_skeleton_3d(healthy, time = 3.3, azimuth = 0, elevation = 5) +
+  plot_skeleton_3d(healthy, time = 3.3, azimuth = 60, elevation = 20)
+```
+
+![](showcase_files/figure-html/skeleton-views-1.png)
+
+Several instants give a stroboscopic view of one gait cycle. The person
+after stroke (second figure) covers less ground in one cycle than the
+able-bodied adult (first figure), and the right arm swings far less than
+the left (about 13 cm against 35 cm forward and back relative to the
+pelvis in this trial):
+
+``` r
+
+plot_skeleton_3d(healthy, time = seq(2.76, 3.75, length.out = 6), azimuth = -10)
+```
+
+![](showcase_files/figure-html/skeleton-strobe-1.png)
+
+``` r
+
+stroke <- gait_events_forceplate(vancriekinge_trials$stroke_2)
+plot_skeleton_3d(stroke, time = seq(3.64, 4.88, length.out = 6), azimuth = -10)
+```
+
+![](showcase_files/figure-html/skeleton-strobe-2.png)
+
+The same works for the lower-body marker set of simulated trials and for
+pose estimation keypoints:
+
+``` r
+
+plot_skeleton_3d(gait_simulate(n_strides = 4, seed = 3), time = seq(1, 2, length.out = 6),
+                 azimuth = -10)
+```
+
+![](showcase_files/figure-html/skeleton-sim-1.png)
+
+[`gait_forceplates()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
+returns, besides the vertical force, the full ground reaction force and
+the centre of pressure of each plate. The butterfly diagram (Pedotti
+1977) draws the force vectors in the sagittal plane every 10 ms. Each
+fan starts with the force leaning backward against the walking direction
+(braking) and ends leaning forward (push-off). The able-bodied adult
+shows the same double-humped shape at every step; after stroke the fans
+differ between steps, and the last step of the left foot lacks the
+push-off peak:
+
+``` r
+
+plot_butterfly(healthy)
+```
+
+![](showcase_files/figure-html/butterfly-1.png)
+
+``` r
+
+plot_butterfly(stroke)
+```
+
+![](showcase_files/figure-html/butterfly-2.png)
+
+[`gait_animate()`](https://cttir.github.io/gaitR/dev/reference/gait_animate.md)
+writes the reconstruction as an animated GIF next to the knee angles and
+the vertical force, with a cursor that follows the movement. The
+animation below shows one stride of the able-bodied adult, slowed down
+to 40% (made with `tools/animation.R`):
+
+``` r
+
+gait_animate(healthy, "walk.gif", from = 2.76, to = 3.74, fps = 15, speed = 0.4)
+```
+
+![Animated three-dimensional skeleton of an able-bodied adult walking
+over force plates, with the ground reaction force vector, next to the
+knee angles of both sides and the vertical force with a moving time
+cursor](figures/walk.gif)
 
 ## Simulated gait with known truth
 

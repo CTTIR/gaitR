@@ -68,7 +68,12 @@ from the vertical force, the usual reference for kinematic event detection.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A <code>gait_trial</code> read from a C3D file with
-<code>keep_parameters = TRUE</code> (the default) and analog channels.</p></dd>
+<code>keep_parameters = TRUE</code> (the default) and analog channels.
+For plates of type 2 (six channels: forces and moments about the
+transducer origin) <code>gait_forceplates()</code> also returns the ground reaction
+force acting on the person and the centre of pressure, both in laboratory
+coordinates (corners define the plate axes as in the C3D standard; the
+centre of pressure follows from the moments and <code>FORCE_PLATFORM:ORIGIN</code>).</p></dd>
 
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
@@ -88,7 +93,8 @@ outline and still count as over the plate.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>gait_forceplates()</code>: a list with one element per plate (<code>corners</code>,
 a 4 x 3 matrix in mm; <code>fz</code>, the vertical force magnitude in N at the
-analog rate; <code>type</code>). <code>gait_events_forceplate()</code>: the <code>gait_trial</code> with
+analog rate; <code>type</code>; for type 2 plates <code>force</code>, an n x 3 matrix in N, and
+<code>cop</code>, an n x 3 matrix in mm, missing while the plate is unloaded). <code>gait_events_forceplate()</code>: the <code>gait_trial</code> with
 events of source <code>"forceplate"</code>.</p>
     </div>
     <div class="section level2">

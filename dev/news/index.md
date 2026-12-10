@@ -2,6 +2,24 @@
 
 ## gaitR (development version)
 
+- [`plot_skeleton_3d()`](https://cttir.github.io/gaitR/dev/reference/plot_skeleton_3d.md)
+  draws the reconstructed body in perspective from any camera angle, one
+  instant or stroboscopic, with floor, force plates, shadows, heel paths
+  and the ground reaction force vector;
+  [`plot_butterfly()`](https://cttir.github.io/gaitR/dev/reference/plot_butterfly.md)
+  draws the butterfly diagram of the ground reaction force;
+  [`gait_animate()`](https://cttir.github.io/gaitR/dev/reference/gait_animate.md)
+  writes an animated GIF of the skeleton next to joint angles and the
+  vertical force (needs ‘gifski’).
+
+- [`gait_forceplates()`](https://cttir.github.io/gaitR/dev/reference/gait_forceplates.md)
+  returns the ground reaction force and the centre of pressure in the
+  lab for type 2 plates.
+
+- `vancriekinge_trials` keep the full-body markers and the ‘Plug-in
+  Gait’ joint centres (`LHJC`, `LKJC`, `LAJC`, `LSJC`, `LEJC`, `LWJC`
+  and right side) and `CentreOfMass`.
+
 - [`gait_app()`](https://cttir.github.io/gaitR/dev/reference/gait_app.md)
   opens a local ‘shiny’ app (bound to 127.0.0.1) for the whole chain:
   example, simulated or uploaded trials, processing settings, events

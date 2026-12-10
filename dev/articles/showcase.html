@@ -111,7 +111,7 @@ force plates.</p>
 <span><span class="co">#&gt; [1] "healthy_1" "healthy_2" "healthy_3" "stroke_1"  "stroke_2"  "stroke_3"</span></span>
 <span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">stroke_1</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;gait_trial&gt;</span> <span style="color: #00BB00;">lab</span> space, 397 frames at 100 Hz (3.97 s)</span></span>
-<span><span class="co">#&gt; Points: angle 10, marker 16, moment 6, power 6</span></span>
+<span><span class="co">#&gt; Points: marker 69</span></span>
 <span><span class="co">#&gt; Analogs: 24 channels at 1000 Hz</span></span>
 <span><span class="co">#&gt; Events: left foot_off 3, left foot_strike 4, right foot_off 4, right foot_strike 3</span></span>
 <span><span class="co">#&gt; Meta: subject_id = stroke01; trial = 1; condition = stroke; system = Vicon Nexus 2.13.0.138379h; anthropometry = 80 1710</span></span></code></pre></div>
@@ -180,8 +180,8 @@ plates (five of the six trials have clean plate contacts):</p>
 <span>           mae_ms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">$</span><span class="va">error</span><span class="op">)</span>, <span class="va">cmp</span><span class="op">$</span><span class="va">type</span>, <span class="va">mean</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span></span>
 <span>             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"foot_strike"</span>, <span class="st">"foot_off"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                   event  n bias_ms mae_ms</span></span>
-<span><span class="co">#&gt; foot_strike foot strike 11     4.2   12.1</span></span>
-<span><span class="co">#&gt; foot_off       foot off 12    -2.9    5.6</span></span></code></pre></div>
+<span><span class="co">#&gt; foot_strike foot strike 11     4.1   12.0</span></span>
+<span><span class="co">#&gt; foot_off       foot off 12    -3.0    5.7</span></span></code></pre></div>
 <p>The full validation on more than 10,000 events of four open datasets
 is described in the <code>validation/</code> folder of the source
 repository.</p>
@@ -306,11 +306,11 @@ variation per side, as reported in clinical gait reports:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> stance_pct  left      6  63.9   1.17     1.82         <span style="color: #BB0000;">NA</span>    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> stance_pct  right     5  64.3   1.25     1.94         <span style="color: #BB0000;">NA</span>    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> stance_pct  both     11  64.1   1.16     1.80         -<span style="color: #BB0000;">0.563</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> step_length left      4   0.511 0.007<span style="text-decoration: underline;">86</span>  1.54         <span style="color: #BB0000;">NA</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> step_length left      4   0.511 0.007<span style="text-decoration: underline;">89</span>  1.55         <span style="color: #BB0000;">NA</span>    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> step_length right     4   0.451 0.016<span style="text-decoration: underline;">7</span>   3.71         <span style="color: #BB0000;">NA</span>    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> step_length both      8   0.481 0.034<span style="text-decoration: underline;">1</span>   7.09         12.4  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> speed       left      6   0.809 0.025<span style="text-decoration: underline;">5</span>   3.15         <span style="color: #BB0000;">NA</span>    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> speed       right     5   0.820 0.023<span style="text-decoration: underline;">7</span>   2.89         <span style="color: #BB0000;">NA</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> speed       right     5   0.820 0.023<span style="text-decoration: underline;">8</span>   2.90         <span style="color: #BB0000;">NA</span>    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> speed       both     11   0.814 0.024<span style="text-decoration: underline;">1</span>   2.96         -<span style="color: #BB0000;">1.31</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -326,12 +326,71 @@ itself, from light (start of the cycle) to dark (end):</p>
 <p><img src="showcase_files/figure-html/stick-2.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
+<h2 id="three-dimensional-reconstruction">Three-dimensional reconstruction<a class="anchor" aria-label="anchor" href="#three-dimensional-reconstruction"></a>
+</h2>
+<p>The bundled trials keep the full ‘Plug-in Gait’ marker set and the
+joint centres the model computed (<code>LHJC</code>, <code>LKJC</code>,
+<code>LAJC</code> for hip, knee and ankle, <code>LSJC</code>,
+<code>LEJC</code>, <code>LWJC</code> for shoulder, elbow and wrist, and
+the right side). <code><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d()</a></code> draws the body in
+perspective with the floor, the force plates (shaded while loaded),
+shadows, the recent path of the heels and the ground reaction force from
+the centre of pressure. The camera can look from any direction:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">healthy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_forceplates.html">gait_events_forceplate</a></span><span class="op">(</span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">healthy_1</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">healthy</span>, time <span class="op">=</span> <span class="fl">3.3</span>, azimuth <span class="op">=</span> <span class="op">-</span><span class="fl">35</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">healthy</span>, time <span class="op">=</span> <span class="fl">3.3</span>, azimuth <span class="op">=</span> <span class="fl">0</span>, elevation <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">healthy</span>, time <span class="op">=</span> <span class="fl">3.3</span>, azimuth <span class="op">=</span> <span class="fl">60</span>, elevation <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></code></pre></div>
+<p><img src="showcase_files/figure-html/skeleton-views-1.png" class="r-plt" alt="" width="100%"></p>
+<p>Several instants give a stroboscopic view of one gait cycle. The
+person after stroke (second figure) covers less ground in one cycle than
+the able-bodied adult (first figure), and the right arm swings far less
+than the left (about 13 cm against 35 cm forward and back relative to
+the pelvis in this trial):</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">healthy</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2.76</span>, <span class="fl">3.75</span>, length.out <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>, azimuth <span class="op">=</span> <span class="op">-</span><span class="fl">10</span><span class="op">)</span></span></code></pre></div>
+<p><img src="showcase_files/figure-html/skeleton-strobe-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">stroke</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_forceplates.html">gait_events_forceplate</a></span><span class="op">(</span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">stroke_2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">stroke</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">3.64</span>, <span class="fl">4.88</span>, length.out <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>, azimuth <span class="op">=</span> <span class="op">-</span><span class="fl">10</span><span class="op">)</span></span></code></pre></div>
+<p><img src="showcase_files/figure-html/skeleton-strobe-2.png" class="r-plt" alt="" width="100%"></p>
+<p>The same works for the lower-body marker set of simulated trials and
+for pose estimation keypoints:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_simulate.html">gait_simulate</a></span><span class="op">(</span>n_strides <span class="op">=</span> <span class="fl">4</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>,</span>
+<span>                 azimuth <span class="op">=</span> <span class="op">-</span><span class="fl">10</span><span class="op">)</span></span></code></pre></div>
+<p><img src="showcase_files/figure-html/skeleton-sim-1.png" class="r-plt" alt="" width="100%"></p>
+<p><code><a href="../reference/gait_forceplates.html">gait_forceplates()</a></code> returns, besides the vertical force,
+the full ground reaction force and the centre of pressure of each plate.
+The butterfly diagram (Pedotti 1977) draws the force vectors in the
+sagittal plane every 10 ms. Each fan starts with the force leaning
+backward against the walking direction (braking) and ends leaning
+forward (push-off). The able-bodied adult shows the same double-humped
+shape at every step; after stroke the fans differ between steps, and the
+last step of the left foot lacks the push-off peak:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_butterfly.html">plot_butterfly</a></span><span class="op">(</span><span class="va">healthy</span><span class="op">)</span></span></code></pre></div>
+<p><img src="showcase_files/figure-html/butterfly-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_butterfly.html">plot_butterfly</a></span><span class="op">(</span><span class="va">stroke</span><span class="op">)</span></span></code></pre></div>
+<p><img src="showcase_files/figure-html/butterfly-2.png" class="r-plt" alt="" width="100%"></p>
+<p><code><a href="../reference/gait_animate.html">gait_animate()</a></code> writes the reconstruction as an animated
+GIF next to the knee angles and the vertical force, with a cursor that
+follows the movement. The animation below shows one stride of the
+able-bodied adult, slowed down to 40% (made with
+<code>tools/animation.R</code>):</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/gait_animate.html">gait_animate</a></span><span class="op">(</span><span class="va">healthy</span>, <span class="st">"walk.gif"</span>, from <span class="op">=</span> <span class="fl">2.76</span>, to <span class="op">=</span> <span class="fl">3.74</span>, fps <span class="op">=</span> <span class="fl">15</span>, speed <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figures/walk.gif" alt="Animated three-dimensional skeleton of an able-bodied adult walking over force plates, with the ground reaction force vector, next to the knee angles of both sides and the vertical force with a moving time cursor" width="100%"></p>
+</div>
+<div class="section level2">
 <h2 id="simulated-gait-with-known-truth">Simulated gait with known truth<a class="anchor" aria-label="anchor" href="#simulated-gait-with-known-truth"></a>
 </h2>
 <p><code><a href="../reference/gait_simulate.html">gait_simulate()</a></code> creates trials with known events and
 parameters, for example to test a pipeline before it meets real data or
 to see how measurement noise affects event detection:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_simulate.html">gait_simulate</a></span><span class="op">(</span>n_strides <span class="op">=</span> <span class="fl">8</span>, speed <span class="op">=</span> <span class="fl">1.1</span>, asymmetry <span class="op">=</span> <span class="fl">0.15</span>, noise <span class="op">=</span> <span class="fl">1.5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_detect_events.html">gait_detect_events</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_filter.html">gait_filter</a></span><span class="op">(</span><span class="va">sim</span>, cutoff <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">truth</span><span class="op">$</span><span class="va">events</span></span>
@@ -354,7 +413,7 @@ TRC, MOT or keypoint file, and shows events, curves with the normative
 band, the Gait Profile Score, spatiotemporal parameters, stick figures
 and the filter analysis. It also downloads the results and an R script
 that reproduces them.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gait_app.html">gait_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figures/app-curves.png" class="r-plt" alt="The gaitR app with gait curves of the stroke example against the normative band" width="100%"></p>
 </div>

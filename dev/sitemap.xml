@@ -12,6 +12,7 @@
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gaitR-package.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_add_signals.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_angle_2d.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/gait_animate.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_app.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_axes.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_colours.html</loc></url>
@@ -49,10 +50,12 @@
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_window.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/gait_write_c3d.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/index.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/plot_butterfly.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_gait_curves.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_gait_events.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_gait_profile.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_residual_cutoff.html</loc></url>
+<url><loc>https://cttir.github.io/gaitR/dev/reference/plot_skeleton_3d.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_spatiotemporal.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/plot_stick.html</loc></url>
 <url><loc>https://cttir.github.io/gaitR/dev/reference/validate_gait_trial.html</loc></url>
