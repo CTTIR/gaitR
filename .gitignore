@@ -1,0 +1,13 @@
+# internal planning notes stay local (project context, partner terms)
+planning/INTERNAL_NOTES.md
+.Rproj.user/
+.Rhistory
+doc/
+Meta/
+docs/
+*.tar.gz
+gaitR.Rcheck/
+# validation runs on downloaded or restricted data stay local
+validation/data/
+validation/output/
+validation/local/

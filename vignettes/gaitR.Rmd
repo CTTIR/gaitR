@@ -1,0 +1,160 @@
+---
+title: "Getting started with gaitR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with gaitR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="gaitR logo" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="gaitR logo" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.5,
+                      dpi = 96)
+```
+
+gaitR takes gait data from a file to gait events, gait cycles,
+spatiotemporal parameters and graphics. This vignette follows one trial
+through the whole chain.
+
+```{r setup}
+library(gaitR)
+```
+
+## Read a trial
+
+`gait_read()` chooses a reader from the file. The example is a simulated
+walking trial in C3D format with 'Plug-in Gait' markers, joint angles and gait
+events.
+
+```{r read}
+path <- system.file("extdata", "walk_sim.c3d", package = "gaitR")
+trial <- gait_read(path)
+trial
+```
+
+A `gait_trial` holds points as an array of frames by points by coordinates,
+scalar signals, analog channels, events and cycles, together with units,
+sampling rates and a processing log.
+
+```{r structure}
+gait_point_names(trial)
+head(gait_point(trial, "LHEE"))
+trial$events
+```
+
+## Filter
+
+Marker trajectories are usually low-pass filtered before events and
+parameters are computed. `gait_residual_cutoff()` applies Winter's residual
+analysis to suggest a cutoff; `gait_filter()` applies a zero-lag Butterworth
+filter. The cutoff is corrected for the two passes of the filter, so the
+stated cutoff is the effective one.
+
+```{r filter}
+gait_residual_cutoff(trial, points = c("LHEE", "RHEE", "LTOE", "RTOE"))
+trial <- gait_filter(trial, cutoff = 6)
+```
+
+## Detect gait events
+
+`gait_detect_events()` finds walking passes, removes turns and detects foot
+strike and foot off. The default method of Zeni et al. (2008) uses the
+position of heel and toe relative to the pelvis along the walking direction
+and works for marker-based and markerless data alike.
+
+```{r events}
+trial <- gait_detect_events(trial, method = "zeni")
+plot_gait_events(trial)
+```
+
+Events read from the file are kept (`source = "file"`), so the detection can be
+checked against them:
+
+```{r compare}
+ev <- trial$events
+ev[ev$type == "foot_strike", c("side", "time", "source")]
+```
+
+## Gait cycles and parameters
+
+```{r cycles}
+trial <- gait_cycles(trial)
+trial$cycles
+st <- gait_spatiotemporal(trial)
+gait_spatiotemporal_summary(st)
+```
+
+```{r st-plot}
+plot_spatiotemporal(st)
+```
+
+## Curves over the gait cycle
+
+`gait_normalise()` resamples each cycle to 101 points (0 to 100 %).
+
+```{r curves}
+curves <- gait_normalise(trial, variables = c("LHipAngles", "RHipAngles",
+                                              "LKneeAngles", "RKneeAngles",
+                                              "LAnkleAngles", "RAnkleAngles"))
+plot_gait_curves(curves, x = trial)
+```
+
+A normative band can be added with `reference`, a data frame with
+`variable`, `percent`, `mean` and `sd`.
+
+## Document what was done
+
+```{r history}
+gait_history(trial)
+```
+
+## Simulated gait
+
+`gait_simulate()` produces trials with known event times and parameters
+(`trial$truth`). They are useful to test a pipeline before it is applied to
+patients:
+
+```{r simulate}
+sim <- gait_simulate(n_strides = 6, speed = 1.1, asymmetry = 0.1, noise = 0.5, seed = 1)
+sim <- gait_cycles(gait_detect_events(gait_filter(sim, 6)))
+sim$truth$parameters$speed
+mean(gait_spatiotemporal(sim)$speed, na.rm = TRUE)
+```
+
+## References
+
+Winter DA (2009). *Biomechanics and Motor Control of Human Movement*, 4th ed.
+Wiley. <doi:10.1002/9780470549148>
+
+Zeni JA, Richards JG, Higginson JS (2008). Two simple methods for determining
+gait events during treadmill and overground walking using kinematic data.
+*Gait & Posture* 27(4):710-714. <doi:10.1016/j.gaitpost.2007.07.007>
+
+O'Connor CM, Thorpe SK, O'Malley MJ, Vaughan CL (2007). Automatic detection of
+gait events using kinematic data. *Gait & Posture* 25(3):469-474.
+<doi:10.1016/j.gaitpost.2006.05.016>

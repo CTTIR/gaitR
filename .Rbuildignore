@@ -1,0 +1,16 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^README\.Rmd$
+^\.github$
+^_pkgdown\.ya?ml$
+^docs$
+^pkgdown$
+^doc$
+^Meta$
+^planning$
+^data-raw$
+^validation$
+^CITATION\.cff$
+^\.git$
+^\.gitattributes$

@@ -1,0 +1,171 @@
+---
+title: "Data sources and markerless data"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Data sources and markerless data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="gaitR logo" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="gaitR logo" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.5,
+                      dpi = 96)
+```
+
+gaitR brings data from different systems into the same `gait_trial`
+structure. Analyses then run unchanged on any source, which is what method
+comparisons (for example a markerless system against a marker-based
+laboratory) need.
+
+```{r setup}
+library(gaitR)
+ext <- function(f) system.file("extdata", f, package = "gaitR")
+```
+
+## Readers
+
+```{r readers}
+gait_readers()
+```
+
+### C3D
+
+The C3D reader is written in R. It reads Intel, DEC and MIPS files with
+integer or floating point storage, analog channels with their scaling, events
+and anthropometry, and trials with more than 65,535 frames. Names of persons
+stored in the file (`SUBJECTS` group, marker prefixes) are removed by default
+(`identifiers = "drop"`).
+
+```{r c3d}
+c3d <- gait_read_c3d(ext("walk_sim.c3d"))
+c3d$meta
+```
+
+The packages **c3dr** (R) and **ezc3d** (Python) can be used as alternative
+engines, for example to cross-check a file:
+
+```{r c3dr, eval = requireNamespace("c3dr", quietly = TRUE)}
+alt <- gait_read_c3d(ext("walk_sim.c3d"), engine = "c3dr")
+max(abs(alt$points - c3d$points), na.rm = TRUE)
+```
+
+### 'Vicon Nexus' CSV
+
+```{r nexus}
+nexus <- gait_read(ext("walk_sim_nexus.csv"))
+nexus
+```
+
+### 'OpenSim' and 'OpenCap'
+
+TRC files hold marker trajectories (converted to millimetres); MOT and STO
+files hold coordinates such as joint angles (converted to degrees). An
+'OpenCap' session provides both.
+
+```{r opensim}
+trc <- gait_read(ext("walk_sim.trc"))
+gait_axes(trc)
+ik <- gait_read(ext("walk_sim_ik.mot"))
+trc <- gait_add_signals(trc, ik)
+colnames(trc$signals)
+```
+
+### Markerless keypoints
+
+Pose estimation produces keypoints in image coordinates (pixels) with a
+confidence per point. gaitR reads JSON per frame, 'OpenPose' output
+directories and tables in long or wide format, and knows the 'MediaPipe'
+(33 landmarks), 'OpenPose' BODY_25, COCO-17 and Halpe-26 skeletons.
+
+```{r keypoints}
+kp <- gait_read(ext("walk_sim_keypoints.csv"), rate = 30)
+kp
+head(gait_skeleton("mediapipe33"))
+```
+
+Events, cycles and spatiotemporal timing work on keypoints as on markers.
+Distances stay in pixels unless the trial is scaled.
+
+```{r kp-events}
+kp <- gait_cycles(gait_detect_events(kp))
+st <- gait_spatiotemporal(kp)
+st[, c("side", "stride_time", "stance_pct", "cadence")]
+```
+
+Projected joint angles, for example knee flexion in the sagittal view or the
+frontal plane projection angle, come from `gait_angle_2d()`:
+
+```{r angle2d}
+kp <- gait_angle_2d(kp, "hip_left", "knee_left", "ankle_left", name = "knee_left_2d")
+summary(kp$signals[, "knee_left_2d"])
+```
+
+## Comparing systems
+
+Because all sources share one structure, a comparison reduces to running the
+same chain on both trials. Here the same simulated walk is "measured" by a
+marker system and by a 30 Hz video:
+
+```{r compare}
+sim <- gait_simulate(n_strides = 8, seed = 2)
+video <- gait_to_image(sim, view = "sagittal", rate = 30, noise = 1)
+a <- gait_spatiotemporal(gait_cycles(gait_detect_events(sim)))
+b <- gait_spatiotemporal(gait_cycles(gait_detect_events(video)))
+c(markers = mean(a$stance_pct, na.rm = TRUE), video = mean(b$stance_pct, na.rm = TRUE),
+  truth = sim$truth$parameters$stance_pct)
+```
+
+The lower frame rate of video limits event timing to about one frame
+(33 ms at 30 Hz).
+
+## Your own format
+
+Any function that returns a `gait_trial` can be registered as a reader:
+
+```{r register}
+read_my_format <- function(path, ...) {
+  d <- utils::read.csv(path)
+  pts <- array(NA_real_, dim = c(nrow(d), 1, 3),
+               dimnames = list(NULL, "HEEL", c("x", "y", "z")))
+  pts[, 1, ] <- as.matrix(d[, c("x", "y", "z")])
+  gait_trial(pts, rate = 100, source = path)
+}
+gait_register_reader("my_format", read_my_format, extensions = "myfmt",
+                     description = "Example format")
+```
+
+## Sharing data
+
+`gait_deidentify()` replaces the subject identifier with a keyed pseudonym and
+removes dates and source paths. Use the same secret `salt` for all trials of a
+study and keep it separate from the data.
+
+```{r deid}
+d <- gait_deidentify(c3d, salt = "study-secret")
+d$meta$subject_id
+```

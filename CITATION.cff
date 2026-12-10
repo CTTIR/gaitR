@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: 'gaitR: Clinical Gait Analysis from Motion Capture, Markerless and Other Systems'
+version: 0.1.0
+authors:
+- family-names: Heller
+  given-names: R.
+  affiliation: "Ulm University"
+repository-code: https://github.com/CTTIR/gaitR
+url: https://cttir.github.io/gaitR/
+license: MIT
+keywords:
+- gait analysis
+- motion capture
+- markerless
+- C3D
+- R

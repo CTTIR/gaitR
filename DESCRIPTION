@@ -1,0 +1,50 @@
+Package: gaitR
+Title: Clinical Gait Analysis from Motion Capture, Markerless and Other Systems
+Version: 0.1.0
+Authors@R:
+    person("R.", "Heller", email = "raban.heller@uni-ulm.de",
+           role = c("aut", "cre", "cph"),
+           comment = c(affiliation = "Ulm University"))
+Description: Reads gait data from marker-based motion capture ('C3D' files
+    and 'Vicon Nexus' text exports), musculoskeletal modelling files
+    ('OpenSim' and 'OpenCap' 'TRC', 'MOT' and 'STO') and markerless pose
+    estimation keypoints ('MediaPipe', 'OpenPose' and tabular exports) into one
+    data model with explicit units, sampling rates and provenance. Provides a
+    documented processing chain in pure R (gap filling, zero-lag Butterworth
+    filtering with residual analysis, detection of walking passes and gait
+    events after Zeni et al. (2008) <doi:10.1016/j.gaitpost.2007.07.007> and
+    O'Connor et al. (2007) <doi:10.1016/j.gaitpost.2006.05.016>, cycle
+    segmentation and time normalisation), spatiotemporal gait parameters,
+    simulated gait trials with known ground truth, removal of personal
+    identifiers and 'ggplot2' graphics. Optional interfaces hand data to and
+    from 'Python' gait tools through 'reticulate'.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    cli (>= 3.4.0),
+    ggplot2 (>= 3.4.0),
+    jsonlite,
+    rlang (>= 1.1.0),
+    stats,
+    tibble,
+    tools,
+    utils
+Suggests:
+    c3dr,
+    knitr,
+    patchwork,
+    reticulate,
+    rmarkdown,
+    signal,
+    testthat (>= 3.2.0),
+    withr
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/Needs/website: pkgdown, CTTIR/themakR
+URL: https://cttir.github.io/gaitR/, https://github.com/CTTIR/gaitR
+BugReports: https://github.com/CTTIR/gaitR/issues
+Config/roxygen2/version: 8.0.0

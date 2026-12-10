@@ -1,0 +1,26 @@
+test_that("gait_trial builds and validates the data model", {
+  pts <- array(stats::rnorm(10 * 2 * 3), dim = c(10, 2, 3),
+               dimnames = list(NULL, c("A", "B"), c("x", "y", "z")))
+  tr <- gait_trial(pts, rate = 50)
+  expect_s3_class(tr, "gait_trial")
+  expect_equal(gait_n_frames(tr), 10L)
+  expect_equal(gait_point_names(tr), c("A", "B"))
+  expect_equal(gait_time(tr)[2] - gait_time(tr)[1], 1 / 50)
+  expect_no_error(validate_gait_trial(tr))
+  expect_error(gait_trial(pts, rate = -1), "rate")
+  expect_output(print(tr), "50 Hz")
+})
+
+test_that("points can be added, windowed and reshaped", {
+  tr <- gait_simulate(n_strides = 2, seed = 1)
+  n <- gait_n_frames(tr)
+  tr2 <- gait_set_point(tr, "MID", (gait_point(tr, "LHEE") + gait_point(tr, "RHEE")) / 2)
+  expect_true("MID" %in% gait_point_names(tr2))
+  w <- gait_window(tr, 0.5, 1.0)
+  expect_lte(gait_n_frames(w), 52L)
+  expect_gte(min(gait_time(w)), 0.5 - 1e-9)
+  long <- gait_points_long(tr, "LHEE")
+  expect_equal(nrow(long), n)
+  expect_equal(long$x, unname(gait_point(tr, "LHEE")[, "x"]))
+  expect_s3_class(gait_history(tr2), "data.frame")
+})

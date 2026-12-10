@@ -1,0 +1,247 @@
+#' Keypoint skeletons
+#'
+#' Landmark names of common pose estimation models, mapped to gaitR's
+#' anatomical names (`<part>_<side>`, side from the participant's view).
+#'
+#' * `mediapipe33`: 'MediaPipe' Pose (BlazePose), 33 landmarks.
+#' * `body25`: 'OpenPose' BODY_25.
+#' * `coco17`: COCO 17 keypoints (used by many models, for example RTMPose,
+#'   YOLO pose, MMPose).
+#' * `halpe26`: Halpe 26 keypoints (COCO plus head, neck, hip centre and
+#'   feet).
+#'
+#' @param skeleton Name of the skeleton.
+#' @return A character vector of landmark names in model order (index 1 is
+#'   the model's index 0).
+#' @export
+#' @examples
+#' gait_skeleton("coco17")
+gait_skeleton <- function(skeleton = c("mediapipe33", "body25", "coco17", "halpe26")) {
+  skeleton <- match.arg(skeleton)
+  switch(skeleton,
+    mediapipe33 = c("nose", "eye_inner_left", "eye_left", "eye_outer_left",
+                    "eye_inner_right", "eye_right", "eye_outer_right", "ear_left",
+                    "ear_right", "mouth_left", "mouth_right", "shoulder_left",
+                    "shoulder_right", "elbow_left", "elbow_right", "wrist_left",
+                    "wrist_right", "pinky_left", "pinky_right", "index_left",
+                    "index_right", "thumb_left", "thumb_right", "hip_left", "hip_right",
+                    "knee_left", "knee_right", "ankle_left", "ankle_right", "heel_left",
+                    "heel_right", "foot_index_left", "foot_index_right"),
+    body25 = c("nose", "neck", "shoulder_right", "elbow_right", "wrist_right",
+               "shoulder_left", "elbow_left", "wrist_left", "mid_hip", "hip_right",
+               "knee_right", "ankle_right", "hip_left", "knee_left", "ankle_left",
+               "eye_right", "eye_left", "ear_right", "ear_left", "big_toe_left",
+               "small_toe_left", "heel_left", "big_toe_right", "small_toe_right",
+               "heel_right"),
+    coco17 = c("nose", "eye_left", "eye_right", "ear_left", "ear_right",
+               "shoulder_left", "shoulder_right", "elbow_left", "elbow_right",
+               "wrist_left", "wrist_right", "hip_left", "hip_right", "knee_left",
+               "knee_right", "ankle_left", "ankle_right"),
+    halpe26 = c("nose", "eye_left", "eye_right", "ear_left", "ear_right",
+                "shoulder_left", "shoulder_right", "elbow_left", "elbow_right",
+                "wrist_left", "wrist_right", "hip_left", "hip_right", "knee_left",
+                "knee_right", "ankle_left", "ankle_right", "head", "neck", "mid_hip",
+                "big_toe_left", "big_toe_right", "small_toe_left", "small_toe_right",
+                "heel_left", "heel_right")
+  )
+}
+
+#' Build a keypoint trial from a table
+#'
+#' Converts a long table of keypoints (one row per frame and landmark) into a
+#' `gait_trial` in image space. This is the general entry point for output of
+#' any pose estimation tool: export it as CSV, read it and pass it here.
+#'
+#' @param data Data frame with columns `frame` (integer, from 1), `landmark`,
+#'   `x`, `y` and optionally `z` and `confidence`.
+#' @param rate Video frame rate in Hz.
+#' @param image_size Optional `c(width, height)` in pixels. If given and the
+#'   coordinates are normalised (all within 0 to 1), they are converted to
+#'   pixels.
+#' @param mirror Set to `TRUE` for mirrored (selfie) videos: left and right
+#'   labels are swapped and x is flipped.
+#' @param meta,source See [gait_trial()].
+#' @return A `gait_trial` in `"image"` space with `"keypoint"` points.
+#' @export
+#' @examples
+#' df <- data.frame(frame = rep(1:3, each = 2), landmark = rep(c("hip_left", "hip_right"), 3),
+#'                  x = c(100, 140, 101, 141, 102, 142), y = 500, confidence = 0.9)
+#' gait_keypoints_from_table(df, rate = 30)
+gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FALSE,
+                                      meta = list(), source = "table") {
+  data <- as.data.frame(data)
+  need <- c("frame", "landmark", "x", "y")
+  if (!all(need %in% names(data))) cli::cli_abort("{.arg data} needs columns {.field {need}}.")
+  if (!"z" %in% names(data)) data$z <- NA_real_
+  lm <- unique(as.character(data$landmark))
+  n <- max(data$frame)
+  arr <- array(NA_real_, dim = c(n, length(lm), 3L), dimnames = list(NULL, lm, c("x", "y", "z")))
+  idx <- cbind(as.integer(data$frame), match(data$landmark, lm))
+  arr[cbind(idx, 1L)] <- data$x
+  arr[cbind(idx, 2L)] <- data$y
+  arr[cbind(idx, 3L)] <- data$z
+  conf <- NULL
+  if ("confidence" %in% names(data)) {
+    conf <- matrix(NA_real_, n, length(lm), dimnames = list(NULL, lm))
+    conf[idx] <- data$confidence
+  }
+  if (!is.null(image_size)) {
+    xy <- arr[, , 1:2]
+    if (all(xy >= 0 & xy <= 1, na.rm = TRUE)) {
+      arr[, , 1] <- arr[, , 1] * image_size[1]
+      arr[, , 2] <- arr[, , 2] * image_size[2]
+      arr[, , 3] <- arr[, , 3] * image_size[1]
+    }
+  }
+  if (mirror) {
+    w <- if (is.null(image_size)) max(arr[, , 1], na.rm = TRUE) else image_size[1]
+    arr[, , 1] <- w - arr[, , 1]
+    lm2 <- .swap_side_names(lm)
+    dimnames(arr)[[2]] <- lm2
+    if (!is.null(conf)) colnames(conf) <- lm2
+  }
+  meta$image_size <- image_size
+  tr <- gait_trial(points = arr, rate = rate, point_type = "keypoint", point_unit = "px",
+                   confidence = conf, space = "image", vertical = "y", meta = meta,
+                   source = source)
+  .log_step(tr, "keypoints_from_table", sprintf("landmarks = %d, frames = %d, mirror = %s",
+                                                length(lm), n, mirror))
+}
+
+#' Read pose estimation keypoints
+#'
+#' Reads keypoints exported by pose estimation tools:
+#'
+#' * a JSON file with one entry per frame, each holding a list of landmarks
+#'   with `x`, `y`, optional `z` and `visibility`/`score` (the usual way to dump
+#'   'MediaPipe' Pose results; set `skeleton = "mediapipe33"`);
+#' * a folder of 'OpenPose' JSON files (one per frame, `pose_keypoints_2d`);
+#' * a CSV file in long format (`frame`, `landmark`, `x`, `y`, ...) or wide
+#'   format (`frame`, `<landmark>_x`, `<landmark>_y`, ...).
+#'
+#' If several persons are detected in a frame, the one with the highest mean
+#' confidence is kept.
+#'
+#' @param path File or folder.
+#' @param rate Video frame rate in Hz.
+#' @param skeleton Skeleton for index-based formats; see [gait_skeleton()].
+#' @param image_size Optional `c(width, height)` to convert normalised
+#'   coordinates (as written by 'MediaPipe') to pixels.
+#' @param mirror Swap sides for mirrored videos.
+#' @return A `gait_trial` in `"image"` space.
+#' @export
+#' @examples
+#' f <- system.file("extdata", "walk_sim_keypoints.csv", package = "gaitR")
+#' gait_read_keypoints(f, rate = 30)
+gait_read_keypoints <- function(path, rate, skeleton = c("mediapipe33", "body25", "coco17",
+                                                         "halpe26"),
+                                image_size = NULL, mirror = FALSE) {
+  skeleton_given <- !missing(skeleton)
+  skeleton <- match.arg(skeleton)
+  if (dir.exists(path)) {
+    df <- .read_openpose_dir(path, skeleton = if (skeleton_given) skeleton else "body25")
+  } else if (grepl("\\.json$", path, ignore.case = TRUE)) {
+    df <- .read_keypoint_json(path, skeleton)
+  } else {
+    df <- .read_keypoint_csv(path)
+  }
+  gait_keypoints_from_table(df, rate = rate, image_size = image_size, mirror = mirror,
+                            meta = list(system = "pose estimation keypoints"),
+                            source = path)
+}
+
+.read_keypoint_csv <- function(path) {
+  d <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+  names(d) <- tolower(names(d))
+  if (all(c("frame", "landmark", "x", "y") %in% names(d))) {
+    names(d)[names(d) %in% c("visibility", "score", "likelihood")] <- "confidence"
+    return(d)
+  }
+  xc <- grep("_x$", names(d), value = TRUE)
+  if (!"frame" %in% names(d) || !length(xc)) {
+    cli::cli_abort("Unrecognised keypoint CSV layout in {.file {path}}.")
+  }
+  lm <- sub("_x$", "", xc)
+  out <- lapply(lm, function(l) {
+    data.frame(frame = d$frame, landmark = l, x = d[[paste0(l, "_x")]],
+               y = d[[paste0(l, "_y")]],
+               z = if (paste0(l, "_z") %in% names(d)) d[[paste0(l, "_z")]] else NA_real_,
+               confidence = .first_col(d, paste0(l, c("_confidence", "_visibility",
+                                                      "_score", "_likelihood"))))
+  })
+  do.call(rbind, out)
+}
+
+.first_col <- function(d, cands) {
+  for (c in cands) if (c %in% names(d)) return(d[[c]])
+  NA_real_
+}
+
+.read_keypoint_json <- function(path, skeleton) {
+  j <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+  if (!is.null(j$frames)) j <- j$frames
+  names_sk <- gait_skeleton(skeleton)
+  rows <- vector("list", length(j))
+  for (i in seq_along(j)) {
+    fr <- j[[i]]
+    lms <- fr$landmarks %||% fr$pose_landmarks %||% fr$keypoints %||% fr
+    if (length(lms) && is.list(lms[[1]]) && !is.null(lms[[1]][[1]]) &&
+        is.list(lms[[1]][[1]])) {
+      lms <- lms[[.best_person(lms)]]
+    }
+    if (!length(lms) || !is.list(lms[[1]])) next
+    get <- function(k, keys) vapply(lms, function(p) {
+      for (kk in keys) if (!is.null(p[[kk]])) return(as.numeric(p[[kk]]))
+      NA_real_
+    }, numeric(1))
+    nl <- length(lms)
+    rows[[i]] <- data.frame(
+      frame = if (!is.null(fr$frame)) as.integer(fr$frame) else i,
+      landmark = if (nl <= length(names_sk)) names_sk[seq_len(nl)] else
+        paste0("kp", seq_len(nl) - 1L),
+      x = get(1, "x"), y = get(1, "y"), z = get(1, "z"),
+      confidence = get(1, c("visibility", "score", "confidence", "presence")))
+  }
+  df <- do.call(rbind, rows)
+  if (is.null(df)) cli::cli_abort("No landmarks found in {.file {path}}.")
+  if (min(df$frame) == 0L) df$frame <- df$frame + 1L
+  df
+}
+
+.best_person <- function(persons) {
+  sc <- vapply(persons, function(p) mean(vapply(p, function(k)
+    as.numeric(k$visibility %||% k$score %||% 1), numeric(1))), numeric(1))
+  which.max(sc)
+}
+
+.read_openpose_dir <- function(path, skeleton = "body25") {
+  files <- sort(list.files(path, pattern = "\\.json$", full.names = TRUE))
+  if (!length(files)) cli::cli_abort("No JSON files in {.file {path}}.")
+  names_sk <- gait_skeleton(skeleton)
+  rows <- lapply(seq_along(files), function(i) {
+    j <- jsonlite::fromJSON(files[i], simplifyVector = FALSE)
+    ppl <- j$people
+    if (!length(ppl)) return(NULL)
+    kp <- lapply(ppl, function(p) matrix(as.numeric(unlist(p$pose_keypoints_2d)), ncol = 3,
+                                         byrow = TRUE))
+    best <- which.max(vapply(kp, function(m) mean(m[, 3]), numeric(1)))
+    m <- kp[[best]]
+    m[m[, 3] == 0, 1:2] <- NA_real_
+    data.frame(frame = i, landmark = names_sk[seq_len(nrow(m))], x = m[, 1], y = m[, 2],
+               z = NA_real_, confidence = m[, 3])
+  })
+  do.call(rbind, rows)
+}
+
+.swap_side_names <- function(nm) {
+  out <- nm
+  l <- grepl("_left$", nm)
+  r <- grepl("_right$", nm)
+  out[l] <- sub("_left$", "_right", nm[l])
+  out[r] <- sub("_right$", "_left", nm[r])
+  L <- grepl("^L[A-Z]", nm) & !l & !r
+  R <- grepl("^R[A-Z]", nm) & !l & !r
+  out[L] <- sub("^L", "R", nm[L])
+  out[R] <- sub("^R", "L", nm[R])
+  out
+}

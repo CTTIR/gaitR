@@ -1,0 +1,141 @@
+# gaitR <picture class="cttir-readme-logo"><source class="cttir-logo-dark-source" media="(prefers-color-scheme: dark)" srcset="man/figures/logo-with-name-dark.png" /><img src="man/figures/logo-with-name.png" align="right" alt="gaitR hex logo" width="120" height="139" /></picture>
+
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/CTTIR/gaitR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/CTTIR/gaitR/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/CTTIR/gaitR/actions/workflows/pkgdown.yaml/badge.svg)](https://cttir.github.io/gaitR/)
+[![Licence: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+<!-- badges: end -->
+
+**gaitR** reads clinical gait data from marker-based motion capture,
+musculoskeletal modelling and markerless pose estimation into one data model,
+and analyses it with a documented, reproducible processing chain in pure R.
+The same functions detect gait events, segment gait cycles and compute
+spatiotemporal parameters whether the data come from a 'Vicon' laboratory, an
+'OpenCap' session or a smartphone video processed with 'MediaPipe'. This makes
+markerless and marker-based measurements directly comparable.
+
+## Installation
+
+Use R 4.1 or newer. Install the development source:
+
+```r
+install.packages("pak")
+pak::pak("CTTIR/gaitR")
+```
+
+## Quick example
+
+```r
+library(gaitR)
+
+trial <- gait_read(system.file("extdata", "walk_sim.c3d", package = "gaitR"))
+trial <- trial |>
+  gait_filter(cutoff = 6) |>
+  gait_detect_events(method = "zeni") |>
+  gait_cycles()
+
+gait_spatiotemporal(trial) |> gait_spatiotemporal_summary()
+
+curves <- gait_normalise(trial, variables = c("LHipAngles", "RHipAngles",
+                                              "LKneeAngles", "RKneeAngles",
+                                              "LAnkleAngles", "RAnkleAngles"))
+plot_gait_curves(curves, x = trial)
+```
+
+<img src="man/figures/README-curves.png" alt="Hip, knee and ankle angles over the gait cycle for the left and right side, with mean foot off marked" width="100%" />
+
+The figure shows a simulated asymmetric gait (`gait_simulate(asymmetry = 0.12)`):
+the right side has a longer stance (later foot off, dashed lines) and less knee
+flexion in swing.
+
+## Data sources
+
+| Source | Function | Content |
+|---|---|---|
+| C3D (Vicon, Qualisys, Motion Analysis, BTS and others) | `gait_read_c3d()` | markers, model outputs, analog channels, events, anthropometry |
+| 'Vicon Nexus' CSV export | `gait_read_vicon_csv()` | trajectories, model outputs, devices, events |
+| 'OpenSim' and 'OpenCap' | `gait_read_trc()`, `gait_read_mot()` | marker trajectories, inverse kinematics |
+| Pose estimation ('MediaPipe', 'OpenPose', COCO, Halpe) | `gait_read_keypoints()` | 2D or 3D keypoints with confidence |
+| Your own format | `gait_register_reader()` | anything that returns a `gait_trial` |
+
+`gait_read()` chooses the reader from the file. The C3D reader is written in R
+(Intel, DEC and MIPS byte orders, integer and floating point storage, more than
+65,535 frames). The R package **c3dr** and the Python library **ezc3d** can be
+used as alternative engines for cross-checks: `gait_read_c3d(path, engine = "c3dr")`.
+
+## Processing chain
+
+* **Gap filling and filtering:** `gait_fill_gaps()`; zero-lag Butterworth
+  filter with the Winter cutoff correction for dual-pass filtering,
+  `gait_filter()`; residual analysis to choose the cutoff,
+  `gait_residual_cutoff()`.
+* **Walking direction and passes:** `gait_axes()` finds the vertical and
+  progression axes; `gait_passes()` separates walking passes and removes turns;
+  treadmill trials are recognised.
+* **Gait events:** `gait_detect_events()` with the coordinate method of Zeni et
+  al. (2008) or the foot velocity algorithm of O'Connor et al. (2007). Events
+  stored in files are kept alongside, so detected and reference events can be
+  compared.
+* **Cycles:** `gait_cycles()` segments strides and records why a cycle is
+  rejected; `gait_normalise()` resamples to 0 to 100 % of the cycle.
+* **Parameters:** `gait_spatiotemporal()` (speed, cadence, stride and step
+  length, step width, stance, swing and double support) with
+  `gait_spatiotemporal_summary()` (mean, SD, coefficient of variation,
+  symmetry index); `gait_angle_2d()` for projected joint angles from video;
+  `gait_foot_progression()`.
+* **Graphics:** `plot_gait_curves()`, `plot_gait_events()`,
+  `plot_spatiotemporal()`, `plot_stick()`, all in the CTTIR design with
+  colours that remain distinguishable with colour vision deficiencies.
+* **Sharing:** `gait_deidentify()` replaces subject identifiers with keyed
+  pseudonyms; the C3D reader drops person names by default.
+
+Every step is recorded in the trial (`gait_history()`), so the analysis can be
+reported in full.
+
+## Python
+
+gaitR is pure R. `gait_to_python()` and `gait_from_python()` exchange trials
+with Python tools (pose estimation, 'OpenSim' scripting) as dictionaries of
+'NumPy' arrays through **reticulate**. See `vignette("python", package = "gaitR")`.
+
+## Simulated gait with known truth
+
+`gait_simulate()` generates walking trials with exact event times and
+spatiotemporal parameters, and `gait_to_image()` projects them into a video
+view. The tests use them to check event detection and parameters; you can use
+them to test your own pipeline. The example files in `inst/extdata` are
+simulated: gaitR contains no recording of a person.
+
+## Vignettes
+
+* `vignette("gaitR", package = "gaitR")`: from file to gait parameters
+* `vignette("data-sources", package = "gaitR")`: readers, markerless data and checks
+* `vignette("python", package = "gaitR")`: working with Python tools
+
+## Licence
+
+MIT
+
+## Citation
+
+To cite gaitR in publications, please use `citation("gaitR")`. Record the
+package version and source commit with each analysis.
+
+## Use of LLM tools
+
+Where applicable, LLM tools were used for narrowly defined, non-authorial tasks:
+copyediting, prose refinement, Markdown/LaTeX formatting, boilerplate scaffolding
+(such as CI configurations and build scripts), and code refactoring. Tools included
+[Chat AI](https://kisski.gwdg.de/leistungen/2-02-llm-service/), the KISSKI
+(GWDG) service, and self-hosted **Mistral Small (24B, Apache-2.0)** served through
+a local **vLLM architecture** on an Ubuntu Linux workstation with Intel
+processors and NVIDIA GPUs. Self-hosted use also includes models that were
+further trained (fine-tuned) or weight-edited in-house for specific tasks.
+All self-hosted models ran locally, with no data sent to third parties.
+
+All scientific claims, methodological choices, analyses, interpretations and
+conclusions remain the authors' own. Where applicable, LLM-generated material
+must be reviewed and revised before inclusion, and references must be verified
+against their DOI, arXiv ID or ISBN.
+

@@ -1,0 +1,100 @@
+---
+title: "Working with Python tools"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Working with Python tools}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="gaitR logo" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="gaitR logo" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.5,
+                      dpi = 96)
+```
+
+gaitR is written in pure R, but many gait tools are written in Python: pose
+estimation ('MediaPipe', 'OpenPose' wrappers), 'OpenSim' scripting and the C3D
+library 'ezc3d'. gaitR exchanges data with them through **reticulate**.
+
+```{r setup}
+library(gaitR)
+```
+
+## Data layout
+
+`gait_to_python()` converts a trial to a dictionary with `points` (frames x
+points x 3), `names`, `rate`, `space`, `start_time`, `events` and optional
+`confidence` and `signals`. The same layout as an R list works without
+Python:
+
+```{r layout}
+trial <- gait_detect_events(gait_simulate(n_strides = 3))
+d <- gait_to_python(trial, convert = TRUE)
+str(d, max.level = 1)
+back <- gait_from_python(d)
+all.equal(unname(back$points), unname(trial$points))
+```
+
+## From R to Python and back
+
+```{r python, eval = FALSE}
+library(reticulate)
+np <- import("numpy")
+
+py_trial <- gait_to_python(trial)          # Python dictionary of NumPy arrays
+py_run_string("
+import numpy as np
+def heel_height(d):
+    i = list(d['names']).index('LHEE')
+    return np.asarray(d['points'])[:, i, 2]
+")
+height <- py$heel_height(py_trial)
+```
+
+Results computed in Python, for example keypoints from a video, are turned
+into a trial with `gait_from_python()`:
+
+```{r mediapipe, eval = FALSE}
+py_run_string("
+import numpy as np
+# ... run pose estimation and collect landmarks per frame ...
+result = {'points': np.zeros((300, 33, 3)), 'names': names, 'rate': 30.0,
+          'space': 'image', 'confidence': np.ones((300, 33))}
+")
+kp <- gait_from_python(py$result)
+```
+
+## C3D through 'ezc3d'
+
+```{r ezc3d, eval = FALSE}
+reticulate::py_install("ezc3d")
+tr <- gait_read_c3d("trial.c3d", engine = "ezc3d")
+```
+
+The R reader is the default and needs no Python; 'ezc3d' is useful to
+cross-check unusual files.

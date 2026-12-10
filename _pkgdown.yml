@@ -1,0 +1,82 @@
+url: https://cttir.github.io/gaitR/
+
+template:
+  includes:
+    in_header: |
+      <meta name="theme-color" content="#1565c0">
+      <script defer data-domain="cttir.github.io/gaitr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
+  package: themakR
+
+development:
+  mode: auto
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    github:
+      icon: fa-github
+      aria-label: GitHub repository
+      href: https://github.com/CTTIR/gaitR
+
+reference:
+  - title: "Reading data"
+    desc: "Read gait data from motion capture, modelling and pose estimation"
+    contents:
+      - gait_read
+      - gait_read_c3d
+      - gait_read_vicon_csv
+      - gait_read_trc
+      - gait_read_keypoints
+      - gait_keypoints_from_table
+      - gait_skeleton
+      - gait_register_reader
+      - gait_add_signals
+  - title: "Data model"
+    desc: "The gait_trial structure and access to its contents"
+    contents:
+      - gait_trial
+      - validate_gait_trial
+      - gait_properties
+      - gait_point
+      - gait_set_point
+      - gait_window
+      - gait_history
+  - title: "Processing"
+    desc: "Gap filling, filtering, walking direction and passes"
+    contents:
+      - gait_fill_gaps
+      - gait_filter
+      - gait_residual_cutoff
+      - gait_axes
+      - gait_passes
+      - gait_find_marker
+  - title: "Events and cycles"
+    contents:
+      - gait_detect_events
+      - gait_cycles
+      - gait_normalise
+  - title: "Parameters"
+    contents:
+      - gait_spatiotemporal
+      - gait_spatiotemporal_summary
+      - gait_angle_2d
+  - title: "Graphics"
+    contents:
+      - plot_gait_curves
+      - plot_gait_events
+      - plot_spatiotemporal
+      - plot_stick
+      - gait_colours
+  - title: "Simulation"
+    contents:
+      - gait_simulate
+      - gait_to_image
+  - title: "Sharing and Python"
+    contents:
+      - gait_deidentify
+      - gait_write_c3d
+      - gait_to_python
+  - title: "Package"
+    contents:
+      - gaitR-package
