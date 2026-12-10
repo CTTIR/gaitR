@@ -189,8 +189,10 @@ if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
       'the knee angles of both sides and the vertical force with a moving time cursor"',
       'width="100%" />')
 } else {
+  dev <- length(unlist(packageVersion("gaitR"))) > 3
   cat("The animation is shown on the package website:",
-      "<https://cttir.github.io/gaitR/articles/reconstruction-3d.html>.")
+      paste0("<https://cttir.github.io/gaitR/", if (dev) "dev/",
+             "articles/reconstruction-3d.html>."))
 }
 ```
 
