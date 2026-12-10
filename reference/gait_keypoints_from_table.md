@@ -13,6 +13,7 @@ gait_keypoints_from_table(
   rate,
   image_size = NULL,
   mirror = FALSE,
+  min_confidence = NULL,
   meta = list(),
   source = "table"
 )
@@ -22,8 +23,8 @@ gait_keypoints_from_table(
 
 - data:
 
-  Data frame with columns `frame` (integer, from 1), `landmark`, `x`,
-  `y` and optionally `z` and `confidence`.
+  Data frame with columns `frame` (integer, counted from 0 or 1),
+  `landmark`, `x`, `y` and optionally `z` and `confidence`.
 
 - rate:
 
@@ -32,12 +33,19 @@ gait_keypoints_from_table(
 - image_size:
 
   Optional `c(width, height)` in pixels. If given and the coordinates
-  are normalised (all within 0 to 1), they are converted to pixels.
+  are normalised (nearly all within 0 to 1; pose estimators place
+  occluded landmarks slightly outside), they are converted to pixels.
 
 - mirror:
 
   Set to `TRUE` for mirrored (selfie) videos: left and right labels are
-  swapped and x is flipped.
+  swapped and x is flipped about the supplied image width. Requires
+  `image_size`; a landmark maximum is not an image boundary.
+
+- min_confidence:
+
+  Optional threshold: samples with a lower confidence are set to
+  missing, so that gap filling and filtering bridge them.
 
 - meta, source:
 

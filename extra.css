@@ -12,3 +12,26 @@ html[data-bs-theme="light"] pre code span.va a { color: #a04400; }
 html[data-bs-theme] pre code span.co * { color: inherit !important; }
 html[data-bs-theme="light"] pre code span.kw,
 html[data-bs-theme="light"] pre code span.kw a { color: #a62c3a; }
+
+/* Scientific figures use a light surface in either page theme. */
+.page-header .cttir-readme-logo { display: none; }
+.page-header > img.logo { width: 96px; height: auto; }
+.contents img:not(.cttir-vignette-logo img) { height: auto; }
+.contents .figure { margin: 1.75rem 0; }
+.contents .caption { max-width: 75ch; font-size: .95rem; }
+.gait-media { margin: 1.5rem 0; padding: 1rem; border: 1px solid #9996; border-radius: .5rem; }
+.gait-media button { padding: .5rem 1rem; font: inherit; margin-bottom: .75rem; }
+.gait-media img { display: block; width: 100%; background: white; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 3px solid #0072B2; outline-offset: 3px;
+}
+.table-responsive { outline-offset: 3px; }
+@media (max-width: 575px) {
+  .page-header > img.logo { display: none; }
+  .contents pre { font-size: .82rem; }
+  .contents h1 { font-size: 1.8rem; }
+  .gait-media { padding: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

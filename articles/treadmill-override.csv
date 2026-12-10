@@ -1,0 +1,13 @@
+"file","source_sha256","inferred_progression","dominant_relative_foot_axis","axis_agrees","belt_speed","events","valid_cycles","analog_stream_unchanged"
+"fukuchi2018/c3d_with_events/WBDS35walkT01.c3d","840fe5e826b1440b7984cc02764b89ffa73f54a66561f83917be0cae48becc46","x","x",TRUE,0.520420159654594,81,14,TRUE
+"fukuchi2018/c3d_with_events/WBDS35walkT05.c3d","ab9bc9457e60545e8495c33182dcc7cf1fa26a6301a7e4ce68a3e7672ecf09ad","x","x",TRUE,1.28562284964137,123,59,TRUE
+"fukuchi2018/c3d_with_events/WBDS41walkT01.c3d","24dd5b6760c200c2a0723e19ae6720c538bfe5780ef14a1b925aaaf43b7a1120","x","x",TRUE,0.471327348235904,80,38,TRUE
+"fukuchi2018/c3d_with_events/WBDS42walkT02.c3d","6f1e44ff70f51ec98eabc0dcb4c25c1166e13920949c56e7bbc026057d348e5a","x","x",TRUE,0.488638924849997,75,33,TRUE
+"vanderzee2022/Level 1 - C3D files/p10_c3dfiles/p10_trial10.c3d","dbe19639890514e72e289e9a09997789e854cca6ad72a20f7cde64cdd5b23d85","y","y",TRUE,1.63435055936302,235,113,TRUE
+"vanderzee2022/Level 1 - C3D files/p10_c3dfiles/p10_trial11.c3d","804b47b7efc8bf4fb470a2d6114cf76353cbb239f1799efd6f14b410a6efb955","y","y",TRUE,1.6346839692727,253,121,TRUE
+"vanderzee2022/Level 1 - C3D files/p10_c3dfiles/p10_trial19.c3d","c8622c3fa648cc423bf9a500ede8dabb313053ec7c961cc59ceabcf2e307e711","y","y",TRUE,1.27115950416946,211,102,TRUE
+"vanderzee2022/Level 1 - C3D files/p3_c3dfiles/p3_trial1.c3d","6e95cf475a5b9192b8bbff910523e89a54b8759bbc066afaf4bb957575f7a7e0","y","y",TRUE,0.70265454715947,84,40,TRUE
+"vanderzee2022/Level 1 - C3D files/p3_c3dfiles/p3_trial17.c3d","9399bb128fd254e5429ff777df77cd63d9556831c08b4454cca69be25872a1d2","y","y",TRUE,1.26154755130054,154,74,TRUE
+"vanderzee2022/Level 1 - C3D files/p7_c3dfiles/p7_trial8.c3d","d756866cd1fa3e3173835f1b996631ee6e9103a09fb9bb145432b757ca53b23c","y","y",TRUE,1.10907204050271,178,82,TRUE
+"vanderzee2022/Level 1 - C3D files/p8_c3dfiles/p8_trial13.c3d","cd242f4c4cb0cd86325d35b9277de8c60743ba7688b7370478e638519a043e4b","y","y",TRUE,1.82426808467756,210,102,TRUE
+"vanderzee2022/Level 1 - C3D files/p9_c3dfiles/p9_trial25.c3d","0a4eb8e2b3ca22bb99945fa7ecf950b291c38e6d3a78f6dec25b8b127f3784a7","y","y",TRUE,1.26620773993233,282,137,TRUE

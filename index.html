@@ -18,11 +18,11 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
-<meta property="og:title" content="Clinical Gait Analysis from Motion Capture, Markerless and Other Systems">
-<meta name="description" content="Reads gait data from marker-based motion capture (C3D files and Vicon Nexus text exports), musculoskeletal modelling files (OpenSim and OpenCap TRC, MOT and STO) and markerless pose estimation keypoints (MediaPipe, OpenPose and tabular exports) into one data model with explicit units, sampling rates and provenance. Provides a documented processing chain in pure R (gap filling, zero-lag Butterworth filtering with residual analysis, detection of walking passes and gait events after Zeni et al. (2008) &lt;doi:10.1016/j.gaitpost.2007.07.007&gt; and OConnor et al. (2007) &lt;doi:10.1016/j.gaitpost.2006.05.016&gt;, cycle segmentation and time normalisation), spatiotemporal gait parameters, simulated gait trials with known ground truth, removal of personal identifiers and ggplot2 graphics. Optional interfaces hand data to and from Python gait tools through reticulate'.">
-<meta property="og:description" content="Reads gait data from marker-based motion capture (C3D files and Vicon Nexus text exports), musculoskeletal modelling files (OpenSim and OpenCap TRC, MOT and STO) and markerless pose estimation keypoints (MediaPipe, OpenPose and tabular exports) into one data model with explicit units, sampling rates and provenance. Provides a documented processing chain in pure R (gap filling, zero-lag Butterworth filtering with residual analysis, detection of walking passes and gait events after Zeni et al. (2008) &lt;doi:10.1016/j.gaitpost.2007.07.007&gt; and OConnor et al. (2007) &lt;doi:10.1016/j.gaitpost.2006.05.016&gt;, cycle segmentation and time normalisation), spatiotemporal gait parameters, simulated gait trials with known ground truth, removal of personal identifiers and ggplot2 graphics. Optional interfaces hand data to and from Python gait tools through reticulate'.">
+<script src="extra.js"></script><meta property="og:title" content="Clinical Gait Analysis from Motion Capture, Markerless and Other Systems">
+<meta name="description" content="Reads gait data from marker-based motion capture (C3D files and Vicon Nexus text exports), musculoskeletal modelling files (OpenSim and OpenCap TRC, MOT and STO) and markerless pose estimation keypoints (MediaPipe, OpenPose and tabular exports) into one data model with explicit units, sampling rates and provenance. Provides a documented processing chain in pure R (gap filling, zero-lag Butterworth filtering with residual analysis, detection of walking passes, gait events from heel velocity after Ghoussayni et al. (2004) &lt;doi:10.1016/j.gaitpost.2003.10.001&gt;, Zeni et al. (2008) &lt;doi:10.1016/j.gaitpost.2007.07.007&gt; or OConnor et al. (2007) &lt;doi:10.1016/j.gaitpost.2006.05.016&gt; and from force plates, cycle segmentation and time normalisation), spatiotemporal gait parameters, normative references and the Gait Profile Score after Baker et al. (2009) &lt;doi:10.1016/j.gaitpost.2009.05.020&gt;, simulated gait trials with known ground truth, keyed pseudonymisation, ggplot2 graphics and a local shiny app. Supports explicit clock alignment, resampling, rigid landmark fitting, calibrated projection, reliability and agreement, participant-level visit comparisons, the original Gait Deviation Index with a supplied verified reference, and Motion-BIDS tracking-system import. An optional interactive 3D viewer links geometry and curves. Includes example trials and a normative reference of 138 able-bodied adults from an open dataset (Van Criekinge et al. 2023, &lt;doi:10.1038/s41597-023-02767-y&gt;). Optional interfaces hand data to and from Python gait tools through reticulate'.">
+<meta property="og:description" content="Reads gait data from marker-based motion capture (C3D files and Vicon Nexus text exports), musculoskeletal modelling files (OpenSim and OpenCap TRC, MOT and STO) and markerless pose estimation keypoints (MediaPipe, OpenPose and tabular exports) into one data model with explicit units, sampling rates and provenance. Provides a documented processing chain in pure R (gap filling, zero-lag Butterworth filtering with residual analysis, detection of walking passes, gait events from heel velocity after Ghoussayni et al. (2004) &lt;doi:10.1016/j.gaitpost.2003.10.001&gt;, Zeni et al. (2008) &lt;doi:10.1016/j.gaitpost.2007.07.007&gt; or OConnor et al. (2007) &lt;doi:10.1016/j.gaitpost.2006.05.016&gt; and from force plates, cycle segmentation and time normalisation), spatiotemporal gait parameters, normative references and the Gait Profile Score after Baker et al. (2009) &lt;doi:10.1016/j.gaitpost.2009.05.020&gt;, simulated gait trials with known ground truth, keyed pseudonymisation, ggplot2 graphics and a local shiny app. Supports explicit clock alignment, resampling, rigid landmark fitting, calibrated projection, reliability and agreement, participant-level visit comparisons, the original Gait Deviation Index with a supplied verified reference, and Motion-BIDS tracking-system import. An optional interactive 3D viewer links geometry and curves. Includes example trials and a normative reference of 138 able-bodied adults from an open dataset (Van Criekinge et al. 2023, &lt;doi:10.1038/s41597-023-02767-y&gt;). Optional interfaces hand data to and from Python gait tools through reticulate'.">
 <meta property="og:image" content="https://cttir.github.io/gaitR/logo.svg">
-<meta name="theme-color" content="#1565c0">
+<meta name="theme-color" content="#A4583A">
 <script defer data-domain="cttir.github.io/gaitr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
 <!-- Package browser icons -->
 <link rel="icon" type="image/x-icon" href="favicon.ico?v=df86b518b1e6">
@@ -41,7 +41,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="index.html"><img src="logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="reference/figures/logo-dark.svg">gaitR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,19 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/data-sources.html">Data sources and markerless data</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
+    <li><a class="dropdown-item" href="articles/data-sources.html">Data sources and markerless data</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Deep dive</h6></li>
+    <li><a class="dropdown-item" href="articles/showcase.html">Worked example: walking after stroke</a></li>
+    <li><a class="dropdown-item" href="articles/reconstruction-3d.html">Three-dimensional reconstruction and animation</a></li>
+    <li><a class="dropdown-item" href="articles/validation.html">Gait events and force plates: methods and validation</a></li>
+    <li><a class="dropdown-item" href="articles/method-comparison.html">Synchronise and compare measurement systems</a></li>
+    <li><a class="dropdown-item" href="articles/reliability.html">Reliability, measurement error and agreement</a></li>
+    <li><a class="dropdown-item" href="articles/waveform-comparison.html">Waveform differences and bilateral symmetry</a></li>
+    <li><a class="dropdown-item" href="articles/gait-deviation-index.html">Gait Deviation Index with a supplied reference</a></li>
+    <li><a class="dropdown-item" href="articles/studies.html">Participants, visits and reference strata</a></li>
     <li><a class="dropdown-item" href="articles/python.html">Working with Python tools</a></li>
   </ul>
 </li>
@@ -80,141 +92,158 @@
 </div>
 <!-- badges: start -->
 
-<p><strong>gaitR</strong> reads clinical gait data from marker-based motion capture, musculoskeletal modelling and markerless pose estimation into one data model, and analyses it with a documented, reproducible processing chain in pure R. The same functions detect gait events, segment gait cycles and compute spatiotemporal parameters whether the data come from a ‘Vicon’ laboratory, an ‘OpenCap’ session or a smartphone video processed with ‘MediaPipe’. This makes markerless and marker-based measurements directly comparable.</p>
+<p><strong>Clinical gait analysis, from recorded movement to interpretable results.</strong> Read motion-capture, OpenSim and pose-estimation data; inspect trajectories, events, gait cycles, joint curves and forces in one reproducible R workflow.</p>
+<p><a href="https://cttir.github.io/gaitR/articles/reconstruction-3d.html#interactive-inspection"><img src="reference/figures/showcase-hero.png" alt="Four equally sized views of a recorded walk at 3.30 seconds, linked to knee angles and vertical force on the same clock. Anatomical left is terracotta, right is blue."></a></p>
+<p><strong><a href="https://cttir.github.io/gaitR/articles/reconstruction-3d.html#interactive-inspection">Explore the interactive 3D player</a></strong> · <a href="https://cttir.github.io/gaitR/articles/showcase.html">Worked clinical examples</a> · <a href="https://cttir.github.io/gaitR/articles/validation.html">Validation evidence</a> · <a href="https://cttir.github.io/gaitR/reference/figures/README-walk.gif">Four-view animation</a> · <a href="https://cttir.github.io/gaitR/reference/figures/showcase-hero.svg">Full-size figure</a></p>
+<p>The scene uses recorded markers, supplied model joint centres and force plates from one able-bodied adult in Van Criekinge et al. (2023, CC0). It visualises those measurements; it does not infer a full anatomical model from video.</p>
 <div class="section level2">
-<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
-</h2>
-<p>Use R 4.1 or newer. Install the development source:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pak"</span><span class="op">)</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"CTTIR/gaitR"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="quick-example">Quick example<a class="anchor" aria-label="anchor" href="#quick-example"></a>
-</h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cttir.github.io/gaitR/">gaitR</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gait_read.html">gait_read</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"walk_sim.c3d"</span>, package <span class="op">=</span> <span class="st">"gaitR"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="va">trial</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="reference/gait_filter.html">gait_filter</a></span><span class="op">(</span>cutoff <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="reference/gait_detect_events.html">gait_detect_events</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"zeni"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="reference/gait_cycles.html">gait_cycles</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/gait_spatiotemporal.html">gait_spatiotemporal</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/gait_spatiotemporal_summary.html">gait_spatiotemporal_summary</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">curves</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gait_normalise.html">gait_normalise</a></span><span class="op">(</span><span class="va">trial</span>, variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"LHipAngles"</span>, <span class="st">"RHipAngles"</span>,</span>
-<span>                                              <span class="st">"LKneeAngles"</span>, <span class="st">"RKneeAngles"</span>,</span>
-<span>                                              <span class="st">"LAnkleAngles"</span>, <span class="st">"RAnkleAngles"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/plot_gait_curves.html">plot_gait_curves</a></span><span class="op">(</span><span class="va">curves</span>, x <span class="op">=</span> <span class="va">trial</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-curves.png" alt="Hip, knee and ankle angles over the gait cycle for the left and right side, with mean foot off marked" width="100%"></p>
-<p>The figure shows a simulated asymmetric gait (<code>gait_simulate(asymmetry = 0.12)</code>): the right side has a longer stance (later foot off, dashed lines) and less knee flexion in swing.</p>
-</div>
-<div class="section level2">
-<h2 id="data-sources">Data sources<a class="anchor" aria-label="anchor" href="#data-sources"></a>
+<h2 id="what-you-can-do">What you can do<a class="anchor" aria-label="anchor" href="#what-you-can-do"></a>
 </h2>
 <table class="table">
 <colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
-<th>Source</th>
-<th>Function</th>
-<th>Content</th>
+<th>Question</th>
+<th>Tools and examples</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>C3D (Vicon, Qualisys, Motion Analysis, BTS and others)</td>
-<td><code><a href="reference/gait_read_c3d.html">gait_read_c3d()</a></code></td>
-<td>markers, model outputs, analog channels, events, anthropometry</td>
-</tr>
-<tr>
-<td>‘Vicon Nexus’ CSV export</td>
-<td><code><a href="reference/gait_read_vicon_csv.html">gait_read_vicon_csv()</a></code></td>
-<td>trajectories, model outputs, devices, events</td>
-</tr>
-<tr>
-<td>‘OpenSim’ and ‘OpenCap’</td>
+<td>What happened during this step?</td>
 <td>
-<code><a href="reference/gait_read_trc.html">gait_read_trc()</a></code>, <code><a href="reference/gait_read_trc.html">gait_read_mot()</a></code>
-</td>
-<td>marker trajectories, inverse kinematics</td>
+<a href="https://cttir.github.io/gaitR/articles/reconstruction-3d.html">Interactive 3D</a>, linked time series, event tracks, force vectors and COP</td>
 </tr>
 <tr>
-<td>Pose estimation (‘MediaPipe’, ‘OpenPose’, COCO, Halpe)</td>
-<td><code><a href="reference/gait_read_keypoints.html">gait_read_keypoints()</a></code></td>
-<td>2D or 3D keypoints with confidence</td>
+<td>How do these curves compare with a reference?</td>
+<td>
+<a href="https://cttir.github.io/gaitR/articles/showcase.html">Clinical showcase</a>, subject-weighted normal bands, complete Gait Profile Scores</td>
 </tr>
 <tr>
-<td>Your own format</td>
-<td><code><a href="reference/gait_register_reader.html">gait_register_reader()</a></code></td>
-<td>anything that returns a <code>gait_trial</code>
+<td>Are the events and measurements trustworthy?</td>
+<td>
+<a href="https://cttir.github.io/gaitR/articles/validation.html">Validation</a>, one-to-one event comparison, cycle QC and processing history</td>
+</tr>
+<tr>
+<td>Can I use my own recording?</td>
+<td>
+<a href="https://cttir.github.io/gaitR/articles/data-sources.html">C3D, Nexus CSV, TRC, MOT/STO and keypoints</a>, explicit clocks, units and confidence</td>
+</tr>
+<tr>
+<td>Can I reproduce and share the analysis?</td>
+<td>Local Shiny app, exported R scripts, publication figures, C3D and <a href="https://cttir.github.io/gaitR/articles/python.html">Python interchange</a>
 </td>
 </tr>
 </tbody>
 </table>
-<p><code><a href="reference/gait_read.html">gait_read()</a></code> chooses the reader from the file. The C3D reader is written in R (Intel, DEC and MIPS byte orders, integer and floating point storage, more than 65,535 frames). The R package <strong>c3dr</strong> and the Python library <strong>ezc3d</strong> can be used as alternative engines for cross-checks: <code>gait_read_c3d(path, engine = "c3dr")</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="processing-chain">Processing chain<a class="anchor" aria-label="anchor" href="#processing-chain"></a>
+<h2 id="install-and-try">Install and try<a class="anchor" aria-label="anchor" href="#install-and-try"></a>
+</h2>
+<p>Use R 4.1 or newer. This is an experimental development package, not yet on CRAN.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pak"</span><span class="op">)</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"CTTIR/gaitR"</span><span class="op">)</span></span></code></pre></div>
+<p>Start with the same recording shown above:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cttir.github.io/gaitR/">gaitR</a></span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gait_forceplates.html">gait_events_forceplate</a></span><span class="op">(</span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">healthy_1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">x</span>, time <span class="op">=</span> <span class="fl">3.3</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Orbit, scrub time, inspect forces and follow the linked curves</span></span>
+<span><span class="co"># Optional packages: htmlwidgets, htmltools, plotly</span></span>
+<span><span class="fu"><a href="reference/gait_widget.html">gait_widget</a></span><span class="op">(</span><span class="va">x</span>, from <span class="op">=</span> <span class="fl">2.76</span>, to <span class="op">=</span> <span class="fl">3.74</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># File annotations and detected events remain separate</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/gait_filter.html">gait_filter</a></span><span class="op">(</span>cutoff <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/gait_detect_events.html">gait_detect_events</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/gait_cycles.html">gait_cycles</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/gait_compare_events.html">gait_compare_events</a></span><span class="op">(</span><span class="va">x</span>, reference <span class="op">=</span> <span class="st">"file"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/gait_spatiotemporal.html">gait_spatiotemporal</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/gait_spatiotemporal_summary.html">gait_spatiotemporal_summary</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>For your own data, replace the first line with <code>x &lt;- gait_read("trial.c3d")</code>. The <a href="https://cttir.github.io/gaitR/articles/gaitR.html">getting-started article</a> explains the full processing chain, including gaps and rejected cycles.</p>
+</div>
+<div class="section level2">
+<h2 id="clinical-curves-with-context">Clinical curves with context<a class="anchor" aria-label="anchor" href="#clinical-curves-with-context"></a>
+</h2>
+<div class="float">
+<img src="reference/figures/showcase-profile.png" alt="Hip, knee and ankle curves from three walks of one person after stroke. Left and right means and cycle variability are compared with the grey reference band of 138 adults."><div class="figcaption">Hip, knee and ankle curves from three walks of one person after stroke. Left and right means and cycle variability are compared with the grey reference band of 138 adults.</div>
+</div>
+<p>These are <strong>individual worked examples</strong>, not a comparison of clinical cohorts. The grey reference band is mean ± SD across 138 able-bodied adults, with each person counted once; it is not a confidence interval. Coloured bands describe variation between the example person’s cycles. Dashed vertical lines mark mean foot off. The <a href="https://cttir.github.io/gaitR/articles/showcase.html">showcase</a> adds other planes, joint kinetics, GPS completeness and spatiotemporal results.</p>
+<p><a href="https://cttir.github.io/gaitR/reference/figures/showcase-profile.svg">Download SVG</a> · <a href="https://cttir.github.io/gaitR/reference/figures/showcase-profile-data.csv">Underlying curve table</a> · <a href="https://github.com/CTTIR/gaitR/blob/main/vignettes/figure-recipes.R" class="external-link">Figure recipes</a></p>
+</div>
+<div class="section level2">
+<h2 id="a-complete-local-workflow">A complete local workflow<a class="anchor" aria-label="anchor" href="#a-complete-local-workflow"></a>
+</h2>
+<p><a href="https://cttir.github.io/gaitR/articles/showcase.html#interactive-app"><img src="articles/figures/app-curves.png" alt="Local gaitR app: hip, knee and ankle curves with processing controls and a normative band"></a></p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/gait_app.html">gait_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>The app combines loading, processing, event inspection, curves, scores, spatiotemporal measurements, 3D inspection and export. It listens on <code>127.0.0.1</code>; uploaded recordings are processed locally. It needs <strong>shiny</strong> and <strong>bslib</strong>; interactive 3D also uses the optional widget packages above. Signal-only MOT/STO recordings can be inspected without marker trajectories; attach a matching TRC when the analysis needs markers and gait events.</p>
+</div>
+<div class="section level2">
+<h2 id="analysis-capabilities">Analysis capabilities<a class="anchor" aria-label="anchor" href="#analysis-capabilities"></a>
 </h2>
 <ul>
 <li>
-<strong>Gap filling and filtering:</strong> <code><a href="reference/gait_fill_gaps.html">gait_fill_gaps()</a></code>; zero-lag Butterworth filter with the Winter cutoff correction for dual-pass filtering, <code><a href="reference/gait_filter.html">gait_filter()</a></code>; residual analysis to choose the cutoff, <code><a href="reference/gait_residual_cutoff.html">gait_residual_cutoff()</a></code>.</li>
+<strong>Processing:</strong> bounded gap filling, zero-lag Butterworth filtering, residual cutoff analysis, walking passes and cycle rejection reasons.</li>
 <li>
-<strong>Walking direction and passes:</strong> <code><a href="reference/gait_axes.html">gait_axes()</a></code> finds the vertical and progression axes; <code><a href="reference/gait_passes.html">gait_passes()</a></code> separates walking passes and removes turns; treadmill trials are recognised.</li>
+<strong>Events:</strong> heel velocity, Zeni and O’Connor methods, file annotations and force-plate contacts; deterministic one-to-one reference matching.</li>
 <li>
-<strong>Gait events:</strong> <code><a href="reference/gait_detect_events.html">gait_detect_events()</a></code> with the coordinate method of Zeni et al. (2008) or the foot velocity algorithm of O’Connor et al. (2007). Events stored in files are kept alongside, so detected and reference events can be compared.</li>
+<strong>Treadmills:</strong> belt-speed estimation and explicit speed overrides, transforming marker trajectories into overground coordinates.</li>
 <li>
-<strong>Cycles:</strong> <code><a href="reference/gait_cycles.html">gait_cycles()</a></code> segments strides and records why a cycle is rejected; <code><a href="reference/gait_normalise.html">gait_normalise()</a></code> resamples to 0 to 100 % of the cycle.</li>
+<strong>Force plates:</strong> C3D types 1–4, calibrated ground reaction force, centre of pressure, free moment and selectable zero correction.</li>
 <li>
-<strong>Parameters:</strong> <code><a href="reference/gait_spatiotemporal.html">gait_spatiotemporal()</a></code> (speed, cadence, stride and step length, step width, stance, swing and double support) with <code><a href="reference/gait_spatiotemporal_summary.html">gait_spatiotemporal_summary()</a></code> (mean, SD, coefficient of variation, symmetry index); <code><a href="reference/gait_angle_2d.html">gait_angle_2d()</a></code> for projected joint angles from video; <code><a href="reference/gait_angle_2d.html">gait_foot_progression()</a></code>.</li>
+<strong>Outcomes:</strong> speed, cadence, step/stride length, width, stance, swing, double support, variability, symmetry and projected joint angles.</li>
 <li>
-<strong>Graphics:</strong> <code><a href="reference/plot_gait_curves.html">plot_gait_curves()</a></code>, <code><a href="reference/plot_gait_events.html">plot_gait_events()</a></code>, <code><a href="reference/plot_spatiotemporal.html">plot_spatiotemporal()</a></code>, <code><a href="reference/plot_stick.html">plot_stick()</a></code>, all in the CTTIR design with colours that remain distinguishable with colour vision deficiencies.</li>
+<strong>References:</strong> subject-weighted curves, Gait Variable Scores and standard GPS with explicit completeness checks. Partial profiles are labelled separately. Original GDI calculation requires a caller-supplied, independently verified feature basis and control reference; no original coefficients are bundled.</li>
 <li>
-<strong>Sharing:</strong> <code><a href="reference/gait_deidentify.html">gait_deidentify()</a></code> replaces subject identifiers with keyed pseudonyms; the C3D reader drops person names by default.</li>
+<strong>Measurement comparison:</strong> explicit clock anchors and drift, gap-aware resampling, rigid landmark alignment, calibrated camera projection, aligned waveform errors and explicitly defined symmetry measures.</li>
+<li>
+<strong>Reliability and studies:</strong> named ICC forms, SEM/MDC, participant-aware agreement, paired visit changes and prespecified reference strata.</li>
+<li>
+<strong>Graphics:</strong> publication plots, 3D skeletons, butterfly diagrams, animations and interactive linked inspection, with static alternatives.</li>
+<li>
+<strong>Interchange:</strong> pure-R C3D reader/writer, optional reader cross-checks, explicit Motion-BIDS tracking-system import, release-specific raw insole signals, Python dictionaries, simulation with known truth and keyed pseudonyms.</li>
 </ul>
-<p>Every step is recorded in the trial (<code><a href="reference/gait_history.html">gait_history()</a></code>), so the analysis can be reported in full.</p>
+<p>A common data model makes analyses consistent across sources. It does <strong>not</strong> establish measurement equivalence between a laboratory and a video system: that needs synchronised reference recordings and a suitable validation design.</p>
 </div>
 <div class="section level2">
-<h2 id="python">Python<a class="anchor" aria-label="anchor" href="#python"></a>
+<h2 id="evidence-and-limits">Evidence and limits<a class="anchor" aria-label="anchor" href="#evidence-and-limits"></a>
 </h2>
-<p>gaitR is pure R. <code><a href="reference/gait_to_python.html">gait_to_python()</a></code> and <code><a href="reference/gait_to_python.html">gait_from_python()</a></code> exchange trials with Python tools (pose estimation, ‘OpenSim’ scripting) as dictionaries of ‘NumPy’ arrays through <strong>reticulate</strong>. See <code><a href="articles/python.html">vignette("python", package = "gaitR")</a></code>.</p>
+<p><a href="https://cttir.github.io/gaitR/articles/validation.html"><img src="reference/figures/showcase-validation.png" alt="Default foot-strike detection across nine datasets: participant-weighted timing bias with bootstrap intervals, and the percentage of all reference events within 20 ms, including misses"></a></p>
+<p>Bias summarises matched events with equal participant weights; bars are 95% participant bootstrap intervals. The coverage panel includes missed events in its denominator. Reference types remain separate; these are not universal clinical acceptance thresholds. <a href="https://cttir.github.io/gaitR/reference/figures/showcase-validation.svg">Download SVG</a>.</p>
+<p>The <a href="https://cttir.github.io/gaitR/articles/validation.html">validation article</a> separates manual annotations from force-plate contacts, tuning from held-out trials, timing errors among matched events from missed events, and pooled results from difficult subgroups such as slow walking and ramps. It also reports force-plate discrepancies and missing estimates instead of hiding them behind an overall average. Reproducible runners and accounting live in <a href="https://github.com/CTTIR/gaitR/blob/main/validation/README.md" class="external-link"><code>validation/</code></a>.</p>
+<p>The bundled example walking recordings and normative reference are CC0 data from <a href="https://doi.org/10.1038/s41597-023-02767-y" class="external-link">Van Criekinge et al. (2023)</a>. Installed import examples also include a short <a href="https://github.com/CTTIR/gaitR/blob/main/inst/extdata/bids-motion/README.md" class="external-link">Motion-BIDS recording (CC0)</a> and an <a href="https://github.com/CTTIR/gaitR/blob/main/inst/extdata/insole-gaitrite/README.md" class="external-link">Insole-GAITRite clip (CC BY 4.0)</a>, with original values, attribution and provenance. The <a href="https://cttir.github.io/gaitR/articles/data-sources.html">data-sources article</a> shows their clocks, missing samples and raw sensor channels. Other format examples are simulated; numerical method fixtures retain their own source records in <a href="https://github.com/CTTIR/gaitR/tree/main/tests/testthat/fixtures" class="external-link"><code>tests/testthat/fixtures/</code></a>. No proprietary recordings are included. Each processing step is recorded in <code><a href="reference/gait_history.html">gait_history()</a></code>.</p>
 </div>
 <div class="section level2">
-<h2 id="simulated-gait-with-known-truth">Simulated gait with known truth<a class="anchor" aria-label="anchor" href="#simulated-gait-with-known-truth"></a>
-</h2>
-<p><code><a href="reference/gait_simulate.html">gait_simulate()</a></code> generates walking trials with exact event times and spatiotemporal parameters, and <code><a href="reference/gait_to_image.html">gait_to_image()</a></code> projects them into a video view. The tests use them to check event detection and parameters; you can use them to test your own pipeline. The example files in <code>inst/extdata</code> are simulated: gaitR contains no recording of a person.</p>
-</div>
-<div class="section level2">
-<h2 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a>
+<h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
 <ul>
 <li>
-<code><a href="articles/gaitR.html">vignette("gaitR", package = "gaitR")</a></code>: from file to gait parameters</li>
+<a href="https://cttir.github.io/gaitR/articles/gaitR.html">Get started</a>: file to parameters, QC and figures.</li>
 <li>
-<code><a href="articles/data-sources.html">vignette("data-sources", package = "gaitR")</a></code>: readers, markerless data and checks</li>
+<a href="https://cttir.github.io/gaitR/articles/data-sources.html">Data sources</a>: formats, units, projection and confidence.</li>
 <li>
-<code><a href="articles/python.html">vignette("python", package = "gaitR")</a></code>: working with Python tools</li>
+<a href="https://cttir.github.io/gaitR/articles/showcase.html">Clinical showcase</a>: two worked examples and normative context.</li>
+<li>
+<a href="https://cttir.github.io/gaitR/articles/reconstruction-3d.html">3D reconstruction</a>: geometry, forces, animation and interactive inspection.</li>
+<li>
+<a href="https://cttir.github.io/gaitR/articles/validation.html">Validation</a>: reference definitions, denominators and limitations.</li>
+<li>
+<a href="https://cttir.github.io/gaitR/articles/method-comparison.html">Measurement comparison</a>: clocks, alignment and calibrated projection.</li>
+<li>
+<a href="https://cttir.github.io/gaitR/articles/reliability.html">Reliability</a>: ICC definitions, measurement error and agreement.</li>
+<li>
+<a href="https://cttir.github.io/gaitR/articles/waveform-comparison.html">Waveforms and symmetry</a>: amplitude, offset and phase differences.</li>
+<li>
+<a href="https://cttir.github.io/gaitR/articles/studies.html">Studies and visits</a>: trial identity, paired change and reference strata.</li>
+<li>
+<a href="https://cttir.github.io/gaitR/articles/gait-deviation-index.html">Gait Deviation Index</a>: original calculation with a supplied verified reference.</li>
+<li>
+<a href="https://cttir.github.io/gaitR/articles/python.html">Python</a>: round trips and preservation boundaries.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
+<h2 id="licence-and-citation">Licence and citation<a class="anchor" aria-label="anchor" href="#licence-and-citation"></a>
 </h2>
-<p>MIT</p>
-</div>
-<div class="section level2">
-<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
-</h2>
-<p>To cite gaitR in publications, please use <code>citation("gaitR")</code>. Record the package version and source commit with each analysis.</p>
-</div>
-<div class="section level2">
-<h2 id="use-of-llm-tools">Use of LLM tools<a class="anchor" aria-label="anchor" href="#use-of-llm-tools"></a>
-</h2>
-<p>Where applicable, LLM tools were used for narrowly defined, non-authorial tasks: copyediting, prose refinement, Markdown/LaTeX formatting, boilerplate scaffolding (such as CI configurations and build scripts), and code refactoring. Tools included <a href="https://kisski.gwdg.de/leistungen/2-02-llm-service/" class="external-link">Chat AI</a>, the KISSKI (GWDG) service, and self-hosted <strong>Mistral Small (24B, Apache-2.0)</strong> served through a local <strong>vLLM architecture</strong> on an Ubuntu Linux workstation with Intel processors and NVIDIA GPUs. Self-hosted use also includes models that were further trained (fine-tuned) or weight-edited in-house for specific tasks. All self-hosted models ran locally, with no data sent to third parties.</p>
-<p>All scientific claims, methodological choices, analyses, interpretations and conclusions remain the authors’ own. Where applicable, LLM-generated material must be reviewed and revised before inclusion, and references must be verified against their DOI, arXiv ID or ISBN.</p>
+<p>MIT. Use <code>citation("gaitR")</code> and record the package version and source commit with each analysis. Showcase figures are regenerated with <code>Rscript tools/showcase-figures.R</code>; source settings and hashes are in <a href="https://github.com/CTTIR/gaitR/blob/main/tools/figure-manifest.csv" class="external-link"><code>tools/figure-manifest.csv</code></a>. The validation panel uses <a href="https://github.com/CTTIR/gaitR/blob/main/validation/figure.R" class="external-link"><code>validation/figure.R</code></a> and its separate <a href="https://github.com/CTTIR/gaitR/blob/main/validation/figure-manifest.csv" class="external-link"><code>figure manifest</code></a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -244,7 +273,7 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Nils Kasselmann <br><small class="roles"> Author </small>   </li>
+<li>N. Kasselmann <br><small class="roles"> Author </small>   </li>
 <li>R. Heller <br><small class="roles"> Author, maintainer, copyright holder </small>   </li>
 <li><a href="authors.html">More about authors...</a></li>
 </ul>
@@ -262,7 +291,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Nils Kasselmann, R. Heller.</p>
+  <p>Developed by N. Kasselmann, R. Heller.</p>
 </div>
 
 <div class="pkgdown-footer-center themakr-footer-suite">

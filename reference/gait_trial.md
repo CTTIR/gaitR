@@ -48,7 +48,10 @@ gait_trial(
 
 - point_unit:
 
-  Character vector of units, one per point (recycled).
+  Character vector of units, one per point (recycled). Laboratory
+  marker, keypoint and virtual-point coordinates supplied in metres or
+  centimetres are converted to millimetres. Unknown spatial units are
+  rejected. Image coordinates must use pixels (`"px"`).
 
 - confidence:
 
@@ -81,7 +84,10 @@ gait_trial(
 
   Optional data frame of gait events with columns `side` (`"left"`,
   `"right"` or `"none"`), `type` (for example `"foot_strike"`,
-  `"foot_off"`) and `time` (seconds from the first frame).
+  `"foot_off"`) and `time` (seconds, on the same clock as `start_time`:
+  an event at the first frame has `time = start_time`). An optional
+  `frame` column contains numeric whole-number nearest-sample indices or
+  `NA`.
 
 - space:
 

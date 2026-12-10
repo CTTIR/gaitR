@@ -60,4 +60,4 @@ Authors:
 - R. Heller <raban.heller@uni-ulm.de> (affiliation: Ulm University)
   \[copyright holder\]
 
-- Nils Kasselmann
+- N. Kasselmann

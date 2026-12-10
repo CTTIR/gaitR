@@ -10,7 +10,8 @@ gait_read_keypoints(
   rate,
   skeleton = c("mediapipe33", "body25", "coco17", "halpe26"),
   image_size = NULL,
-  mirror = FALSE
+  mirror = FALSE,
+  min_confidence = NULL
 )
 ```
 
@@ -36,7 +37,12 @@ gait_read_keypoints(
 
 - mirror:
 
-  Swap sides for mirrored videos.
+  Swap sides for mirrored videos; requires `image_size`.
+
+- min_confidence:
+
+  Optional threshold below which samples are set to missing; see
+  [`gait_keypoints_from_table()`](https://cttir.github.io/gaitR/reference/gait_keypoints_from_table.md).
 
 ## Value
 
@@ -55,7 +61,10 @@ A `gait_trial` in `"image"` space.
   format (`frame`, `<landmark>_x`, `<landmark>_y`, ...).
 
 If several persons are detected in a frame, the one with the highest
-mean confidence is kept.
+mean finite confidence is kept (first in a tie or when none are
+available). Selection is independent in every frame; it does not track
+person identity. Empty frames remain missing samples, including at the
+recording boundaries.
 
 ## Examples
 

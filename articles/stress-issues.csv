@@ -1,0 +1,32 @@
+"dataset","classification","disposition","issues","files"
+"bertaux2022","no_clean_plate_contact","Expected limitation for this recording/task; retained in attempted denominator",298,298
+"gaitrecvr2024","no_clean_plate_contact","Expected limitation for this recording/task; retained in attempted denominator",100,100
+"kuopio2024","no_clean_plate_contact","Expected limitation for this recording/task; retained in attempted denominator",41,41
+"samala2024","no_clean_plate_contact","Expected limitation for this recording/task; retained in attempted denominator",32,32
+"vancriekinge2023","no_clean_plate_contact","Expected limitation for this recording/task; retained in attempted denominator",184,184
+"vanderzee2022","no_clean_plate_contact","Expected limitation for this recording/task; retained in attempted denominator",9,9
+"vielemeyer2026","no_clean_plate_contact","Expected limitation for this recording/task; retained in attempted denominator",39,39
+"viglialoro2025","no_clean_plate_contact","Expected limitation for this recording/task; retained in attempted denominator",47,47
+"bertaux2022","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",397,308
+"fukuchi2018","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",42,42
+"gaitrecvr2024","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",100,100
+"kuopio2024","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",446,72
+"samala2024","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",32,32
+"schreiber2019","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",50,50
+"vancriekinge2023","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",192,182
+"vanderzee2022","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",10,10
+"vielemeyer2026","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",39,39
+"viglialoro2025","static_task_not_supported","Expected limitation for this recording/task; retained in attempted denominator",48,48
+"gaitrecvr2024","force_or_moment_units_unverified","Review required; dimensional force interpretation is unverified",8820,882
+"bertaux2022","plausibility_cop","Review required; numerical plausibility flag",10,10
+"kuopio2024","plausibility_cop","Review required; numerical plausibility flag",1,1
+"vancriekinge2023","plausibility_cop","Review required; numerical plausibility flag",10,10
+"vanderzee2022","plausibility_cop","Review required; numerical plausibility flag",1,1
+"viglialoro2025","plausibility_cop","Review required; numerical plausibility flag",3,3
+"vancriekinge2023","plausibility_spatiotemporal","Review required; numerical plausibility flag",7,7
+"kuopio2024","warning","Review required; processing warning",32,4
+"vanderzee2022","warning","Review required; processing warning",132,1
+"fukuchi2018","error","Unresolved failure",4,4
+"kuopio2024","error","Unresolved failure",6486,1081
+"vancriekinge2023","error","Unresolved failure",1,1
+"vanderzee2022","error","Unresolved failure",11,9

@@ -29,7 +29,10 @@ gait_set_point(x, name, value, type = "virtual", unit = NULL)
 
 - unit:
 
-  Unit of the point.
+  Unit of the point. Spatial units follow
+  [`gait_trial()`](https://cttir.github.io/gaitR/reference/gait_trial.md);
+  laboratory coordinates in metres or centimetres are converted to
+  millimetres.
 
 ## Value
 

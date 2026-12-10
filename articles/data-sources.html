@@ -18,8 +18,8 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Data sources and markerless data">
-<meta name="theme-color" content="#1565c0">
+<script src="../extra.js"></script><meta property="og:title" content="Data sources and markerless data">
+<meta name="theme-color" content="#A4583A">
 <script defer data-domain="cttir.github.io/gaitr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
 <!-- Package browser icons -->
 <link rel="icon" type="image/x-icon" href="../favicon.ico?v=df86b518b1e6">
@@ -38,7 +38,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">gaitR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,19 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Deep dive</h6></li>
+    <li><a class="dropdown-item" href="../articles/showcase.html">Worked example: walking after stroke</a></li>
+    <li><a class="dropdown-item" href="../articles/reconstruction-3d.html">Three-dimensional reconstruction and animation</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Gait events and force plates: methods and validation</a></li>
+    <li><a class="dropdown-item" href="../articles/method-comparison.html">Synchronise and compare measurement systems</a></li>
+    <li><a class="dropdown-item" href="../articles/reliability.html">Reliability, measurement error and agreement</a></li>
+    <li><a class="dropdown-item" href="../articles/waveform-comparison.html">Waveform differences and bilateral symmetry</a></li>
+    <li><a class="dropdown-item" href="../articles/gait-deviation-index.html">Gait Deviation Index with a supplied reference</a></li>
+    <li><a class="dropdown-item" href="../articles/studies.html">Participants, visits and reference strata</a></li>
     <li><a class="dropdown-item" href="../articles/python.html">Working with Python tools</a></li>
   </ul>
 </li>
@@ -104,25 +116,28 @@
 </div>
 <!-- cttir-vignette-logo: end -->
 <p>gaitR brings data from different systems into the same
-<code>gait_trial</code> structure. Analyses then run unchanged on any
-source, which is what method comparisons (for example a markerless
-system against a marker-based laboratory) need.</p>
+<code>gait_trial</code> structure. The shared processing interface
+supports method comparisons, but equivalent structure alone does not
+establish equivalent measurements.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cttir.github.io/gaitR/">gaitR</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"figure-recipes.R"</span><span class="op">)</span></span>
 <span><span class="va">ext</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="va">f</span>, package <span class="op">=</span> <span class="st">"gaitR"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="readers">Readers<a class="anchor" aria-label="anchor" href="#readers"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gait_register_reader.html">gait_readers</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 3</span></span></span>
-<span><span class="co">#&gt;   name      extensions       description                                        </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> c3d       c3d              C3D motion capture file (pure R reader)            </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> vicon_csv csv              Vicon Nexus CSV export                             </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> trc       trc              OpenSim/OpenCap marker file                        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> mot       mot, sto         OpenSim motion/storage file                        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> keypoints json, csv, &lt;dir&gt; Pose estimation keypoints (MediaPipe, OpenPose, ta…</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 7 × 3</span></span></span>
+<span><span class="co">#&gt;   name            extensions         description                                </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> c3d             <span style="color: #949494;">"</span>c3d<span style="color: #949494;">"</span>              C3D motion capture file (pure R reader)    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> vicon_csv       <span style="color: #949494;">"</span>csv<span style="color: #949494;">"</span>              Vicon Nexus CSV export                     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> trc             <span style="color: #949494;">"</span>trc<span style="color: #949494;">"</span>              OpenSim/OpenCap marker file                </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> mot             <span style="color: #949494;">"</span>mot, sto<span style="color: #949494;">"</span>         OpenSim motion/storage file                </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> bids_motion     <span style="color: #949494;">""</span>                 One Motion-BIDS tracking system with expli…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> insole_gaitrite <span style="color: #949494;">""</span>                 One raw-signal foot recording from Insole-…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> keypoints       <span style="color: #949494;">"</span>json, csv, &lt;dir&gt;<span style="color: #949494;">"</span> Pose estimation keypoints (MediaPipe, Open…</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="c3d">C3D<a class="anchor" aria-label="anchor" href="#c3d"></a>
 </h3>
@@ -198,13 +213,135 @@ degrees). An ‘OpenCap’ session provides both.</p>
 <span><span class="co">#&gt; [5] "knee_angle_l"  "ankle_angle_l"</span></span></code></pre></div>
 </div>
 <div class="section level3">
+<h3 id="motion-bids-explicit-channels-and-clocks">Motion-BIDS: explicit channels and clocks<a class="anchor" aria-label="anchor" href="#motion-bids-explicit-channels-and-clocks"></a>
+</h3>
+<p>The installed CC0 example contains the first 20 rows of a PhaseSpace
+recording from <a href="https://doi.org/10.18112/openneuro.ds004460.v1.1.0" class="external-link">OpenNeuro
+ds004460, version 1.1.0</a>. Its numeric columns are described by
+matching sidecars following <a href="https://bids-specification.readthedocs.io/en/stable/modality-specific-files/motion.html" class="external-link">Motion-BIDS</a>.
+No download is needed to run this example:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bids_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"bids-motion"</span>, <span class="st">"sample_motion.tsv"</span>,</span>
+<span>                         package <span class="op">=</span> <span class="st">"gaitR"</span><span class="op">)</span></span>
+<span><span class="va">bids</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_read_bids_motion.html">gait_read_bids_motion</a></span><span class="op">(</span><span class="va">bids_file</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>recorded_rows <span class="op">=</span> <span class="va">bids</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">bids_motion</span><span class="op">$</span><span class="va">source_rows</span>,</span>
+<span>           grid_rows <span class="op">=</span> <span class="fu"><a href="../reference/gait_properties.html">gait_n_frames</a></span><span class="op">(</span><span class="va">bids</span><span class="op">)</span>,</span>
+<span>           missing_grid_rows <span class="op">=</span> <span class="va">bids</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">bids_motion</span><span class="op">$</span><span class="va">inserted_missing_frames</span>,</span>
+<span>           first_timestamp <span class="op">=</span> <span class="va">bids</span><span class="op">$</span><span class="va">start_time</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   recorded_rows grid_rows missing_grid_rows first_timestamp</span></span>
+<span><span class="co">#&gt; 1            20        24                 4         19698.3</span></span></code></pre></div>
+<p>The latency channel retains a nonzero device-clock origin. Omitted
+samples become missing grid rows; the reader neither compresses time nor
+interpolates over those gaps. Genuinely irregular clocks require
+explicit preprocessing. The figure shows one source coordinate on time
+relative to that first sample:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="va">clock_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  time <span class="op">=</span> <span class="fu"><a href="../reference/gait_properties.html">gait_time</a></span><span class="op">(</span><span class="va">bids</span><span class="op">)</span> <span class="op">-</span> <span class="va">bids</span><span class="op">$</span><span class="va">start_time</span>,</span>
+<span>  value <span class="op">=</span> <span class="va">bids</span><span class="op">$</span><span class="va">signals</span><span class="op">[</span>, <span class="st">"Rigid1_cart_x"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">clock_data</span><span class="op">$</span><span class="va">present</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">clock_data</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
+<span><span class="va">clock_data</span><span class="op">$</span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">clock_data</span><span class="op">$</span><span class="va">present</span><span class="op">)</span> <span class="op">!=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">clock_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_rect</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">clock_data</span><span class="op">[</span><span class="op">!</span><span class="va">clock_data</span><span class="op">$</span><span class="va">present</span>, <span class="op">]</span>,</span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">time</span> <span class="op">-</span> <span class="fl">0.5</span> <span class="op">/</span> <span class="va">bids</span><span class="op">$</span><span class="va">rate</span>, xmax <span class="op">=</span> <span class="va">time</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">/</span> <span class="va">bids</span><span class="op">$</span><span class="va">rate</span>,</span>
+<span>        ymin <span class="op">=</span> <span class="op">-</span><span class="cn">Inf</span>, ymax <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span>, inherit.aes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"#E6E0D9"</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">clock_data</span><span class="op">[</span><span class="va">clock_data</span><span class="op">$</span><span class="va">present</span>, <span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>group <span class="op">=</span> <span class="va">run</span><span class="op">)</span>,</span>
+<span>            linewidth <span class="op">=</span> <span class="fl">0.8</span>, colour <span class="op">=</span> <span class="st">"#365B75"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">clock_data</span><span class="op">[</span><span class="va">clock_data</span><span class="op">$</span><span class="va">present</span>, <span class="op">]</span>, size <span class="op">=</span> <span class="fl">1.9</span>,</span>
+<span>             colour <span class="op">=</span> <span class="st">"#365B75"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Missing samples remain missing"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"20 recorded rows on their original clock; shaded slots contain no observations"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"Time from first sample (s)"</span>, y <span class="op">=</span> <span class="st">"Source x position (m)"</span>,</span>
+<span>       caption <span class="op">=</span> <span class="st">"OpenNeuro ds004460 v1.1.0; CC0. Coordinates and timing are preserved from the export."</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">.article_theme</span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span></code></pre></div>
+<p><img src="data-sources_files/figure-html/bids-clock-gap-1.png" class="r-plt" alt="A tracked rigid body's source x coordinate with a shaded interval of missing sample slots. The line stops at the gap and resumes without interpolation." width="100%"></p>
+<p>All channels remain scalar signals with their source units. Complete
+metric <code>POS</code> triplets can additionally be imported with
+<code>positions = TRUE</code>; the source axes remain unchanged. This
+excerpt has four tracked rigid bodies, not an anatomical marker set. The
+reader does not infer a body skeleton, convert quaternions to joint
+angles, resolve BIDS inheritance or merge tracking systems. Pass
+resolved sidecar paths explicitly when they live elsewhere in a
+dataset.</p>
+</div>
+<div class="section level3">
+<h3 id="raw-insole-signals-with-a-separate-walkway-reference">Raw insole signals with a separate walkway reference<a class="anchor" aria-label="anchor" href="#raw-insole-signals-with-a-separate-walkway-reference"></a>
+</h3>
+<p>A small paired clip from <a href="https://doi.org/10.5281/zenodo.19662017" class="external-link">Insole-GAITRite release
+1</a> is also installed (CC BY 4.0; attribution and unchanged-file
+hashes accompany it). Each foot has 249 rows and 41 channels: 32
+pressure-channel values, six inertial channels, two COP channels and a
+supplied total.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">clip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"insole-gaitrite"</span>, package <span class="op">=</span> <span class="st">"gaitR"</span><span class="op">)</span></span>
+<span><span class="va">insole</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_read_insole_gaitrite.html">gait_read_insole_gaitrite</a></span><span class="op">(</span><span class="va">clip</span>, side <span class="op">=</span> <span class="st">"left"</span><span class="op">)</span></span>
+<span><span class="va">insole</span><span class="op">$</span><span class="va">signal_info</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">32</span>, <span class="fl">33</span>, <span class="fl">36</span>, <span class="fl">39</span>, <span class="fl">41</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
+<span><span class="co">#&gt;   name              unit  group         side </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> PressureSensor 0  raw   pressure      left </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> PressureSensor 31 raw   pressure      left </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> AccelerometerX    raw   accelerometer left </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> GyroscopeX        raw   gyroscope     left </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> copX              raw   cop           left </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> sumP              raw   total         left</span></span></code></pre></div>
+<p>These files supply <strong>raw values without calibration or sample
+timestamps</strong>. The default 64 Hz is the release’s nominal rate.
+The heatmap uses channel indices, not an invented foot surface or
+physical pressure unit:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pressure_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"PressureSensor"</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">31</span><span class="op">)</span></span>
+<span><span class="va">heat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>sample <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_properties.html">gait_n_frames</a></span><span class="op">(</span><span class="va">insole</span><span class="op">)</span><span class="op">)</span>, channel <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">31</span><span class="op">)</span></span>
+<span><span class="va">heat</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">heat</span><span class="op">$</span><span class="va">sample</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="va">insole</span><span class="op">$</span><span class="va">rate</span></span>
+<span><span class="va">heat</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">insole</span><span class="op">$</span><span class="va">signals</span><span class="op">[</span>, <span class="va">pressure_names</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">heat</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">channel</span>, fill <span class="op">=</span> <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_raster</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_reverse</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span>, <span class="fl">15</span>, <span class="fl">23</span>, <span class="fl">31</span><span class="op">)</span>, expand <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>expand <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span>option <span class="op">=</span> <span class="st">"C"</span>, name <span class="op">=</span> <span class="st">"Raw value"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"One foot, 32 recorded pressure channels"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"P1 / normal pace / clip 1 | no force calibration or anatomical remapping"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"Nominal time from first sample (s)"</span>, y <span class="op">=</span> <span class="st">"Pressure-channel index"</span>,</span>
+<span>       caption <span class="op">=</span> <span class="st">"Dobrescu et al. (2026), Insole-GAITRite v1; CC BY 4.0. Nominal sampling: 64 Hz."</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">.article_theme</span><span class="op">(</span><span class="fl">12</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>panel.grid <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="data-sources_files/figure-html/insole-channel-heatmap-1.png" class="r-plt" alt="A heatmap of 32 left-insole pressure-channel values over nominal sample time. Rows are channel indices, with no anatomical mapping, and the colour scale is raw recorded value." width="100%"></p>
+<p>The walkway contacts keep their original clock and remain outside the
+trial’s event table:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">insole</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">insole_gaitrite</span><span class="op">$</span><span class="va">reference_contacts</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
+<span><span class="co">#&gt;   event side  FirstContact FootFlat LastContact</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 left          88.3     88.8        89.0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 right         88.9     89.3        89.5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 left          89.4     89.8        90.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4 right         89.9     90.3        90.6</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 left          90.4     90.9        91.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6 right         91.0     91.4        91.6</span></span>
+<span><span class="va">insole</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">insole_gaitrite</span><span class="op">$</span><span class="va">reference_clock</span></span>
+<span><span class="co">#&gt; [1] "original GAITRite clock; unaligned"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">insole</span><span class="op">$</span><span class="va">events</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<p>The auxiliary synchronization JSON is retained without applying its
+offsets; its complete clock-transform convention is not documented in
+this release. Import the right foot in a separate call, and establish
+common clocks before comparing feet or reference contacts. Raw values
+must not be interpreted as newtons, kilopascals or laboratory COP
+coordinates. This is a demonstrated reader for one published layout, not
+a wearable agreement study or universal GAITRite import. Auxiliary
+metadata may contain free text or paths and should be reviewed before
+sharing.</p>
+</div>
+<div class="section level3">
 <h3 id="markerless-keypoints">Markerless keypoints<a class="anchor" aria-label="anchor" href="#markerless-keypoints"></a>
 </h3>
 <p>Pose estimation produces keypoints in image coordinates (pixels) with
 a confidence per point. gaitR reads JSON per frame, ‘OpenPose’ output
 directories and tables in long or wide format, and knows the ‘MediaPipe’
 (33 landmarks), ‘OpenPose’ BODY_25, COCO-17 and Halpe-26 skeletons.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_read.html">gait_read</a></span><span class="op">(</span><span class="fu">ext</span><span class="op">(</span><span class="st">"walk_sim_keypoints.csv"</span><span class="op">)</span>, rate <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="va">kp</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;gait_trial&gt;</span> <span style="color: #00BB00;">image</span> space, 136 frames at 30 Hz (4.53 s)</span></span>
@@ -215,22 +352,22 @@ directories and tables in long or wide format, and knows the ‘MediaPipe’
 <span><span class="co">#&gt; [5] "eye_inner_right" "eye_right"</span></span></code></pre></div>
 <p>Events, cycles and spatiotemporal timing work on keypoints as on
 markers. Distances stay in pixels unless the trial is scaled.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_cycles.html">gait_cycles</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_detect_events.html">gait_detect_events</a></span><span class="op">(</span><span class="va">kp</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_spatiotemporal.html">gait_spatiotemporal</a></span><span class="op">(</span><span class="va">kp</span><span class="op">)</span></span>
 <span><span class="va">st</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"side"</span>, <span class="st">"stride_time"</span>, <span class="st">"stance_pct"</span>, <span class="st">"cadence"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 4</span></span></span>
 <span><span class="co">#&gt;   side  stride_time stance_pct cadence</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> left         1.11       61.1    108.</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> left         1.11       61.1    108.</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> right        1.11       61.0    108.</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> right        1.11       61.2    108.</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> right        1.11       60.5    108.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> left         1.11       57.4    108.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> left         1.11       57.6    108.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> right        1.11       57.7    108.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> right        1.12       57.8    108.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> right        1.11       57.2    108.</span></span></code></pre></div>
 <p>Projected joint angles, for example knee flexion in the sagittal view
 or the frontal plane projection angle, come from
 <code><a href="../reference/gait_angle_2d.html">gait_angle_2d()</a></code>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_angle_2d.html">gait_angle_2d</a></span><span class="op">(</span><span class="va">kp</span>, <span class="st">"hip_left"</span>, <span class="st">"knee_left"</span>, <span class="st">"ankle_left"</span>, name <span class="op">=</span> <span class="st">"knee_left_2d"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">kp</span><span class="op">$</span><span class="va">signals</span><span class="op">[</span>, <span class="st">"knee_left_2d"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
@@ -238,12 +375,59 @@ or the frontal plane projection angle, come from
 </div>
 </div>
 <div class="section level2">
+<h2 id="one-geometry-two-image-projections">One geometry, two image projections<a class="anchor" aria-label="anchor" href="#one-geometry-two-image-projections"></a>
+</h2>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">.article_projection</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Coordinate system already present.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Adding new coordinate system, which will replace the existing one.</span></span>
+<span><span class="co">#&gt; Coordinate system already present.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Adding new coordinate system, which will replace the existing one.</span></span></code></pre></div>
+<p><img src="data-sources_files/figure-html/projection-1.png" class="r-plt" alt="The same simulated pose in three dimensions and in sagittal and frontal image projections; depth information is lost in each image." width="100%"></p>
+<p>These are projections of <strong>known simulated 3D
+positions</strong>, not reconstructions from ordinary video. The
+orthographic model omits perspective and occlusion. One camera
+translation is shared by all landmarks, preserving relative positions;
+missing intervals remain missing. Anatomical side labels remain
+left/right even when the camera view changes.</p>
+</div>
+<div class="section level2">
+<h2 id="file-format-fidelity">File-format fidelity<a class="anchor" aria-label="anchor" href="#file-format-fidelity"></a>
+</h2>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">.article_fidelity</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="data-sources_files/figure-html/format-overlay-1.png" class="r-plt" alt="Overlaid heel-height trajectories from C3D, TRC and Nexus exports of the same simulated recording." width="100%"></p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">formats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>C3D <span class="op">=</span> <span class="va">c3d</span>, TRC <span class="op">=</span> <span class="va">trc</span>, Nexus <span class="op">=</span> <span class="va">nexus</span><span class="op">)</span></span>
+<span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_point.html">gait_point</a></span><span class="op">(</span><span class="va">c3d</span>, <span class="st">"LHEE"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">formats</span><span class="op">)</span>, maximum_difference_mm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">formats</span>,</span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_point.html">gait_point</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"LHEE"</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">system</span>, <span class="st">"OpenSim TRC"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="co"># This bundled export uses (x, y, z) = (forward, up, right).</span></span>
+<span>      <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">p</span><span class="op">[</span>, <span class="st">"x"</span><span class="op">]</span>, y <span class="op">=</span> <span class="op">-</span><span class="va">p</span><span class="op">[</span>, <span class="st">"z"</span><span class="op">]</span>, z <span class="op">=</span> <span class="va">p</span><span class="op">[</span>, <span class="st">"y"</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">p</span> <span class="op">-</span> <span class="va">base</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       format maximum_difference_mm</span></span>
+<span><span class="co">#&gt; C3D      C3D          0.0000000000</span></span>
+<span><span class="co">#&gt; TRC      TRC          0.0007148437</span></span>
+<span><span class="co">#&gt; Nexus  Nexus          0.0007148437</span></span></code></pre></div>
+<p>The overlay uses each recording’s vertical axis. The table explicitly
+maps this bundled TRC’s forward/up/right axes to the C3D forward/left/up
+axes; readers preserve source axes rather than silently rotating
+recordings. This checks exported representations of one simulation. It
+does not measure agreement between different acquisition systems. C3D
+floating-point storage and rounded text exports can introduce small
+numerical differences.</p>
+</div>
+<div class="section level2">
 <h2 id="comparing-systems">Comparing systems<a class="anchor" aria-label="anchor" href="#comparing-systems"></a>
 </h2>
 <p>Because all sources share one structure, a comparison reduces to
 running the same chain on both trials. Here the same simulated walk is
 “measured” by a marker system and by a 30 Hz video:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_simulate.html">gait_simulate</a></span><span class="op">(</span>n_strides <span class="op">=</span> <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">video</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_to_image.html">gait_to_image</a></span><span class="op">(</span><span class="va">sim</span>, view <span class="op">=</span> <span class="st">"sagittal"</span>, rate <span class="op">=</span> <span class="fl">30</span>, noise <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_spatiotemporal.html">gait_spatiotemporal</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_cycles.html">gait_cycles</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_detect_events.html">gait_detect_events</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -251,16 +435,18 @@ running the same chain on both trials. Here the same simulated walk is
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>markers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">stance_pct</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, video <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">b</span><span class="op">$</span><span class="va">stance_pct</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  truth <span class="op">=</span> <span class="va">sim</span><span class="op">$</span><span class="va">truth</span><span class="op">$</span><span class="va">parameters</span><span class="op">$</span><span class="va">stance_pct</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  markers    video    truth </span></span>
-<span><span class="co">#&gt; 61.34384 61.04516 60.00000</span></span></code></pre></div>
-<p>The lower frame rate of video limits event timing to about one frame
-(33 ms at 30 Hz).</p>
+<span><span class="co">#&gt; 59.58190 57.60634 60.00000</span></span></code></pre></div>
+<p>A 30 Hz recording samples every 33 ms. Sampling, viewing angle,
+tracking error and event definition all affect timing; one frame is not
+an accuracy guarantee. Image-space distances remain pixels until
+independently calibrated.</p>
 </div>
 <div class="section level2">
 <h2 id="your-own-format">Your own format<a class="anchor" aria-label="anchor" href="#your-own-format"></a>
 </h2>
 <p>Any function that returns a <code>gait_trial</code> can be registered
 as a reader:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">read_my_format</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">path</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span>  <span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="cn">NA_real_</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>,</span>
@@ -275,13 +461,22 @@ as a reader:</p>
 <h2 id="sharing-data">Sharing data<a class="anchor" aria-label="anchor" href="#sharing-data"></a>
 </h2>
 <p><code><a href="../reference/gait_deidentify.html">gait_deidentify()</a></code> replaces the subject identifier with a
-keyed pseudonym and removes dates and source paths. Use the same secret
-<code>salt</code> for all trials of a study and keep it separate from
-the data.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_deidentify.html">gait_deidentify</a></span><span class="op">(</span><span class="va">c3d</span>, salt <span class="op">=</span> <span class="st">"study-secret"</span><span class="op">)</span></span>
+keyed pseudonym (HMAC-SHA-256) and removes dates, source paths and the
+file hash. Use the same secret <code>salt</code> for all trials of a
+study and keep it separate from the data. The C3D reader removes known
+person-name fields and marker prefixes by default. It does not guarantee
+that arbitrary free text is identifier-free. If no subject identifier
+remains, give the study identifier as <code>id</code>, or set it first
+and derive the pseudonym from it. Review custom metadata and free text
+before sharing; pseudonymisation is not a guarantee of anonymous
+data.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_deidentify.html">gait_deidentify</a></span><span class="op">(</span><span class="va">c3d</span>, id <span class="op">=</span> <span class="st">"P017"</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">subject_id</span></span>
-<span><span class="co">#&gt; [1] "S57fe909ad2"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "P017"</span></span>
+<span><span class="va">c3d</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">subject_id</span> <span class="op">&lt;-</span> <span class="st">"hospital-number-12345"</span></span>
+<span><span class="fu"><a href="../reference/gait_deidentify.html">gait_deidentify</a></span><span class="op">(</span><span class="va">c3d</span>, salt <span class="op">=</span> <span class="st">"study-secret"</span><span class="op">)</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">subject_id</span></span>
+<span><span class="co">#&gt; [1] "Sda384acf95c03b5a"</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -290,7 +485,7 @@ the data.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Nils Kasselmann, R. Heller.</p>
+  <p>Developed by N. Kasselmann, R. Heller.</p>
 </div>
 
 <div class="pkgdown-footer-center themakr-footer-suite">

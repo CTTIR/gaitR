@@ -8,7 +8,13 @@ side; other variables over the cycles of both sides.
 ## Usage
 
 ``` r
-gait_normalise(x, variables = NULL, n = 101L, include_invalid = FALSE)
+gait_normalise(
+  x,
+  variables = NULL,
+  n = 101L,
+  include_invalid = FALSE,
+  max_gap = 5L
+)
 ```
 
 ## Arguments
@@ -31,6 +37,14 @@ gait_normalise(x, variables = NULL, n = 101L, include_invalid = FALSE)
 
   Also normalise cycles flagged as invalid.
 
+- max_gap:
+
+  Longest run of missing frames inside a cycle that is still bridged by
+  interpolation. Curves with a longer gap, with missing data at the
+  start or end of the cycle, or with less than 90 % of samples are
+  returned as `NA` (fill short gaps first with
+  [`gait_fill_gaps()`](https://cttir.github.io/gaitR/reference/gait_fill_gaps.md)).
+
 ## Value
 
 A tibble with columns `variable`, `component` (`x`, `y`, `z` or `value`
@@ -45,10 +59,10 @@ head(nd)
 #> # A tibble: 6 × 6
 #>   variable   component side  cycle percent value
 #>   <chr>      <chr>     <chr> <int>   <dbl> <dbl>
-#> 1 LHipAngles x         left      1       0  33.6
-#> 2 LHipAngles x         left      1       1  34.1
-#> 3 LHipAngles x         left      1       2  34.6
-#> 4 LHipAngles x         left      1       3  34.9
-#> 5 LHipAngles x         left      1       4  35.1
-#> 6 LHipAngles x         left      1       5  35.3
+#> 1 LHipAngles x         left      1       0  34.5
+#> 2 LHipAngles x         left      1       1  34.8
+#> 3 LHipAngles x         left      1       2  35.1
+#> 4 LHipAngles x         left      1       3  35.2
+#> 5 LHipAngles x         left      1       4  35.3
+#> 6 LHipAngles x         left      1       5  35.2
 ```

@@ -1,8 +1,11 @@
 # Plot trajectories with gait events
 
-Shows the trajectory of one point component over time with vertical
-lines at detected or recorded events, and shading outside walking
-passes. Use it to check event detection.
+Shows the trajectory of one point component over time with the events
+marked on it: filled circles at foot strike, open triangles at foot off.
+Events from other sources (for example the file or force plates) are
+shown as ticks in separate tracks below the trajectory, so detected and
+reference events can be compared at a glance. Time outside walking
+passes is shaded.
 
 ## Usage
 
@@ -11,7 +14,8 @@ plot_gait_events(
   x,
   points = NULL,
   component = "progression",
-  relative_to_pelvis = TRUE
+  relative_to_pelvis = TRUE,
+  source = NULL
 )
 ```
 
@@ -33,6 +37,11 @@ plot_gait_events(
 - relative_to_pelvis:
 
   Subtract the pelvis centre (as used by the Zeni method).
+
+- source:
+
+  Event source drawn on the trajectory (default: `"algorithm"` if
+  present, otherwise the first source); all other sources get a track.
 
 ## Value
 

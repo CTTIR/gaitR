@@ -37,9 +37,19 @@ The de-identified `gait_trial`.
 ## Details
 
 Pseudonyms are derived from the original identifier with a keyed hash
-(`salt`), so the same person gets the same pseudonym across trials as
-long as the same `salt` is used. Keep the salt secret and separate from
-the data.
+(HMAC-SHA-256 with `salt` as key, 16 hexadecimal digits), so the same
+person gets the same pseudonym across trials as long as the same `salt`
+is used. Keep the salt secret and separate from the data. When the trial
+carries no identifier (C3D readers remove names by default), `id` must
+be given: otherwise different people would get the same pseudonym.
+
+Known identifiers are also redacted from custom text metadata,
+processing history and channel labels. Common contact and date fields
+are removed recursively. Numerical measurements and processing
+parameters are retained. This is pseudonymisation: arbitrary free text
+can still contain identifiers that were never recorded in an identifier
+field. Review such text before sharing, and do not treat a pseudonym as
+proof of anonymous data.
 
 ## Examples
 
@@ -47,5 +57,5 @@ the data.
 tr <- gait_simulate(n_strides = 2)
 tr$meta$subject_id <- "Jane Doe"
 gait_deidentify(tr, salt = "keep-this-secret")$meta$subject_id
-#> [1] "Sad06fc73cd"
+#> [1] "S602829d840282b71"
 ```

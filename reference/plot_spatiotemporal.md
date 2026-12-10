@@ -1,6 +1,8 @@
 # Plot spatiotemporal parameters
 
-Shows per-cycle values of selected parameters by side.
+Shows per-cycle values of selected parameters by side, as box plots with
+the single cycles. With a `group` column in `st` (for example after
+binding the results of several people), groups are shown side by side.
 
 ## Usage
 
@@ -8,7 +10,8 @@ Shows per-cycle values of selected parameters by side.
 plot_spatiotemporal(
   st,
   parameters = c("speed", "cadence", "stride_length", "step_length", "stance_pct",
-    "double_support_pct")
+    "double_support_pct"),
+  ncol = 3
 )
 ```
 
@@ -17,11 +20,16 @@ plot_spatiotemporal(
 - st:
 
   Output of
-  [`gait_spatiotemporal()`](https://cttir.github.io/gaitR/reference/gait_spatiotemporal.md).
+  [`gait_spatiotemporal()`](https://cttir.github.io/gaitR/reference/gait_spatiotemporal.md),
+  optionally with a `group` column.
 
 - parameters:
 
   Parameters to show.
+
+- ncol:
+
+  Number of panel columns.
 
 ## Value
 

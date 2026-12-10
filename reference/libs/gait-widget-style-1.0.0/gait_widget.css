@@ -1,0 +1,46 @@
+.gait_widget.html-widget { max-width: 100%; box-sizing: border-box; height: auto !important; color: #242424; background: #fff; font: 14px/1.45 system-ui, sans-serif; border-radius: 12px; }
+.gait-widget-fallback { color: #242424; background: #fff; padding: 14px; border: 1px solid #d6d3ce; border-radius: 12px; margin-bottom: 12px; }
+.gait-widget-fallback figure { margin: 0; }
+.gait-widget-fallback figcaption { font-size: 13px; max-width: 90ch; margin: 8px 0 12px; }
+.gait-widget-fallback details { overflow: auto; max-height: 260px; }
+.gait-widget-fallback table { width: 100%; text-align: left; border-collapse: collapse; }
+.gait-widget-fallback td, .gait-widget-fallback th { padding: 6px 12px; border-bottom: 1px solid #e6e3df; }
+.gait-widget-fallback.is-active .gait-widget-poster { display: none; }
+.gait_widget button, .gait_widget select { color: #242424; background: #fff; border: 1px solid #a9a49c; border-radius: 6px; min-height: 36px; font: inherit; padding: 5px 10px; cursor: pointer; }
+.gait_widget button:hover { background: #f4eee9; }
+.gait_widget button:focus-visible, .gait_widget select:focus-visible, .gait_widget input:focus-visible, .gait_widget [tabindex]:focus-visible { outline: 3px solid #0072b2; outline-offset: 3px; }
+.gait_widget button:disabled { opacity: .5; cursor: default; }
+.gait_widget .gw-primary { color: #fff; background: #8c472e; border-color: #8c472e; font-weight: 650; }
+.gait_widget .gw-primary:hover { background: #6b3522; }
+.gait_widget .gw-shell { border: 1px solid #d6d3ce; border-radius: 12px; overflow: hidden; }
+.gait_widget .gw-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e6e3df; }
+.gait_widget .gw-title { font-size: 16px; font-weight: 700; }
+.gait_widget .gw-legend { display: flex; gap: 14px; font-size: 13px; }
+.gait_widget .gw-legend span:before { content: ''; display: inline-block; width: 18px; height: 4px; background: var(--side-colour); margin: 0 5px 3px 0; }
+.gait_widget .gw-legend span:last-child:before { border-bottom: 2px dashed #fff; }
+.gait_widget .gw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 14px; }
+.gait_widget .gw-bar label { display: flex; align-items: center; gap: 5px; font-size: 13px; margin: 0; font-weight: normal; }
+.gait_widget .gw-scene { height: 370px; width: 100%; touch-action: none; }
+.gait_widget .gw-clock { font-variant-numeric: tabular-nums; min-width: 112px; font-weight: 650; }
+.gait_widget .gw-slider { flex: 1; min-width: 100px; accent-color: #8c472e; height: 30px; cursor: ew-resize; }
+.gait_widget .gw-curves { border-top: 1px solid #e6e3df; padding: 8px 14px 0; }
+.gait_widget .gw-curve { display: block; width: 100%; height: 128px; touch-action: pan-y; cursor: crosshair; }
+.gait_widget .gw-readout { padding: 6px 16px; color: #444; background: #f8f6f3; font-size: 13px; min-height: 28px; font-variant-numeric: tabular-nums; }
+.gait_widget .gw-notes { padding: 10px 16px; margin: 0; color: #555; font-size: 12px; border-top: 1px solid #e6e3df; }
+.gait_widget .gw-error { padding: 12px; color: #7e2920; background: #fff1ed; }
+.gait_widget .gw-options { padding: 3px 14px 9px; }
+.gait_widget .gw-options summary { cursor: pointer; font-size: 13px; }
+.gait_widget .gw-hidden { display: none; }
+.gait_widget input[type=checkbox] { accent-color: #8c472e; }
+@media (max-width: 600px) {
+  .gait_widget .gw-scene { height: 320px; }
+  .gait_widget .gw-bar { padding: 8px; }
+  .gait_widget .gw-clock { min-width: 95px; font-size: 12px; }
+  .gait_widget .gw-curves { padding: 6px 3px 0; }
+  .gait_widget .gw-header { padding: 10px; }
+  .gait_widget .gw-title { font-size: 14px; }
+  .gait_widget .gw-notes { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .gait_widget * { scroll-behavior: auto !important; } }
+
+.gait_widget .gw-curve-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; padding: 3px 4px; }

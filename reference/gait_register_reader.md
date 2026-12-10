@@ -41,13 +41,15 @@ The registry (invisibly).
 gait_register_reader("my_csv", function(path, ...) gait_simulate(n_strides = 2),
                      extensions = "mycsv", description = "Example")
 gait_readers()
-#> # A tibble: 6 × 3
-#>   name      extensions       description                                        
-#>   <chr>     <chr>            <chr>                                              
-#> 1 c3d       c3d              C3D motion capture file (pure R reader)            
-#> 2 vicon_csv csv              Vicon Nexus CSV export                             
-#> 3 trc       trc              OpenSim/OpenCap marker file                        
-#> 4 mot       mot, sto         OpenSim motion/storage file                        
-#> 5 keypoints json, csv, <dir> Pose estimation keypoints (MediaPipe, OpenPose, ta…
-#> 6 my_csv    mycsv            Example                                            
+#> # A tibble: 8 × 3
+#>   name            extensions         description                                
+#>   <chr>           <chr>              <chr>                                      
+#> 1 c3d             "c3d"              C3D motion capture file (pure R reader)    
+#> 2 vicon_csv       "csv"              Vicon Nexus CSV export                     
+#> 3 trc             "trc"              OpenSim/OpenCap marker file                
+#> 4 mot             "mot, sto"         OpenSim motion/storage file                
+#> 5 bids_motion     ""                 One Motion-BIDS tracking system with expli…
+#> 6 insole_gaitrite ""                 One raw-signal foot recording from Insole-…
+#> 7 keypoints       "json, csv, <dir>" Pose estimation keypoints (MediaPipe, Open…
+#> 8 my_csv          "mycsv"            Example                                    
 ```

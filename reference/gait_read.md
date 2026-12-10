@@ -41,12 +41,14 @@ gait_read(f)
 #> Events: left foot_off 4, left foot_strike 4, right foot_off 4, right foot_strike 4
 #> Meta: system = gaitR 0.1.0
 gait_readers()
-#> # A tibble: 5 × 3
-#>   name      extensions       description                                        
-#>   <chr>     <chr>            <chr>                                              
-#> 1 c3d       c3d              C3D motion capture file (pure R reader)            
-#> 2 vicon_csv csv              Vicon Nexus CSV export                             
-#> 3 trc       trc              OpenSim/OpenCap marker file                        
-#> 4 mot       mot, sto         OpenSim motion/storage file                        
-#> 5 keypoints json, csv, <dir> Pose estimation keypoints (MediaPipe, OpenPose, ta…
+#> # A tibble: 7 × 3
+#>   name            extensions         description                                
+#>   <chr>           <chr>              <chr>                                      
+#> 1 c3d             "c3d"              C3D motion capture file (pure R reader)    
+#> 2 vicon_csv       "csv"              Vicon Nexus CSV export                     
+#> 3 trc             "trc"              OpenSim/OpenCap marker file                
+#> 4 mot             "mot, sto"         OpenSim motion/storage file                
+#> 5 bids_motion     ""                 One Motion-BIDS tracking system with expli…
+#> 6 insole_gaitrite ""                 One raw-signal foot recording from Insole-…
+#> 7 keypoints       "json, csv, <dir>" Pose estimation keypoints (MediaPipe, Open…
 ```

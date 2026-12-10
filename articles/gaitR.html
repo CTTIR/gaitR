@@ -18,8 +18,8 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Getting started with gaitR">
-<meta name="theme-color" content="#1565c0">
+<script src="../extra.js"></script><meta property="og:title" content="Getting started with gaitR">
+<meta name="theme-color" content="#A4583A">
 <script defer data-domain="cttir.github.io/gaitr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
 <!-- Package browser icons -->
 <link rel="icon" type="image/x-icon" href="../favicon.ico?v=df86b518b1e6">
@@ -38,7 +38,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">gaitR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,19 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-sources.html">Data sources and markerless data</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Deep dive</h6></li>
+    <li><a class="dropdown-item" href="../articles/showcase.html">Worked example: walking after stroke</a></li>
+    <li><a class="dropdown-item" href="../articles/reconstruction-3d.html">Three-dimensional reconstruction and animation</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Gait events and force plates: methods and validation</a></li>
+    <li><a class="dropdown-item" href="../articles/method-comparison.html">Synchronise and compare measurement systems</a></li>
+    <li><a class="dropdown-item" href="../articles/reliability.html">Reliability, measurement error and agreement</a></li>
+    <li><a class="dropdown-item" href="../articles/waveform-comparison.html">Waveform differences and bilateral symmetry</a></li>
+    <li><a class="dropdown-item" href="../articles/gait-deviation-index.html">Gait Deviation Index with a supplied reference</a></li>
+    <li><a class="dropdown-item" href="../articles/studies.html">Participants, visits and reference strata</a></li>
     <li><a class="dropdown-item" href="../articles/python.html">Working with Python tools</a></li>
   </ul>
 </li>
@@ -107,7 +119,8 @@
 spatiotemporal parameters and graphics. This vignette follows one trial
 through the whole chain.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cttir.github.io/gaitR/">gaitR</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cttir.github.io/gaitR/">gaitR</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"figure-recipes.R"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="read-a-trial">Read a trial<a class="anchor" aria-label="anchor" href="#read-a-trial"></a>
 </h2>
@@ -195,88 +208,109 @@ cutoff is the effective one.</p>
 <span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_filter.html">gait_filter</a></span><span class="op">(</span><span class="va">trial</span>, cutoff <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="see-what-processing-changes">See what processing changes<a class="anchor" aria-label="anchor" href="#see-what-processing-changes"></a>
+</h2>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">.article_qc</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="gaitR_files/figure-html/processing-qc-1.png" class="r-plt" alt="Three aligned heel-height traces: raw noisy data with short and long gaps, short-gap filling, and zero-lag filtering. The long gap remains missing." width="100%"></p>
+<p>The 6-frame gap is filled; the 21-frame gap stays missing. Filtering
+operates on contiguous valid runs. A smooth-looking curve is not
+evidence that a long gap was observed, and rejected cycles remain
+visible in <code>trial$cycles</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="detect-gait-events">Detect gait events<a class="anchor" aria-label="anchor" href="#detect-gait-events"></a>
 </h2>
 <p><code><a href="../reference/gait_detect_events.html">gait_detect_events()</a></code> finds walking passes, removes turns
-and detects foot strike and foot off. The default method of Zeni et
-al. (2008) uses the position of heel and toe relative to the pelvis
-along the walking direction and works for marker-based and markerless
-data alike.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_detect_events.html">gait_detect_events</a></span><span class="op">(</span><span class="va">trial</span>, method <span class="op">=</span> <span class="st">"zeni"</span><span class="op">)</span></span>
+and detects foot strike and foot off. The default method finds foot
+strike when the heel slows below a fraction of the walking speed and
+foot off with the method of Zeni et al. (2008), which uses the position
+of the toe relative to the pelvis. Both accept marker-based and suitably
+mapped keypoint data. Agreement depends on the event definition,
+population and recording system; the validation article reports the
+dataset-specific results. <code>method = "zeni"</code> and
+<code>method = "oconnor"</code> are available for comparison.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_detect_events.html">gait_detect_events</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_gait_events.html">plot_gait_events</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span></code></pre></div>
-<p><img src="gaitR_files/figure-html/events-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="gaitR_files/figure-html/events-1.png" class="r-plt" alt="Detected events and file reference annotations on the heel trajectories of a simulated walk." width="100%"></p>
 <p>Events read from the file are kept (<code>source = "file"</code>), so
 the detection can be checked against them:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="va">trial</span><span class="op">$</span><span class="va">events</span></span>
 <span><span class="va">ev</span><span class="op">[</span><span class="va">ev</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"foot_strike"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"side"</span>, <span class="st">"time"</span>, <span class="st">"source"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 15 × 3</span></span></span>
 <span><span class="co">#&gt;    side   time source   </span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> right 0.549 algorithm</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> right 0.556 file     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> left  1.10  algorithm</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> left  1.11  file     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> right 1.66  algorithm</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> right 1.67  file     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> left  2.22  algorithm</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> left  2.22  file     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> right 2.77  algorithm</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> right 2.78  file     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> left  3.33  algorithm</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> left  3.33  file     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> right 3.88  algorithm</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> right 3.89  file     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> right 0.556 file     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> right 0.576 algorithm</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> left  1.11  file     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> left  1.13  algorithm</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> right 1.67  file     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> right 1.69  algorithm</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> left  2.22  file     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> left  2.24  algorithm</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> right 2.78  file     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> right 2.80  algorithm</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> left  3.33  file     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> left  3.35  algorithm</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> right 3.89  file     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> right 3.91  algorithm</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> left  4.44  file</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="gait-cycles-and-parameters">Gait cycles and parameters<a class="anchor" aria-label="anchor" href="#gait-cycles-and-parameters"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>For a real recorded contact, compare heel slowing with a force-plate
+event. The two definitions need not coincide exactly. Positive timing
+error means the detected event is later than the reference:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">.article_event_anatomy</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="gaitR_files/figure-html/event-anatomy-1.png" class="r-plt" alt="Aligned heel-velocity and single-plate force traces around one recorded foot strike. Solid and dashed vertical lines distinguish detection and plate reference, and the 20-newton contact threshold is shown." width="100%"></p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_cycles.html">gait_cycles</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span>
 <span><span class="va">trial</span><span class="op">$</span><span class="va">cycles</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 10</span></span></span>
 <span><span class="co">#&gt;   side  cycle start_time end_time foot_off_time opposite_foot_off_time</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> left      1      1.10      2.22          1.78                  1.23 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> left      2      2.22      3.33          2.90                  2.34 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> right     1      0.549     1.66          1.23                  0.673</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> right     2      1.66      2.77          2.34                  1.78 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> right     3      2.77      3.88          3.45                  2.90 </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 3 more variables: opposite_foot_strike_time &lt;dbl&gt;, valid &lt;lgl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   reason &lt;chr&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> left      1      1.13      2.24          1.78                  1.23 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> left      2      2.24      3.35          2.90                  2.34 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> right     1      0.576     1.69          1.23                  0.673</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> right     2      1.69      2.80          2.34                  1.78 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> right     3      2.80      3.91          3.45                  2.90 </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 more variables: opposite_foot_strike_time &lt;dbl&gt;, valid &lt;lgl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   reason &lt;chr&gt;, source &lt;chr&gt;</span></span></span>
 <span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_spatiotemporal.html">gait_spatiotemporal</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/gait_spatiotemporal_summary.html">gait_spatiotemporal_summary</a></span><span class="op">(</span><span class="va">st</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 30 × 7</span></span></span>
-<span><span class="co">#&gt;    parameter   side      n    mean        sd      cv symmetry_index</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> stride_time left      2   1.11  0.000<span style="text-decoration: underline;">369</span>  0.033<span style="text-decoration: underline;">2</span>        <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> stride_time right     3   1.11  0.000<span style="text-decoration: underline;">033</span>1 0.002<span style="text-decoration: underline;">98</span>       <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> stride_time both      5   1.11  0.000<span style="text-decoration: underline;">193</span>  0.017<span style="text-decoration: underline;">4</span>         0.008<span style="text-decoration: underline;">37</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> step_time   left      2   0.555 0.000<span style="text-decoration: underline;">123</span>  0.022<span style="text-decoration: underline;">1</span>        <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> step_time   right     2   0.556 0.000<span style="text-decoration: underline;">140</span>  0.025<span style="text-decoration: underline;">2</span>        <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> step_time   both      4   0.556 0.000<span style="text-decoration: underline;">154</span>  0.027<span style="text-decoration: underline;">7</span>        -<span style="color: #BB0000;">0.034</span><span style="color: #BB0000; text-decoration: underline;">2</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> cadence     left      2 108.    0.035<span style="text-decoration: underline;">9</span>    0.033<span style="text-decoration: underline;">2</span>        <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> cadence     right     3 108.    0.003<span style="text-decoration: underline;">22</span>   0.002<span style="text-decoration: underline;">98</span>       <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> cadence     both      5 108.    0.018<span style="text-decoration: underline;">8</span>    0.017<span style="text-decoration: underline;">4</span>        -<span style="color: #BB0000;">0.008</span><span style="color: #BB0000; text-decoration: underline;">37</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> stance_pct  left      2  61.2   0.006<span style="text-decoration: underline;">13</span>   0.010<span style="text-decoration: underline;">0</span>        <span style="color: #BB0000;">NA</span>      </span></span>
+<span><span class="co">#&gt;    parameter   side      n    mean       sd      cv symmetry_index</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> stride_time left      2   1.11  0.000<span style="text-decoration: underline;">130</span> 0.011<span style="text-decoration: underline;">7</span>         <span style="color: #BB0000;">NA</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> stride_time right     3   1.11  0.000<span style="text-decoration: underline;">304</span> 0.027<span style="text-decoration: underline;">3</span>         <span style="color: #BB0000;">NA</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> stride_time both      5   1.11  0.000<span style="text-decoration: underline;">248</span> 0.022<span style="text-decoration: underline;">3</span>          0.017<span style="text-decoration: underline;">5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> step_time   left      2   0.555 0.000<span style="text-decoration: underline;">115</span> 0.020<span style="text-decoration: underline;">7</span>         <span style="color: #BB0000;">NA</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> step_time   right     2   0.556 0.000<span style="text-decoration: underline;">307</span> 0.055<span style="text-decoration: underline;">3</span>         <span style="color: #BB0000;">NA</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> step_time   both      4   0.555 0.000<span style="text-decoration: underline;">256</span> 0.046<span style="text-decoration: underline;">1</span>         -<span style="color: #BB0000;">0.053</span><span style="color: #BB0000; text-decoration: underline;">7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> cadence     left      2 108.    0.012<span style="text-decoration: underline;">6</span>   0.011<span style="text-decoration: underline;">7</span>         <span style="color: #BB0000;">NA</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> cadence     right     3 108.    0.029<span style="text-decoration: underline;">5</span>   0.027<span style="text-decoration: underline;">3</span>         <span style="color: #BB0000;">NA</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> cadence     both      5 108.    0.024<span style="text-decoration: underline;">1</span>   0.022<span style="text-decoration: underline;">4</span>         -<span style="color: #BB0000;">0.017</span><span style="color: #BB0000; text-decoration: underline;">5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> stance_pct  left      2  58.8   0.004<span style="text-decoration: underline;">28</span>  0.007<span style="text-decoration: underline;">28</span>        <span style="color: #BB0000;">NA</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 20 more rows</span></span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_spatiotemporal.html">plot_spatiotemporal</a></span><span class="op">(</span><span class="va">st</span><span class="op">)</span></span></code></pre></div>
-<p><img src="gaitR_files/figure-html/st-plot-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="gaitR_files/figure-html/st-plot-1.png" class="r-plt" alt="Per-cycle spatiotemporal measurements for the simulated walk, separated by anatomical side." width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="curves-over-the-gait-cycle">Curves over the gait cycle<a class="anchor" aria-label="anchor" href="#curves-over-the-gait-cycle"></a>
 </h2>
 <p><code><a href="../reference/gait_normalise.html">gait_normalise()</a></code> resamples each cycle to 101 points (0
 to 100 %).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">curves</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_normalise.html">gait_normalise</a></span><span class="op">(</span><span class="va">trial</span>, variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"LHipAngles"</span>, <span class="st">"RHipAngles"</span>,</span>
 <span>                                              <span class="st">"LKneeAngles"</span>, <span class="st">"RKneeAngles"</span>,</span>
 <span>                                              <span class="st">"LAnkleAngles"</span>, <span class="st">"RAnkleAngles"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_gait_curves.html">plot_gait_curves</a></span><span class="op">(</span><span class="va">curves</span>, x <span class="op">=</span> <span class="va">trial</span><span class="op">)</span></span></code></pre></div>
-<p><img src="gaitR_files/figure-html/curves-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="gaitR_files/figure-html/curves-1.png" class="r-plt" alt="Hip, knee and ankle curves over the gait cycle, with left and right cycle variability." width="100%"></p>
 <p>A normative band can be added with <code>reference</code>, a data
 frame with <code>variable</code>, <code>percent</code>,
 <code>mean</code> and <code>sd</code>.</p>
@@ -284,16 +318,47 @@ frame with <code>variable</code>, <code>percent</code>,
 <div class="section level2">
 <h2 id="document-what-was-done">Document what was done<a class="anchor" aria-label="anchor" href="#document-what-was-done"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gait_history.html">gait_history</a></span><span class="op">(</span><span class="va">trial</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 3</span></span></span>
 <span><span class="co">#&gt;   step          details                                      when               </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                        <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>             </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> create        source = /home/runner/work/_temp/Library/ga… 2026-12-10 <span style="color: #949494;">08:47:52</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-10 <span style="color: #949494;">08:47:52</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-10 <span style="color: #949494;">08:47:52</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> detect_events method = zeni, sides = left/right, events =… 2026-12-10 <span style="color: #949494;">08:47:52</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> cycles        source = algorithm, cycles = 5, valid = 5    2026-12-10 <span style="color: #949494;">08:47:53</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> create        source = walk_sim.c3d                        2026-12-10 <span style="color: #949494;">17:58:31</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-10 <span style="color: #949494;">17:58:31</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-10 <span style="color: #949494;">17:58:31</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> detect_events method = velocity, sides = left/right, even… 2026-12-10 <span style="color: #949494;">17:58:32</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> cycles        source = algorithm, cycles = 5, valid = 5    2026-12-10 <span style="color: #949494;">17:58:33</span></span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="see-it-in-three-dimensions">See it in three dimensions<a class="anchor" aria-label="anchor" href="#see-it-in-three-dimensions"></a>
+</h2>
+<p>With full-body markers and force plates, the walk can be drawn in
+three dimensions, with the ground reaction force under the feet:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">healthy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_forceplates.html">gait_events_forceplate</a></span><span class="op">(</span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">healthy_1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">healthy</span>, time <span class="op">=</span> <span class="fl">3.3</span><span class="op">)</span></span></code></pre></div>
+<p><img src="gaitR_files/figure-html/skeleton-1.png" class="r-plt" alt="Recorded full-body markers and model joint centres with a force vector at 3.30 seconds." width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
+</h2>
+<p>The <em>Deep dive</em> articles take each part further:</p>
+<ul>
+<li>
+<code><a href="../articles/showcase.html">vignette("showcase")</a></code>: a worked example comparing an
+able-bodied adult with a person after stroke, from markers to the Gait
+Profile Score.</li>
+<li>
+<code><a href="../articles/reconstruction-3d.html">vignette("reconstruction-3d")</a></code>: the three-dimensional
+reconstruction in stages, from one instant to an animation seen from
+three sides.</li>
+<li>
+<code><a href="../articles/validation.html">vignette("validation")</a></code>: how the event methods and the
+force plate processing work and how they compare with open reference
+datasets and explicit trial accounting.</li>
+<li>
+<code><a href="../articles/python.html">vignette("python")</a></code>: using gaitR from Python.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="simulated-gait">Simulated gait<a class="anchor" aria-label="anchor" href="#simulated-gait"></a>
@@ -301,25 +366,25 @@ frame with <code>variable</code>, <code>percent</code>,
 <p><code><a href="../reference/gait_simulate.html">gait_simulate()</a></code> produces trials with known event times
 and parameters (<code>trial$truth</code>). They are useful to test a
 pipeline before it is applied to patients:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_simulate.html">gait_simulate</a></span><span class="op">(</span>n_strides <span class="op">=</span> <span class="fl">6</span>, speed <span class="op">=</span> <span class="fl">1.1</span>, asymmetry <span class="op">=</span> <span class="fl">0.1</span>, noise <span class="op">=</span> <span class="fl">0.5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_cycles.html">gait_cycles</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_detect_events.html">gait_detect_events</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_filter.html">gait_filter</a></span><span class="op">(</span><span class="va">sim</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim</span><span class="op">$</span><span class="va">truth</span><span class="op">$</span><span class="va">parameters</span><span class="op">$</span><span class="va">speed</span></span>
 <span><span class="co">#&gt; [1] 1.1</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_spatiotemporal.html">gait_spatiotemporal</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span><span class="op">$</span><span class="va">speed</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1.100059</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 1.099911</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Winter DA (2009). <em>Biomechanics and Motor Control of Human
-Movement</em>, 4th ed. Wiley. <a href="doi:10.1002/9780470549148" class="uri">doi:10.1002/9780470549148</a></p>
+Movement</em>, 4th ed. Wiley. <a href="https://doi.org/10.1002/9780470549148" class="external-link uri">https://doi.org/10.1002/9780470549148</a></p>
 <p>Zeni JA, Richards JG, Higginson JS (2008). Two simple methods for
 determining gait events during treadmill and overground walking using
-kinematic data. <em>Gait &amp; Posture</em> 27(4):710-714. <a href="doi:10.1016/j.gaitpost.2007.07.007" class="uri">doi:10.1016/j.gaitpost.2007.07.007</a></p>
+kinematic data. <em>Gait &amp; Posture</em> 27(4):710-714. <a href="https://doi.org/10.1016/j.gaitpost.2007.07.007" class="external-link uri">https://doi.org/10.1016/j.gaitpost.2007.07.007</a></p>
 <p>O’Connor CM, Thorpe SK, O’Malley MJ, Vaughan CL (2007). Automatic
 detection of gait events using kinematic data. <em>Gait &amp;
-Posture</em> 25(3):469-474. <a href="doi:10.1016/j.gaitpost.2006.05.016" class="uri">doi:10.1016/j.gaitpost.2006.05.016</a></p>
+Posture</em> 25(3):469-474. <a href="https://doi.org/10.1016/j.gaitpost.2006.05.016" class="external-link uri">https://doi.org/10.1016/j.gaitpost.2006.05.016</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -328,7 +393,7 @@ Posture</em> 25(3):469-474. <a href="doi:10.1016/j.gaitpost.2006.05.016" class="
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Nils Kasselmann, R. Heller.</p>
+  <p>Developed by N. Kasselmann, R. Heller.</p>
 </div>
 
 <div class="pkgdown-footer-center themakr-footer-suite">
