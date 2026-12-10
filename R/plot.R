@@ -162,11 +162,7 @@ plot_gait_curves <- function(data, variables = NULL, component = "x", reference 
     theme_gait()
 }
 
-.panel_name <- function(v) {
-  out <- sub("^[LR](?=[A-Z])", "", v, perl = TRUE)
-  out <- sub("(_l|_r|_left|_right)$", "", out)
-  out
-}
+.panel_name <- function(v) vapply(v, .strip_side, character(1), USE.NAMES = FALSE)
 
 # Clinical labels of 'Plug-in Gait' outputs per component (x, y, z).
 .pig_labels <- list(

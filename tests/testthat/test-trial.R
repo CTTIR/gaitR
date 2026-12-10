@@ -24,3 +24,12 @@ test_that("points can be added, windowed and reshaped", {
   expect_equal(long$x, unname(gait_point(tr, "LHEE")[, "x"]))
   expect_s3_class(gait_history(tr2), "data.frame")
 })
+
+test_that("analog-only trials keep a complete point table and their length", {
+  an <- matrix(rnorm(1000 * 6), 1000, 6, dimnames = list(NULL, paste0("F", 1:6)))
+  tr <- gait_trial(rate = 100, analogs = an, analog_rate = 1000)
+  expect_named(tr$point_info, c("name", "type", "unit"))
+  expect_equal(gait_n_frames(tr), 100L)
+  expect_silent(gait_fill_gaps(tr))
+  expect_error(gait_trial(rate = 100, analogs = an), "analog_rate")
+})

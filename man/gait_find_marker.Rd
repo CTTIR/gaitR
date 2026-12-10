@@ -10,7 +10,7 @@ gait_find_marker(x, role, side = c("left", "right"))
 \item{x}{A \code{gait_trial}.}
 
 \item{role}{One of \code{"heel"}, \code{"toe"}, \code{"ankle"}, \code{"asis"}, \code{"psis"},
-\code{"hip"}, \code{"knee"}, \code{"shoulder"}.}
+\code{"hip"}, \code{"knee"}, \code{"shoulder"}, \code{"elbow"}, \code{"wrist"}, \code{"hand"}.}
 
 \item{side}{\code{"left"} or \code{"right"}.}
 }

@@ -2,6 +2,12 @@
 
 Compiled 10 December 2026. Every entry was checked against its repository record (figshare/Zenodo/DataCite API, SimTK, Mendeley, PhysioNet, UCI, Borealis or the institutional archive) and, where available, the full text of the data descriptor (PMC). Anything that could not be confirmed is marked **unverified**. No data were downloaded for this catalogue. Sizes come from the repository metadata.
 
+**Used by the validation scripts (downloaded 2026-12-10, LFS `Gait_Biomechanics/EXT_*`):**
+Schreiber 2019, Van Criekinge 2023, Viglialoro 2025, Bertaux 2022, Kuopio
+2024 (first batch); van der Zee 2022, Fukuchi 2018, Vielemeyer 2026, Samala
+2024, GaitRec-VR 2024 and a 20-subject subset of Gait120 2025 (second batch).
+Results in `validation/README.md`.
+
 **Legend**
 - **Suitability** means usefulness for gaitR validation:
   - **High:** C3D/TRC with reference events (force plate or manually checked), plus spatiotemporal parameters or kinematic curves.
@@ -88,10 +94,10 @@ Compiled 10 December 2026. Every entry was checked against its repository record
 
 **2. Fukuchi CA, Fukuchi RK, Duarte M (2018). A public dataset of overground and treadmill walking kinematics and kinetics in healthy individuals. *PeerJ* 6:e4640. doi:10.7717/peerj.4640**
 - Data: figshare doi:10.6084/m9.figshare.5722711 (v6, updated 2026-09). **CC BY 4.0**.
-- 42 healthy (24 young, 18 older); overground at 3 speeds, treadmill at 8 speeds.
+- Healthy young and older adults: the paper describes 42; the current release (`WBDSinfo.csv`) lists 51 (27 young, 24 older). Overground at 3 speeds, treadmill at 8 speeds.
 - Motion Analysis Raptor-4 ×12, 150 Hz; 5 FP (AMTI Optima, Kistler) at 300 Hz.
 - Files: `WBDSc3d.zip`, `WBDSc3dWithGaitEvents.zip`, `WBDSascii.zip`, Visual3D pipeline and model, `WBDSinfo.csv`. 2.2 GB.
-- Gait events are shipped inside C3D; the exact detection method is **unverified** (a kinematic method is likely, as in the group's PD set).
+- Gait events are shipped inside C3D (`LHS`, `RTO`, `LON`, `LOFF` without context). **Checked by gaitR (2026-12-10):** 1,772 of 50,773 heel strike and toe off events (3.5 %) imply a swing or stance shorter than 250 ms and cannot be right; the 'Visual3D' ground reaction forces in `WBDSascii.zip` are twice body weight on the treadmill for subjects 39 to 42. Overground plates are Kistler (C3D type 3), the treadmill belts type 4 with calibration matrix. See `validation/README.md`.
 - Suitability **high**: young vs older, treadmill vs overground. Redistribution: yes.
 
 **3. Fukuchi RK, Fukuchi CA, Duarte M (2017). A public dataset of running biomechanics and the effects of running speed on lower extremity kinematics and kinetics. *PeerJ* 5:e3298. doi:10.7717/peerj.3298**
@@ -119,7 +125,7 @@ Compiled 10 December 2026. Every entry was checked against its repository record
 - Licence: paper says CC BY 4.0; the figshare items report **CC0**.
 - 50 healthy, 6–72 y; level walking at several speeds, toe and heel walking, stairs.
 - BTS SMART 9-cam (60 or 200 Hz), LAMB protocol, 2 Kistler FP (800/960 Hz), Cometa EMG.
-- Raw C3D presence and the event method are **unverified** (MAT structures are confirmed).
+- Data are MAT structures only; no C3D files are released (checked 2026-12-10). The event method is **unverified**.
 - Suitability **high** for age range and BTS/non-Vicon marker protocol. Redistribution: yes.
 
 **7. Camargo J, Ramanathan A, Flanagan W, Young A (2021). A comprehensive, open-source dataset of lower limb biomechanics in multiple conditions of stairs, ramps, and level-ground ambulation and transitions. *J Biomech* 119:110320. doi:10.1016/j.jbiomech.2021.110320**
@@ -162,7 +168,7 @@ Compiled 10 December 2026. Every entry was checked against its repository record
 - Data: OSF doi:10.17605/OSF.IO/KCQTF (3 components). **CC BY 4.0**.
 - Vicon Vantage ×10 at 250 Hz on a Motek treadmill (FP 1000 Hz); pressure insoles 100 Hz; IMUs 1000 Hz.
 - Provides `EventList_ViconGRF_AllTrials.csv` **and** `EventList_PressureInsole_AllTrials.csv`: two independent event references. Vicon pipelines and MATLAB scripts use the ISC licence.
-- n and size **unverified**. Suitability **high** for long-duration stride-level event validation. Redistribution: yes.
+- n = 18 adults; 81.8 GB in total (OSF, checked 2026-12-10). Suitability **high** for long-duration stride-level event validation. Redistribution: yes.
 
 **14. Santos G, Wanderley M, Tavares T, Rocha A (2022). A multi-sensor human gait dataset captured through an optical system and inertial measurement units. *Sci Data* 9:545. doi:10.1038/s41597-022-01638-2**
 - Data: figshare doi:10.6084/m9.figshare.14727231. **CC BY 4.0**. 1.5 GB.

@@ -12,8 +12,9 @@ gait_animate(
   fps = 20,
   speed = 0.5,
   variables = c("LKneeAngles", "RKneeAngles"),
-  width = 960,
-  height = 480,
+  views = NULL,
+  width = NULL,
+  height = NULL,
   ...
 )
 }
@@ -31,17 +32,25 @@ gait_animate(
 \item{variables}{Two angle variables for the curve panel (left and right);
 \code{NULL} to show only the skeleton.}
 
-\item{width, height}{Size in pixels.}
+\item{views}{Camera views: \code{NULL} for one oblique view, \code{"standard"} for
+three synchronised views side by side (oblique, side, front), or a named
+list of \code{c(azimuth, elevation)} pairs in degrees (see
+\code{\link[=plot_skeleton_3d]{plot_skeleton_3d()}}); the names become the panel titles.}
 
-\item{...}{Passed to \code{\link[=plot_skeleton_3d]{plot_skeleton_3d()}}.}
+\item{width, height}{Size in pixels; by default 960 x 480 for one view and
+300 pixels per view for several.}
+
+\item{...}{Passed to \code{\link[=plot_skeleton_3d]{plot_skeleton_3d()}} (not \code{azimuth} or \code{elevation},
+which come from \code{views}).}
 }
 \value{
 \code{file}, invisibly.
 }
 \description{
 Writes an animated GIF of the three-dimensional skeleton
-(\code{\link[=plot_skeleton_3d]{plot_skeleton_3d()}}) next to joint angle curves and the vertical ground
-reaction force, with a cursor that follows the animation. Needs the
+(\code{\link[=plot_skeleton_3d]{plot_skeleton_3d()}}), from one or several synchronised camera views, with
+joint angle curves and the vertical ground reaction force and a cursor that
+follows the animation. Needs the
 suggested packages 'gifski' and 'patchwork'.
 }
 \examples{

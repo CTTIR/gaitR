@@ -25,7 +25,7 @@ match_events <- function(ref, det, tol = 0.15) {
 # Reads one trial, keeps the reference events away from the trial edges,
 # filters, and compares each method with the reference.
 compare_trial <- function(f, methods = c("velocity", "zeni", "oconnor"), edge = 0.1,
-                          reference = "file") {
+                          reference = "file", plausible_only = FALSE) {
   tr <- tryCatch(suppressMessages(gait_read_c3d(f)), error = function(e) NULL)
   if (is.null(tr)) return(NULL)
   if (reference == "forceplate") {
@@ -34,6 +34,7 @@ compare_trial <- function(f, methods = c("velocity", "zeni", "oconnor"), edge = 
   ref <- tr$events[tr$events$source == reference &
                      tr$events$type %in% c("foot_strike", "foot_off"), ]
   tt <- gait_time(tr)
+  if (plausible_only) ref <- plausible_reference(ref)
   ref <- ref[ref$time > min(tt) + edge & ref$time < max(tt) - edge, ]
   if (!nrow(ref)) return(NULL)
   tr <- tryCatch(gait_filter(gait_fill_gaps(tr), cutoff = 6), error = function(e) tr)
@@ -49,6 +50,24 @@ compare_trial <- function(f, methods = c("velocity", "zeni", "oconnor"), edge = 
                       extra = mm$extra)
   }
   do.call(rbind, res)
+}
+
+# Drops reference events that cannot be right: a swing (foot off to the next
+# foot strike of the same side) or a stance (foot strike to the next foot off)
+# shorter than `min_phase` seconds. Both events of such a pair are dropped.
+plausible_reference <- function(ref, min_phase = 0.25) {
+  ref <- ref[order(ref$time), ]
+  bad <- logical(nrow(ref))
+  for (s in c("left", "right")) {
+    i <- which(ref$side == s)
+    if (length(i) < 2L) next
+    k <- seq_len(length(i) - 1L)
+    short <- ref$type[i[k]] != ref$type[i[k + 1L]] & diff(ref$time[i]) < min_phase
+    bad[i[k][short]] <- TRUE
+    bad[i[k + 1L][short]] <- TRUE
+  }
+  attr(ref, "n_implausible") <- sum(bad)
+  ref[!bad, ]
 }
 
 summarise_events <- function(res, by) {

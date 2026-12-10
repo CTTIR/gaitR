@@ -51,3 +51,18 @@ test_that("the rotation test would catch lab-axis lengths", {
   s <- gait_spatiotemporal(gait_cycles(gait_detect_events(tr, method = "zeni")))
   expect_equal(mean(s$step_width, na.rm = TRUE), 0.12, tolerance = 0.15)
 })
+
+test_that("heel positions are not interpolated across marker gaps", {
+  tr <- gait_simulate(n_strides = 6, seed = 3)
+  tr <- gait_cycles(gait_detect_events(tr))
+  ref <- gait_spatiotemporal(tr)
+  fs <- tr$cycles$start_time[tr$cycles$side == "left" & tr$cycles$valid][2]
+  tt <- gait_time(tr)
+  tr$points[abs(tt - fs) < 0.4, "LHEE", ] <- NA
+  st <- gait_spatiotemporal(tr)
+  hit <- st$side == "left" & (abs(st$start_time - fs) < 1e-9 |
+                                abs(st$start_time + st$stride_time - fs) < 1e-9)
+  expect_true(all(is.na(st$stride_length[hit])))
+  ok <- !hit & st$side == "left"
+  expect_equal(st$stride_length[ok], ref$stride_length[match(st$start_time[ok], ref$start_time)])
+})

@@ -34,7 +34,11 @@ as 'Plug-in Gait' are only meaningful in those cycles.
 Builds gait cycles (strides) from consecutive foot strikes of the same side
 and checks each cycle: it must lie within one walking pass, its duration
 must lie within \code{stride_time} (seconds), and it must contain exactly one
-foot off of the same side.
+foot off of the same side. A missed foot strike merges two strides into one
+cycle; such cycles are recognised by two opposite-side foot strikes or foot
+offs inside (\code{reason} \code{"opposite_events"}) or by a duration above 1.5 times
+the median of the other valid cycles of that side (\code{"long"}, with at least
+three cycles).
 Opposite-side foot off and foot strike within the cycle are recorded when
 present; they are needed for double support and step parameters.
 }

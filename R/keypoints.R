@@ -260,14 +260,19 @@ gait_read_keypoints <- function(path, rate, skeleton = c("mediapipe33", "body25"
 }
 
 .swap_side_names <- function(nm) {
-  out <- nm
-  l <- grepl("_left$", nm)
-  r <- grepl("_right$", nm)
-  out[l] <- sub("_left$", "_right", nm[l])
-  out[r] <- sub("_right$", "_left", nm[r])
-  L <- grepl("^L[A-Z]", nm) & !l & !r
-  R <- grepl("^R[A-Z]", nm) & !l & !r
-  out[L] <- sub("^L", "R", nm[L])
-  out[R] <- sub("^R", "L", nm[R])
-  out
+  swap <- c(left = "right", right = "left", Left = "Right", Right = "Left", l = "r", r = "l",
+            L = "R", R = "L")
+  vapply(nm, function(v) {
+    side <- .variable_side(v)
+    if (is.na(side)) return(v)
+    for (pat in .side_patterns[[side]]) {
+      if (grepl(pat, v, perl = TRUE)) {
+        m <- regmatches(v, regexpr(pat, v, perl = TRUE))
+        core <- gsub("_", "", m)
+        rep <- sub(core, swap[[core]], m, fixed = TRUE)
+        return(sub(pat, rep, v, perl = TRUE))
+      }
+    }
+    v
+  }, character(1), USE.NAMES = FALSE)
 }

@@ -10,11 +10,17 @@ template:
 development:
   mode: auto
 articles:
-  - title: "Articles"
+  - title: "Get started"
+    navbar: "Get started"
     contents:
       - gaitR
-      - showcase
       - data-sources
+  - title: "Deep dive"
+    navbar: "Deep dive"
+    contents:
+      - showcase
+      - reconstruction-3d
+      - validation
       - python
 
 navbar:
@@ -51,7 +57,7 @@ reference:
       - gait_window
       - gait_history
   - title: "Processing"
-    desc: "Gap filling, filtering, walking direction and passes"
+    desc: "Gap filling, filtering, walking direction, passes and treadmill walking"
     contents:
       - gait_fill_gaps
       - gait_filter
@@ -59,6 +65,7 @@ reference:
       - gait_axes
       - gait_passes
       - gait_find_marker
+      - gait_treadmill_to_overground
   - title: "Events and cycles"
     contents:
       - gait_detect_events

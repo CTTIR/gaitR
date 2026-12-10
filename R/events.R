@@ -10,7 +10,10 @@
 #' * `"velocity"` (default): foot strike is the first frame in which the
 #'   sagittal speed of the heel falls below `threshold` times the walking
 #'   speed (after Ghoussayni et al. 2004), searched around the Zeni estimate;
-#'   foot off follows Zeni. On 50 adults walking overground at five speeds
+#'   foot off follows Zeni. On a treadmill (see [gait_axes()]) the heel
+#'   does not come to rest in the laboratory; the method then works on the
+#'   trial with the belt movement added back
+#'   ([gait_treadmill_to_overground()]), with a message. On 50 adults walking overground at five speeds
 #'   (Schreiber and Moissenet 2019; threshold chosen on 25, tested on the other
 #'   25) foot strike had a bias of +4 ms and a mean absolute error of 10 ms at
 #'   self-selected speed, against -37 ms and 37 ms for Zeni. See
@@ -83,6 +86,26 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
   passes <- gait_passes(x, ...)
   ax <- gait_axes(x)
   pel <- .pelvis_centre(x)
+  # On a treadmill the stance foot moves with the belt and never comes to rest
+  # in the laboratory: the velocity method works on the trial with the belt
+  # movement added back (gait_treadmill_to_overground()); event times do not
+  # change.
+  xs <- x
+  if (method == "velocity" && isTRUE(ax$treadmill)) {
+    ov <- tryCatch(gait_treadmill_to_overground(x), error = function(e) NULL)
+    if (is.null(ov)) {
+      cli::cli_inform(c("i" = "Treadmill walking with unknown belt speed: using the {.val zeni}
+        method instead of {.val velocity}."))
+      method <- "zeni"
+    } else {
+      cli::cli_inform(c("i" = "Treadmill walking: belt speed {round(ov$meta$treadmill_speed, 2)} m/s
+        added back for the {.val velocity} method."))
+      xs <- ov
+      passes <- gait_passes(xs, ...)
+      ax <- gait_axes(xs)
+      pel <- .pelvis_centre(xs)
+    }
+  }
   out <- list()
   for (side in sides) {
     heel <- markers[[paste0("heel_", side)]] %||% gait_find_marker(x, "heel", side)
@@ -91,8 +114,8 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
       cli::cli_warn("No heel or toe point found for the {side} side; skipped.")
       next
     }
-    h <- gait_point(x, heel)
-    t <- gait_point(x, toe)
+    h <- gait_point(xs, heel)
+    t <- gait_point(xs, toe)
     ev <- switch(method,
       zeni = .events_zeni(h, t, pel, ax, passes, x$rate, min_stride_time),
       velocity = .events_velocity(h, t, pel, ax, passes, x$rate, min_stride_time,
@@ -170,7 +193,11 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
   pv <- abs(.deriv(.smooth(pel[, pa], k), 1 / rate))
   mask <- .pass_mask(passes)
   walk <- stats::median(pv[mask], na.rm = TRUE)
-  if (!is.finite(walk) || walk <= 0) return(z)
+  if (!is.finite(walk) || walk <= 0) {
+    cli::cli_inform(c("i" = "No forward movement of the pelvis: foot strike from the
+      {.val zeni} method."))
+    return(z)
+  }
   thr <- if (threshold < 5) threshold * walk else threshold
   n <- length(hs)
   w_before <- round(0.10 * rate)
@@ -233,7 +260,11 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
 #' Builds gait cycles (strides) from consecutive foot strikes of the same side
 #' and checks each cycle: it must lie within one walking pass, its duration
 #' must lie within `stride_time` (seconds), and it must contain exactly one
-#' foot off of the same side.
+#' foot off of the same side. A missed foot strike merges two strides into one
+#' cycle; such cycles are recognised by two opposite-side foot strikes or foot
+#' offs inside (`reason` `"opposite_events"`) or by a duration above 1.5 times
+#' the median of the other valid cycles of that side (`"long"`, with at least
+#' three cycles).
 #' Opposite-side foot off and foot strike within the cycle are recorded when
 #' present; they are needed for double support and step parameters.
 #'
@@ -294,6 +325,9 @@ gait_cycles <- function(x, stride_time = c(0.6, 2.5),
       if (is.na(pa) || is.na(pb) || pa != pb) reason <- c(reason, "pass")
       o_off <- inside(ofo)
       o_fs <- inside(ofs)
+      # two opposite foot strikes (or foot offs) inside: a foot strike of
+      # this side was missed and two strides merged
+      if (length(o_fs) > 1L || length(o_off) > 1L) reason <- c(reason, "opposite_events")
       rows[[length(rows) + 1L]] <- tibble::tibble(
         side = side, cycle = NA_integer_, start_time = a, end_time = b,
         foot_off_time = if (length(f_off)) f_off[1] else NA_real_,
@@ -303,6 +337,19 @@ gait_cycles <- function(x, stride_time = c(0.6, 2.5),
     }
   }
   cyc <- if (length(rows)) do.call(rbind, rows) else .empty_cycles()
+  # a cycle much longer than the other cycles of the same side also points to
+  # a missed foot strike
+  if (nrow(cyc)) {
+    for (sd in unique(cyc$side)) {
+      k <- cyc$side == sd & cyc$valid
+      if (sum(k) < 3L) next
+      dur <- cyc$end_time - cyc$start_time
+      long <- k & dur > 1.5 * stats::median(dur[k])
+      cyc$reason[long] <- ifelse(nzchar(cyc$reason[long]), paste(cyc$reason[long], "long", sep = ", "),
+                                 "long")
+      cyc$valid[long] <- FALSE
+    }
+  }
   if (nrow(cyc)) {
     cyc <- cyc[order(cyc$side, cyc$start_time), ]
     cyc$cycle <- stats::ave(seq_len(nrow(cyc)), cyc$side, FUN = seq_along)
@@ -330,6 +377,10 @@ gait_cycles <- function(x, stride_time = c(0.6, 2.5),
 #'   angle, moment, power and force, and all signals.
 #' @param n Number of samples per cycle (101 gives 1 % steps).
 #' @param include_invalid Also normalise cycles flagged as invalid.
+#' @param max_gap Longest run of missing frames inside a cycle that is still
+#'   bridged by interpolation. Curves with a longer gap, with missing data at
+#'   the start or end of the cycle, or with less than 90 % of samples are
+#'   returned as `NA` (fill short gaps first with [gait_fill_gaps()]).
 #' @return A tibble with columns `variable`, `component` (`x`, `y`, `z` or
 #'   `value` for signals), `side`, `cycle`, `percent` and `value`.
 #' @export
@@ -337,7 +388,8 @@ gait_cycles <- function(x, stride_time = c(0.6, 2.5),
 #' tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 5)))
 #' nd <- gait_normalise(tr)
 #' head(nd)
-gait_normalise <- function(x, variables = NULL, n = 101L, include_invalid = FALSE) {
+gait_normalise <- function(x, variables = NULL, n = 101L, include_invalid = FALSE,
+                           max_gap = 5L) {
   cyc <- x$cycles
   if (!nrow(cyc)) cli::cli_abort("No cycles; run {.fn gait_cycles} first.")
   if (!include_invalid) cyc <- cyc[cyc$valid, ]
@@ -350,6 +402,7 @@ gait_normalise <- function(x, variables = NULL, n = 101L, include_invalid = FALS
   tt <- gait_time(x)
   pct <- seq(0, 100, length.out = n)
   out <- list()
+  n_gappy <- 0L
   for (v in variables) {
     vside <- .variable_side(v)
     cc <- if (is.na(vside)) cyc else cyc[cyc$side == vside, ]
@@ -369,9 +422,12 @@ gait_normalise <- function(x, variables = NULL, n = 101L, include_invalid = FALS
       ts <- (tt[sel] - cc$start_time[j]) / (cc$end_time[j] - cc$start_time[j]) * 100
       for (ci in seq_along(comps)) {
         y <- m[sel, ci]
-        val <- if (sum(is.finite(y)) >= 3L) {
+        val <- if (.curve_complete(y, max_gap)) {
           stats::approx(ts, y, xout = pct, rule = 2)$y
-        } else rep(NA_real_, n)
+        } else {
+          if (any(is.finite(y))) n_gappy <- n_gappy + 1L
+          rep(NA_real_, n)
+        }
         out[[length(out) + 1L]] <- tibble::tibble(variable = v, component = comps[ci],
                                                   side = cc$side[j], cycle = cc$cycle[j],
                                                   percent = pct, value = val)
@@ -379,11 +435,46 @@ gait_normalise <- function(x, variables = NULL, n = 101L, include_invalid = FALS
     }
   }
   if (!length(out)) cli::cli_abort("Nothing to normalise.")
+  if (n_gappy > 0L) {
+    cli::cli_inform(c("i" = "{n_gappy} curve{?s} with missing data at the cycle ends, a gap
+      longer than {max_gap} frame{?s} or less than 90% of samples set to {.val NA}.",
+      " " = "Fill short gaps first with {.fn gait_fill_gaps}."))
+  }
   do.call(rbind, out)
 }
 
+# A cycle curve can be interpolated when both ends are present, no internal
+# gap exceeds `max_gap` frames and at least 90 % of samples are present.
+.curve_complete <- function(y, max_gap) {
+  ok <- is.finite(y)
+  n <- length(y)
+  if (n < 3L || !ok[1] || !ok[n] || mean(ok) < 0.9) return(FALSE)
+  if (all(ok)) return(TRUE)
+  r <- rle(ok)
+  max(r$lengths[!r$values]) <= max_gap
+}
+
+# Side markers in point and variable names: Plug-in Gait prefixes (LKNE,
+# LKneeAngles), ISB and OpenSim prefixes and suffixes (L_IAS, hip_flexion_l),
+# keypoint names (knee_left, left_knee) and infixes (knee_left_angle).
+.side_patterns <- list(
+  left = c("^L(?=[A-Z])", "^L_", "^l_", "^left_", "^Left_?(?=[A-Z])", "_l$", "_L$",
+           "_left$", "_left(?=_)", "(?<=[a-z])Left$"),
+  right = c("^R(?=[A-Z])", "^R_", "^r_", "^right_", "^Right_?(?=[A-Z])", "_r$", "_R$",
+            "_right$", "_right(?=_)", "(?<=[a-z])Right$")
+)
+
 .variable_side <- function(v) {
-  if (grepl("^L[A-Z]|_l$|_left$|_left_|^left_|^l_", v)) return("left")
-  if (grepl("^R[A-Z]|_r$|_right$|_right_|^right_|^r_", v)) return("right")
+  for (s in names(.side_patterns)) {
+    if (any(vapply(.side_patterns[[s]], grepl, logical(1), x = v, perl = TRUE))) return(s)
+  }
   NA_character_
+}
+
+# The name without its side marker (for pairing left and right).
+.strip_side <- function(v) {
+  side <- .variable_side(v)
+  if (is.na(side)) return(v)
+  for (pat in .side_patterns[[side]]) if (grepl(pat, v, perl = TRUE)) return(sub(pat, "", v, perl = TRUE))
+  v
 }

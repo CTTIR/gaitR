@@ -163,10 +163,9 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   if (n_analog_ch > 0L && per_frame_analog > 0L) {
     aidx <- n_points * 4L + seq_len(per_frame_analog * n_analog_ch)
     a <- m[aidx, , drop = FALSE]
-    if (!is_float) {
-      fmt_a <- pg("ANALOG", "FORMAT")
-      if (!is.null(fmt_a) && toupper(fmt_a[1]) == "UNSIGNED") a[a < 0] <- a[a < 0] + 65536
-    }
+    fmt_a <- pg("ANALOG", "FORMAT")
+    unsigned <- isTRUE(toupper(trimws(fmt_a[1])) == "UNSIGNED")
+    if (!is_float && unsigned) a[a < 0] <- a[a < 0] + 65536
     a <- matrix(as.vector(a), nrow = n_analog_ch)
     analogs <- t(a)
     # More than 255 channels continue in OFFSET2, SCALE2, ...
@@ -183,6 +182,9 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
     sc <- more("SCALE")
     gs <- pg("ANALOG", "GEN_SCALE")
     off <- if (is.null(off)) rep(0, n_analog_ch) else rep_len(off, n_analog_ch)
+    # offsets are stored as signed 16-bit integers; unsigned data need them
+    # unsigned as well
+    if (unsigned) off <- .u16(off)
     sc <- if (is.null(sc)) rep(1, n_analog_ch) else rep_len(sc, n_analog_ch)
     gs <- if (is.null(gs)) 1 else gs[1]
     analogs <- sweep(sweep(analogs, 2L, off, "-"), 2L, sc * gs, "*")
@@ -278,7 +280,9 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
     }
     lab <- c(lab, v)
   }
-  if (n > 0L && length(lab) < n) lab <- c(lab, paste0(substr(group, 1, 1), seq(length(lab) + 1L, n)))
+  # n = 0: all labels of the parameter (and its continuations)
+  if (n <= 0L) return(trimws(lab))
+  if (length(lab) < n) lab <- c(lab, paste0(substr(group, 1, 1), seq(length(lab) + 1L, n)))
   lab[seq_len(n)]
 }
 
@@ -351,6 +355,9 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   if (length(anthro)) meta$anthropometry <- anthro
   if (identifiers == "keep" && length(person_terms)) meta$subject_name <- person_terms
 
+  conv <- .positions_to_mm(points, types, units)
+  points <- conv$points
+  units <- conv$units
   tr <- gait_trial(points = points, rate = obj$rate, point_type = types,
                    point_unit = units, analogs = analogs,
                    analog_rate = obj$analog_rate, analog_unit = a_units,
@@ -462,8 +469,22 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   time <- tm[1, ] * 60 + tm[2, ]
   n <- min(n, length(lab), length(time))
   if (is.null(ctx)) ctx <- rep("General", n)
-  type <- .norm_event_type(lab[seq_len(n)])
-  out <- data.frame(side = .norm_side(ctx[seq_len(n)]), type = type, time = time[seq_len(n)],
+  lab <- trimws(lab[seq_len(n)])
+  side <- .norm_side(ctx[seq_len(n)])
+  # Without a context the side can be part of the label: LHS, RTO, Left Foot
+  # Strike, R_FS
+  m <- side == "none" & grepl("^([LR]|left|right)[ _.-]?[A-Za-z]", lab, ignore.case = TRUE)
+  if (any(m)) {
+    pre <- tolower(sub("^(left|right|[LR]).*$", "\\1", lab[m], ignore.case = TRUE))
+    rest <- sub("^(left|right|[LR])[ _.-]?", "", lab[m], ignore.case = TRUE)
+    known <- .norm_event_type(rest) %in% c("foot_strike", "foot_off") |
+      tolower(rest) %in% c("on", "off")
+    idx <- which(m)[known]
+    side[idx] <- .norm_side(pre[known])
+    lab[idx] <- rest[known]
+  }
+  type <- .norm_event_type(lab)
+  out <- data.frame(side = side, type = type, time = time[seq_len(n)],
                     source = "file", method = "c3d", stringsAsFactors = FALSE)
   # Some exports keep events without a time (NaN); they carry no information.
   out[is.finite(out$time), , drop = FALSE]
@@ -600,7 +621,11 @@ gait_write_c3d <- function(x, path) {
   if (n_points) add_chunked("POINT", "LABELS", -1L, labels)
   for (tp in list(c("angle", "ANGLES"), c("force", "FORCES"), c("moment", "MOMENTS"),
                   c("power", "POWERS"), c("scalar", "SCALARS"))) {
-    if (length(by_type(tp[1]))) add_chunked("POINT", tp[2], -1L, by_type(tp[1]))
+    if (length(by_type(tp[1]))) {
+      add_chunked("POINT", tp[2], -1L, by_type(tp[1]))
+      u <- pi$unit[pi$type == tp[1]][1]
+      if (!is.na(u) && nzchar(u)) add("POINT", paste0(sub("S$", "", tp[2]), "_UNITS"), -1L, u)
+    }
   }
   add("ANALOG", "USED", 2L, n_ch)
   add("ANALOG", "RATE", 4L, if (n_ch) x$analog_rate else x$rate)
@@ -612,6 +637,26 @@ gait_write_c3d <- function(x, path) {
     au <- x$analog_info$unit
     au[!nzchar(au)] <- " "
     add_chunked("ANALOG", "UNITS", -1L, au)
+    # force plates of the source file, when their channels still exist
+    fp <- x$provenance$c3d_parameters$FORCE_PLATFORM
+    used <- if (is.null(fp$USED)) 0L else as.integer(fp$USED[1])
+    if (used > 0L && length(fp$CHANNEL) && length(fp$CORNERS) >= 12L * used &&
+        all(as.integer(fp$CHANNEL) >= 1L & as.integer(fp$CHANNEL) <= n_ch)) {
+      nch <- length(fp$CHANNEL) %/% used
+      add("FORCE_PLATFORM", "USED", 2L, used)
+      add("FORCE_PLATFORM", "TYPE", 2L, rep_len(as.integer(fp$TYPE %||% 2L), used))
+      add("FORCE_PLATFORM", "ZERO", 2L, as.integer(fp$ZERO %||% c(1L, 0L))[1:2])
+      add("FORCE_PLATFORM", "CHANNEL", 2L, as.integer(fp$CHANNEL)[seq_len(nch * used)],
+          dims = c(nch, used))
+      add("FORCE_PLATFORM", "CORNERS", 4L, as.numeric(fp$CORNERS)[seq_len(12L * used)],
+          dims = c(3L, 4L, used))
+      og <- as.numeric(fp$ORIGIN %||% rep(0, 3L * used))
+      add("FORCE_PLATFORM", "ORIGIN", 4L, rep_len(og, 3L * used), dims = c(3L, used))
+      if (length(fp$CAL_MATRIX)) {
+        cm <- as.numeric(fp$CAL_MATRIX)
+        add("FORCE_PLATFORM", "CAL_MATRIX", 4L, cm, dims = c(6L, 6L, length(cm) %/% 36L))
+      }
+    }
   }
   add("TRIAL", "ACTUAL_START_FIELD", 2L, .split_u32(first))
   add("TRIAL", "ACTUAL_END_FIELD", 2L, .split_u32(last))
@@ -744,4 +789,18 @@ gait_write_c3d <- function(x, path) {
   pos <- 2L + nlen + 1L
   rec[pos:(pos + 1L)] <- as.raw(c(0, 0))
   rec
+}
+
+# Positions (markers) in millimetres: all algorithms work in mm. Converts
+# points whose unit is m or cm and returns the new units.
+.positions_to_mm <- function(points, types, units) {
+  if (is.null(points) || !length(types)) return(list(points = points, units = units))
+  u <- gsub("[^a-z]", "", tolower(units))
+  f <- c(m = 1000, cm = 10, mm = 1, meter = 1000, meters = 1000, metre = 1000, metres = 1000)[u]
+  conv <- types %in% c("marker", "keypoint") & !is.na(f) & f != 1
+  if (any(conv)) {
+    for (k in which(conv)) points[, k, ] <- points[, k, ] * f[[k]]
+    units[conv] <- "mm"
+  }
+  list(points = points, units = units)
 }

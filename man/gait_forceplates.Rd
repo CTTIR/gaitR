@@ -5,18 +5,32 @@
 \alias{gait_events_forceplate}
 \title{Force plates and force-plate gait events}
 \usage{
-gait_forceplates(x)
+gait_forceplates(x, zero = c("unloaded", "parameter", "none"))
 
 gait_events_forceplate(x, threshold = 20, min_contact = 0.15, margin = 30)
 }
 \arguments{
 \item{x}{A \code{gait_trial} read from a C3D file with
 \code{keep_parameters = TRUE} (the default) and analog channels.
-For plates of type 2 (six channels: forces and moments about the
-transducer origin) \code{gait_forceplates()} also returns the ground reaction
-force acting on the person and the centre of pressure, both in laboratory
-coordinates (corners define the plate axes as in the C3D standard; the
-centre of pressure follows from the moments and \code{FORCE_PLATFORM:ORIGIN}).}
+For plates of C3D types 1 to 4 \code{gait_forceplates()} also returns the
+ground reaction force acting on the person, the centre of pressure and the
+free moment, in laboratory coordinates: type 1 (forces and the centre of
+pressure stored directly), type 2 (forces and moments about the transducer
+origin, for example AMTI and Bertec), type 3 (Kistler, eight channels) and
+type 4 (six channels in volts with \code{FORCE_PLATFORM:CAL_MATRIX}). The plate
+axes follow from the corners as in the C3D standard. \code{FORCE_PLATFORM:ORIGIN}
+is read in either sign convention: the standard stores the vector from the
+plate origin to the centre of the surface (z negative), older files the
+opposite vector (z positive). By default (\code{zero = "unloaded"}) the offset of
+the unloaded plate, the median of the samples below 20 N, is removed;
+\code{"parameter"} uses the frames given in \code{FORCE_PLATFORM:ZERO} instead and
+\code{"none"} keeps the signals as stored. On a treadmill the plates are rarely
+free of load, so the offset is less certain there. Force units N or kN and moment units N mm, N m or
+kN m are converted, in any spelling (\code{"N.m"}, \code{"Nm"}).}
+
+\item{zero}{How the offset of the unloaded plate is removed: \code{"unloaded"}
+(median of the samples below 20 N), \code{"parameter"} (the frames in
+\code{FORCE_PLATFORM:ZERO}) or \code{"none"}.}
 
 \item{threshold}{Vertical force in newtons that defines contact.}
 
@@ -28,9 +42,11 @@ outline and still count as over the plate.}
 \value{
 \code{gait_forceplates()}: a list with one element per plate (\code{corners},
 a 4 x 3 matrix in mm; \code{fz}, the vertical force magnitude in N at the
-analog rate; \code{type}; for type 2 plates \code{force}, an n x 3 matrix in N, and
-\code{cop}, an n x 3 matrix in mm, missing while the plate is unloaded). \code{gait_events_forceplate()}: the \code{gait_trial} with
-events of source \code{"forceplate"}.
+analog rate; \code{type}; for plates of types 1 to 4 \code{force}, an n x 3 matrix
+in N, \code{cop}, an n x 3 matrix in mm, and \code{free_moment}, the moment about
+the vertical axis through the centre of pressure in N mm, both missing
+while the plate is unloaded). \code{gait_events_forceplate()}: the
+\code{gait_trial} with events of source \code{"forceplate"}.
 }
 \description{
 \code{gait_forceplates()} extracts the force plates described in a C3D file
@@ -53,4 +69,8 @@ labelled events of the dataset. Event times are interpolated between analog samp
 \examples{
 f <- system.file("extdata", "walk_sim.c3d", package = "gaitR")
 length(gait_forceplates(gait_read_c3d(f)))
+}
+\references{
+Motion Lab Systems (2008). The C3D File Format User Guide,
+chapter on the FORCE_PLATFORM group. \url{https://www.c3d.org/}
 }

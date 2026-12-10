@@ -1,13 +1,53 @@
 # gaitR (development version)
 
+## Fixes found by the validation on eleven open datasets
+
+* `gait_read_c3d()` typed all model outputs as markers (point type labels
+  were read with length 0); angles, moments and powers now get their type and
+  unit again. Positions stored in m or cm are converted to mm on reading
+  (C3D and 'Vicon Nexus' CSV). Events without a context take the side from
+  the label (`LHS`, `RTO`). Analog offsets of unsigned data are read
+  unsigned.
+* `gait_profile_score()`: the overall score counts the pelvis once (15 Gait
+  Variable Scores, as in Baker et al. 2009); before, it averaged 18. Checked
+  against the GDI-GPS calculator of Baker (2009): identical to 1e-14 degrees.
+* `gait_cycles()` marks cycles that span more than one stride (`opposite_events`)
+  or are more than 1.5 times as long as the median cycle (`long`) as invalid.
+* `gait_normalise()` no longer bridges gaps of more than `max_gap` frames
+  (default 5); such curves become `NA` with a message.
+* `gait_spatiotemporal()` does not interpolate heel positions across marker
+  gaps.
+* `gait_write_c3d()` writes the force platform parameters and the units of
+  angles, forces, moments and powers.
+* Side names are parsed the same way everywhere (`L_IAS`, `hip_flexion_l`,
+  `knee_left_angle`, `LeftKnee`); more marker names are recognised (`ASIS_R`,
+  `HEEL_L`, `MTH1_L`, `L.MT1`, `LCAL`, `L5TH`).
+* `gait_trial()` accepts trials with analog data only.
+
 * `plot_skeleton_3d()` draws the reconstructed body in perspective from any
   camera angle, one instant or stroboscopic, with floor, force plates,
   shadows, heel paths and the ground reaction force vector;
   `plot_butterfly()` draws the butterfly diagram of the ground reaction force;
   `gait_animate()` writes an animated GIF of the skeleton next to joint angles
   and the vertical force (needs 'gifski').
-* `gait_forceplates()` returns the ground reaction force and the centre of
-  pressure in the lab for type 2 plates.
+* `gait_forceplates()` returns the ground reaction force, the centre of
+  pressure and the free moment in the lab for C3D plate types 1 to 4 (type 3
+  Kistler, type 4 with calibration matrix). `FORCE_PLATFORM:ORIGIN` is read in
+  both sign conventions, the plate axes are re-orthogonalised, force and
+  moment units are converted in any spelling (`"N.m"`, `"Nm"`, `"kN"`), and
+  `zero` chooses how the unloaded offset is removed. Checked against
+  'Visual3D' on 1,969 trials of Fukuchi et al. (2018): type 3 within 1.6 N
+  and 0.7 mm (median), type 4 identical.
+* `gait_treadmill_to_overground()` adds the belt movement back to treadmill
+  trials (belt speed on 304 of 305 trials at most 2.5 % off the set speed,
+  median 0.4 to 1.5 % high). The `"velocity"` event method and the stride and step lengths of
+  `gait_spatiotemporal()` use it automatically on a treadmill;
+  `gait_events_forceplate()` finds contacts on instrumented treadmills.
+* `gait_animate(views = "standard")` shows the same reconstruction from three
+  points of view at once (oblique, side, front); the README animation uses it.
+* `plot_skeleton_3d()` and `plot_butterfly()` build the skeleton from marker
+  roles, so ISB, Plug-in Gait, OpenCap and keypoint names all work, and cope
+  with trials without a pelvis or heel marker.
 * `vancriekinge_trials` keep the full-body markers and the 'Plug-in Gait'
   joint centres (`LHJC`, `LKJC`, `LAJC`, `LSJC`, `LEJC`, `LWJC` and right
   side) and `CentreOfMass`.

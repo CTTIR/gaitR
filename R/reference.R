@@ -92,7 +92,9 @@ print.gait_reference <- function(x, ...) {
 #' rotation, hip flexion, abduction and rotation, knee flexion, ankle
 #' dorsiflexion and foot progression ('Plug-in Gait' names). Variables missing
 #' in the data or the reference are left out and reported in the attribute
-#' `missing`. The values depend on the reference, so compare scores only
+#' `missing`. The overall score (`side = "both"`) counts the pelvis once, as
+#' in Baker's GDI-GPS calculator: the 9 variables of the left side and the 6
+#' hip, knee, ankle and foot variables of the right side. The values depend on the reference, so compare scores only
 #' when they come from the same reference.
 #'
 #' @param data Output of [gait_normalise()] for one person.
@@ -150,11 +152,16 @@ gait_profile_score <- function(data, reference, variables = NULL) {
   if (!length(rows)) cli::cli_abort("No variable in common between data and reference.")
   out <- do.call(rbind, rows)
   gps <- function(g) sqrt(mean(g^2))
+  # Overall GPS (Baker et al. 2009): the pelvis is one segment, so its
+  # variables count once (left side), giving 15 rather than 18 variables.
+  pelvis <- out$variable == "PelvisAngles"
+  has_left <- unique(out$component[pelvis & out$side == "left"])
+  overall <- !(pelvis & out$side == "right" & out$component %in% has_left)
   add <- data.frame(
     side = c("left", "right", "both"), variable = "GPS", component = NA_character_,
     label = "Gait Profile Score",
     gvs = c(gps(out$gvs[out$side == "left"]), gps(out$gvs[out$side == "right"]),
-            gps(out$gvs)))
+            gps(out$gvs[overall])))
   add <- add[is.finite(add$gvs), ]
   out <- tibble::as_tibble(rbind(out, add))
   attr(out, "missing") <- missing

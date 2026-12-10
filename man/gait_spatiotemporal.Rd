@@ -9,7 +9,8 @@ gait_spatiotemporal(x, treadmill_speed = NULL, markers = NULL)
 \arguments{
 \item{x}{A \code{gait_trial} with cycles (see \code{\link[=gait_cycles]{gait_cycles()}}).}
 
-\item{treadmill_speed}{Belt speed in m/s for treadmill trials.}
+\item{treadmill_speed}{Belt speed in m/s for treadmill trials, or \code{NULL} to
+estimate it.}
 
 \item{markers}{Optional named list with \code{heel_left}, \code{heel_right}.}
 }
@@ -23,9 +24,11 @@ Computes temporal and spatial parameters for every valid gait cycle.
 Spatial parameters use the heel position at foot strike in the horizontal
 plane. The walking direction of each stride is the line between the two
 foot strikes of the same foot, so the results do not depend on how the
-walkway is aligned with the laboratory axes. They need 3D
-data walked over ground; for treadmill trials pass \code{treadmill_speed}, for
-image space trials only temporal parameters are returned.
+walkway is aligned with the laboratory axes. They need 3D data; on a
+treadmill (see \code{\link[=gait_axes]{gait_axes()}}) the belt movement is added back with
+\code{\link[=gait_treadmill_to_overground]{gait_treadmill_to_overground()}}, from \code{treadmill_speed} when given and
+otherwise from the estimated belt speed. For image space trials only
+temporal parameters are returned.
 }
 \details{
 Definitions per cycle of side S (starting with foot strike of S):

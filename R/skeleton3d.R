@@ -44,14 +44,22 @@ plot_skeleton_3d <- function(x, time = NULL, azimuth = -30, elevation = 12,
                              force_scale = 0.8, trail = 0.6, shadow = TRUE, extent = 1800,
                              limits = NULL) {
   if (x$space != "lab") cli::cli_abort("{.fn plot_skeleton_3d} needs a {.val lab} space trial.")
-  if (is.null(time)) time <- x$start_time + (gait_n_frames(x) - 1) / x$rate / 2
-  frames <- pmin(pmax(.time_to_frame(x, time), 1L), gait_n_frames(x))
-  follow <- follow %||% (length(frames) == 1L)
   bf <- .body_frame(x)
   sk <- .skeleton_points(x)
   if (!length(sk$segments)) cli::cli_abort("No skeleton could be built from the point names.")
-  pel <- .pelvis_centre(x)
-  centre_lab <- if (follow) pel[frames[length(frames)], ] else colMeans(pel[frames, , drop = FALSE], na.rm = TRUE)
+  if (is.null(time)) {
+    # the most complete frame, nearest to the middle of the trial
+    n_ok <- rowSums(is.finite(sk$points[, , 1, drop = FALSE]))
+    mid <- (gait_n_frames(x) + 1) / 2
+    best <- which(n_ok == max(n_ok))
+    time <- x$start_time + (best[which.min(abs(best - mid))] - 1) / x$rate
+  }
+  frames <- pmin(pmax(.time_to_frame(x, time), 1L), gait_n_frames(x))
+  follow <- follow %||% (length(frames) == 1L)
+  pel <- .scene_centre(x)
+  centre_lab <- if (follow) .nearest_finite(pel, frames[length(frames)]) else
+    colMeans(pel[frames, , drop = FALSE], na.rm = TRUE)
+  if (!all(is.finite(centre_lab))) centre_lab <- colMeans(pel, na.rm = TRUE)
   centre <- .to_body(matrix(centre_lab, nrow = 1), bf)[1, ]
   centre[3] <- 0
   cam <- .camera(azimuth, elevation, distance)
@@ -329,10 +337,14 @@ plot_butterfly <- function(x, every = 0.01, force_scale = 0.8, min_force = 50) {
         h <- .to_body(matrix(gait_point(x, heel[[s]])[fr, ], nrow = 1), bf)
         sum((h[1:2] - c0[i, 1:2])^2)
       }, numeric(1))
-      names(which.min(d))
+      if (all(!is.finite(d))) NA_character_ else names(which.min(d))
     }, character(1))
     contact <- cumsum(c(1L, diff(k) > step))
-    side <- stats::ave(near, contact, FUN = function(v) names(sort(table(v), decreasing = TRUE))[1])
+    side <- stats::ave(near, contact, FUN = function(v) {
+      tb <- table(v)
+      if (length(tb)) names(sort(tb, decreasing = TRUE))[1] else NA_character_
+    })
+    side[is.na(side)] <- "unknown"
     rows[[length(rows) + 1L]] <- data.frame(plate = p$plate, x = c0[, 1] / 1000, y = 0,
                                             xend = (c0[, 1] + f[, 1] * force_scale) / 1000,
                                             yend = f[, 3] * force_scale / 1000, side = side)
@@ -352,8 +364,10 @@ plot_butterfly <- function(x, every = 0.01, force_scale = 0.8, min_force = 50) {
     ggplot2::geom_segment(data = bar, colour = "#4A4A4A", linewidth = 0.8) +
     ggplot2::annotate("text", x = bar_x + 0.02, y = bar$yend / 2, label = "500 N",
                       hjust = 0, size = 3, colour = "#4A4A4A") +
-    ggplot2::scale_colour_manual(values = c(left = cols[["left"]], right = cols[["right"]]),
-                                 labels = c(left = "Left", right = "Right"), name = NULL) +
+    ggplot2::scale_colour_manual(values = c(left = cols[["left"]], right = cols[["right"]],
+                                            unknown = "#9E9E9E"),
+                                 labels = c(left = "Left", right = "Right",
+                                            unknown = "Side unknown"), name = NULL) +
     ggplot2::coord_fixed(clip = "off") +
     ggplot2::labs(x = "Progression (m)", y = NULL) +
     theme_gait() +
@@ -365,8 +379,9 @@ plot_butterfly <- function(x, every = 0.01, force_scale = 0.8, min_force = 50) {
 #' Animate a trial
 #'
 #' Writes an animated GIF of the three-dimensional skeleton
-#' ([plot_skeleton_3d()]) next to joint angle curves and the vertical ground
-#' reaction force, with a cursor that follows the animation. Needs the
+#' ([plot_skeleton_3d()]), from one or several synchronised camera views, with
+#' joint angle curves and the vertical ground reaction force and a cursor that
+#' follows the animation. Needs the
 #' suggested packages 'gifski' and 'patchwork'.
 #'
 #' @param x A `gait_trial` in `"lab"` space.
@@ -376,8 +391,14 @@ plot_butterfly <- function(x, every = 0.01, force_scale = 0.8, min_force = 50) {
 #' @param speed Playback speed relative to real time.
 #' @param variables Two angle variables for the curve panel (left and right);
 #'   `NULL` to show only the skeleton.
-#' @param width,height Size in pixels.
-#' @param ... Passed to [plot_skeleton_3d()].
+#' @param views Camera views: `NULL` for one oblique view, `"standard"` for
+#'   three synchronised views side by side (oblique, side, front), or a named
+#'   list of `c(azimuth, elevation)` pairs in degrees (see
+#'   [plot_skeleton_3d()]); the names become the panel titles.
+#' @param width,height Size in pixels; by default 960 x 480 for one view and
+#'   300 pixels per view for several.
+#' @param ... Passed to [plot_skeleton_3d()] (not `azimuth` or `elevation`,
+#'   which come from `views`).
 #' @return `file`, invisibly.
 #' @export
 #' @examples
@@ -389,8 +410,8 @@ plot_butterfly <- function(x, every = 0.01, force_scale = 0.8, min_force = 50) {
 #' }
 #' }
 gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
-                         variables = c("LKneeAngles", "RKneeAngles"),
-                         width = 960, height = 480, ...) {
+                         variables = c("LKneeAngles", "RKneeAngles"), views = NULL,
+                         width = NULL, height = NULL, ...) {
   rlang::check_installed("gifski", reason = "to write animated GIF files.")
   t_all <- gait_time(x)
   from <- from %||% t_all[1]
@@ -398,8 +419,12 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
   times <- seq(from, to, by = speed / fps)
   variables <- intersect(variables %||% character(0), gait_point_names(x))
   with_curves <- length(variables) > 0L
-  if (with_curves) rlang::check_installed("patchwork", reason = "to combine the panels.")
-  curve <- NULL
+  views <- .animation_views(views)
+  multi <- length(views) > 1L
+  if (with_curves || multi) rlang::check_installed("patchwork", reason = "to combine the panels.")
+  width <- width %||% if (multi) 300 * length(views) else 960
+  height <- height %||% if (multi && with_curves) 560 else if (multi) 380 else 480
+  curve <- grf <- NULL
   if (with_curves) {
     keep <- t_all >= from & t_all <= to
     curve <- do.call(rbind, lapply(variables, function(v) {
@@ -420,20 +445,31 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
   dir.create(dir)
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   cols <- gait_colours()
-  pngs <- character(length(times))
-  # one view for all frames: the union of the fitted views
-  lims <- lapply(times[unique(round(seq(1, length(times), length.out = 12)))], function(t) {
-    pl <- plot_skeleton_3d(x, time = t, ...)
-    pl$coordinates$limits
+  # one steady frame per view: the union of the fitted views over the window
+  sample_t <- times[unique(round(seq(1, length(times), length.out = 12)))]
+  lims <- lapply(views, function(v) {
+    l <- lapply(sample_t, function(t) {
+      plot_skeleton_3d(x, time = t, azimuth = v$azimuth, elevation = v$elevation,
+                       ...)$coordinates$limits
+    })
+    w <- max(vapply(l, function(z) diff(z$x), 0))
+    cx <- stats::median(vapply(l, function(z) mean(z$x), 0))
+    list(x = cx + c(-0.5, 0.5) * w * 1.05,
+         y = c(min(vapply(l, function(z) z$y[1], 0)), max(vapply(l, function(z) z$y[2], 0))))
   })
-  w <- max(vapply(lims, function(l) diff(l$x), 0))
-  lo <- min(vapply(lims, function(l) l$y[1], 0))
-  hi <- max(vapply(lims, function(l) l$y[2], 0))
-  cx <- stats::median(vapply(lims, function(l) mean(l$x), 0))
-  view <- list(x = cx + c(-0.5, 0.5) * w * 1.05, y = c(lo, hi))
+  pngs <- character(length(times))
   for (i in seq_along(times)) {
-    sk <- plot_skeleton_3d(x, time = times[i], limits = view, ...)
-    p <- sk
+    sks <- lapply(seq_along(views), function(j) {
+      p <- plot_skeleton_3d(x, time = times[i], azimuth = views[[j]]$azimuth,
+                            elevation = views[[j]]$elevation, limits = lims[[j]], ...)
+      if (multi) {
+        p <- p + ggplot2::ggtitle(views[[j]]$title) +
+          ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5, size = 11,
+                                                            colour = "#4A4A4A"))
+      }
+      p
+    })
+    p <- if (multi) patchwork::wrap_plots(sks, nrow = 1) else sks[[1]]
     if (with_curves) {
       cur <- ggplot2::ggplot(curve, ggplot2::aes(x = .data$time, y = .data$value,
                                                  colour = .data$side)) +
@@ -441,10 +477,11 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
         ggplot2::geom_line(linewidth = 0.8) +
         ggplot2::scale_colour_manual(values = c(left = cols[["left"]], right = cols[["right"]]),
                                      labels = c(left = "Left", right = "Right"), name = NULL) +
-        ggplot2::labs(x = NULL, y = paste(.panel_label(sub("^[LR]", "", variables[1]), "x"),
-                                          "(\u00b0)")) +
+        ggplot2::labs(x = if (multi) "Time (s)" else NULL,
+                      y = paste(.panel_label(sub("^[LR]", "", variables[1]), "x"), "(\u00b0)")) +
         theme_gait(base_size = 10) +
         ggplot2::theme(legend.position = "top", axis.title.y = ggplot2::element_text(size = 8.5))
+      g <- NULL
       if (!is.null(grf)) {
         g <- ggplot2::ggplot(grf, ggplot2::aes(x = .data$time, y = .data$value)) +
           ggplot2::geom_vline(xintercept = times[i], colour = "#9E9E9E", linewidth = 0.4) +
@@ -452,11 +489,16 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
           ggplot2::labs(x = "Time (s)", y = "Vertical force,\nall plates (N)") +
           theme_gait(base_size = 10) +
           ggplot2::theme(axis.title.y = ggplot2::element_text(size = 8.5))
-        side_panel <- patchwork::wrap_plots(cur, g, ncol = 1)
-      } else {
-        side_panel <- cur + ggplot2::labs(x = "Time (s)")
+        if (multi) g <- g + ggplot2::theme(plot.margin = ggplot2::margin(26, 5.5, 5.5, 5.5))
       }
-      p <- patchwork::wrap_plots(sk, side_panel, widths = c(1.25, 1))
+      if (multi) {
+        strip <- if (is.null(g)) cur else patchwork::wrap_plots(cur, g, nrow = 1)
+        p <- patchwork::wrap_plots(p, strip, ncol = 1, heights = c(2.1, 1))
+      } else {
+        side_panel <- if (is.null(g)) cur + ggplot2::labs(x = "Time (s)") else
+          patchwork::wrap_plots(cur, g, ncol = 1)
+        p <- patchwork::wrap_plots(p, side_panel, widths = c(1.25, 1))
+      }
     }
     pngs[i] <- file.path(dir, sprintf("f%04d.png", i))
     ggplot2::ggsave(pngs[i], p, width = width / 100, height = height / 100, dpi = 100,
@@ -467,12 +509,46 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
   invisible(file)
 }
 
+# Camera views for gait_animate(): NULL (one oblique view), a named list of
+# c(azimuth, elevation) pairs, or "standard" (oblique, side, front).
+.animation_views <- function(views) {
+  if (is.null(views)) return(list(list(azimuth = -30, elevation = 12, title = "")))
+  if (identical(views, "standard")) {
+    views <- list(Oblique = c(-30, 12), Side = c(0, 4), Front = c(90, 6))
+  }
+  if (!is.list(views) || is.null(names(views)) || any(names(views) == "")) {
+    cli::cli_abort("{.arg views} must be {.val standard} or a named list of c(azimuth, elevation).")
+  }
+  lapply(names(views), function(n) {
+    v <- as.numeric(views[[n]])
+    list(azimuth = v[1], elevation = if (length(v) > 1L) v[2] else 12, title = n)
+  })
+}
+
 # ---- helpers ---------------------------------------------------------------------
 
 # Body-fixed laboratory frame: forward along the walking direction, left, up.
+# Centre of the body per frame: the pelvis, or the mean of all markers when no
+# pelvis markers exist.
+.scene_centre <- function(x) {
+  pel <- tryCatch(.pelvis_centre(x), error = function(e) NULL)
+  if (!is.null(pel) && any(stats::complete.cases(pel))) return(pel)
+  mk <- x$point_info$type %in% c("marker", "keypoint")
+  if (!any(mk)) cli::cli_abort("No marker or keypoint positions to draw.")
+  m <- apply(x$points[, mk, , drop = FALSE], c(1L, 3L), mean, na.rm = TRUE)
+  m[!is.finite(m)] <- NA_real_
+  m
+}
+
+.nearest_finite <- function(m, i) {
+  ok <- which(stats::complete.cases(m))
+  if (!length(ok)) return(rep(NA_real_, ncol(m)))
+  m[ok[which.min(abs(ok - i))], ]
+}
+
 .body_frame <- function(x) {
-  ax <- gait_axes(x)
-  pel <- .pelvis_centre(x)
+  ax <- tryCatch(gait_axes(x), error = function(e) .axes_from_points(x))
+  pel <- .scene_centre(x)
   ok <- which(stats::complete.cases(pel))
   dirn <- if (length(ok) > 1L) sign(pel[ok[length(ok)], ax$progression] - pel[ok[1], ax$progression]) else 1
   if (!is.finite(dirn) || dirn == 0) dirn <- 1
@@ -518,126 +594,139 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
 # Points and segments of the skeleton, with virtual points (midpoints) added.
 .skeleton_points <- function(x) {
   nm <- gait_point_names(x)
-  has <- function(p) p %in% nm
+  has <- function(p) !is.na(p) & p %in% nm
   first <- function(...) {
     c <- c(...)
-    c[has(c)][1]
+    c <- c[!is.na(c)]
+    c <- c[has(c) | c %in% names(virt)]
+    if (length(c)) c[1] else NA_character_
   }
+  role <- function(r, side) .first_present(x, .role_candidates(r, side))
   pts <- x$points
   virt <- list()
   mid <- function(name, parts) {
     parts <- parts[has(parts)]
-    if (length(parts) < 2L) return(NULL)
+    if (length(parts) < 2L) return(NA_character_)
     virt[[name]] <<- Reduce(`+`, lapply(parts, function(p) gait_point(x, p))) / length(parts)
     name
   }
   segs <- list()
+  side_of <- character(0)
   add <- function(a, b, side) {
-    if (length(a) && length(b) && !is.na(a) && !is.na(b)) {
+    if (length(a) && length(b) && !is.na(a) && !is.na(b) && a != b) {
       segs[[length(segs) + 1L]] <<- data.frame(from = a, to = b, side = side)
+      for (p in c(a, b)) {
+        if (!p %in% names(side_of) || side != "centre") side_of[p] <<- side
+      }
     }
   }
   hidden <- character(0)
-  for (s in c("L", "R")) {
-    side <- if (s == "L") "left" else "right"
-    kp <- if (s == "L") "_left" else "_right"
-    hip <- first(paste0(s, "HJC"), paste0(s, "FEP"), paste0("hip", kp))
-    knee <- first(paste0(s, "KJC"), paste0(s, "FEO"), paste0(s, "KNE"), paste0("knee", kp))
-    ankle <- first(paste0(s, "AJC"), paste0(s, "TIO"), paste0(s, "ANK"), paste0("ankle", kp))
-    heel <- first(paste0(s, "HEE"), paste0("heel", kp))
-    toe <- first(paste0(s, "TOE"), paste0("foot_index", kp), paste0("big_toe", kp))
-    asis <- first(paste0(s, "ASI"))
-    if (is.na(hip)) hip <- asis
-    add(hip, knee, side)
-    add(knee, ankle, side)
-    add(ankle, heel, side)
-    add(heel, toe, side)
-    add(ankle, toe, side)
-    if (!is.na(asis) && !identical(asis, hip)) {
-      add(asis, hip, side)
+  P <- list()
+  for (sd in c("left", "right")) {
+    s <- if (sd == "left") "L" else "R"
+    j <- list()
+    # joint centres of the model first, markers otherwise
+    j$asis <- role("asis", sd)
+    j$psis <- role("psis", sd)
+    j$hip <- first(paste0(s, "HJC"), paste0(s, "FEP"), role("hip", sd))
+    j$knee <- first(paste0(s, "KJC"), paste0(s, "FEO"), role("knee", sd))
+    j$ankle <- first(paste0(s, "AJC"), paste0(s, "TIO"), role("ankle", sd))
+    j$heel <- role("heel", sd)
+    j$toe <- role("toe", sd)
+    j$shoulder <- first(paste0(s, "SJC"), role("shoulder", sd))
+    j$elbow <- first(paste0(s, "EJC"), role("elbow", sd))
+    j$wrist <- first(paste0(s, "WJC"), role("wrist", sd),
+                     mid(paste0(s, "WR_mid"), c(paste0(s, "WRA"), paste0(s, "WRB"))),
+                     mid(paste0(s, "WR_mid"), c(paste0(s, "_RSP"), paste0(s, "_UHE"))))
+    j$hand <- role("hand", sd)
+    hip <- if (is.na(j$hip)) j$asis else j$hip
+    add(hip, j$knee, sd)
+    add(j$knee, j$ankle, sd)
+    add(j$ankle, j$heel, sd)
+    add(j$heel, j$toe, sd)
+    add(j$ankle, j$toe, sd)
+    if (!is.na(j$asis) && !identical(j$asis, hip)) {
+      add(j$asis, hip, sd)
       hidden <- c(hidden, hip)
     }
-    sho <- first(paste0(s, "SJC"), paste0(s, "SHO"), paste0("shoulder", kp))
-    elb <- first(paste0(s, "EJC"), paste0(s, "ELB"), paste0("elbow", kp))
-    wri <- first(paste0(s, "WJC"), mid(paste0(s, "WR_mid"), c(paste0(s, "WRA"), paste0(s, "WRB"))),
-                 paste0("wrist", kp))
-    fin <- first(paste0(s, "FIN"))
-    add(sho, elb, side)
-    add(elb, wri, side)
-    add(wri, fin, side)
+    add(j$shoulder, j$elbow, sd)
+    add(j$elbow, j$wrist, sd)
+    add(j$wrist, j$hand, sd)
+    P[[sd]] <- j
   }
+  L <- P$left
+  R <- P$right
   # pelvis and trunk
-  back <- first("SACR", mid("PSI_mid", c("LPSI", "RPSI")))
-  add("LASI", "RASI", "centre")
-  if (has("LPSI") && has("RPSI")) {
-    add("LPSI", "RPSI", "centre")
-    add("LASI", "LPSI", "centre")
-    add("RASI", "RPSI", "centre")
+  central <- function(cands) first(cands)
+  sacr <- central(c("SACR", "SACRUM", "S1"))
+  back <- first(sacr, mid("PSI_mid", c(L$psis, R$psis)))
+  add(L$asis, R$asis, "centre")
+  if (has(L$psis) && has(R$psis)) {
+    add(L$psis, R$psis, "centre")
+    add(L$asis, L$psis, "centre")
+    add(R$asis, R$psis, "centre")
   } else if (!is.na(back)) {
-    add("LASI", back, "centre")
-    add("RASI", back, "centre")
+    add(L$asis, back, "centre")
+    add(R$asis, back, "centre")
   }
-  if (has("LHJC") && has("RHJC")) add("LHJC", "RHJC", "centre")
-  neck <- first("C7")
-  chest <- first("CLAV")
+  if (has(L$hip) && has(R$hip) && is.na(L$asis)) add(L$hip, R$hip, "centre")
+  neck <- central(c("C7", "CV7", "C_7"))
+  t10 <- central(c("T10", "TV10"))
+  chest <- central(c("CLAV", "SJN", "IJ", "STER"))
   add(chest, neck, "centre")
-  # without shoulder markers, a spine line keeps trunk and pelvis together
-  if (is.na(first("LSHO", "shoulder_left"))) {
-    add(back, first("T10"), "centre")
-    add(first("T10"), neck, "centre")
+  if (is.na(L$shoulder) && is.na(R$shoulder)) {
+    add(back, t10, "centre")
+    add(t10, neck, "centre")
   }
-  for (s in c("L", "R")) {
-    sho <- first(paste0(s, "SHO"))
+  for (j in list(L, R)) {
+    sho <- if (!is.na(neck) || !is.na(chest)) j$shoulder else NA
     add(neck, sho, "centre")
     add(chest, sho, "centre")
   }
-  if (has("hip_left") && has("hip_right")) add("hip_left", "hip_right", "centre")
-  if (has("shoulder_left") && has("shoulder_right")) add("shoulder_left", "shoulder_right", "centre")
+  if (is.na(neck) && is.na(chest)) add(L$shoulder, R$shoulder, "centre")
   # head: a sphere around the head markers (or nose keypoint), joined to the neck
-  head <- NULL
+  head <- NA_character_
   hd <- c("LFHD", "RFHD", "RBHD", "LBHD")
+  neck_pt <- if (!is.na(neck)) neck else mid("NECK_mid", c(L$shoulder, R$shoulder))
   if (all(has(hd))) {
     head <- mid("HEAD_c", hd)
-    add(head, neck, "centre")
   } else if (has("nose")) {
     head <- "nose"
-    neck_kp <- mid("NECK_kp", c("shoulder_left", "shoulder_right"))
-    add(head, neck_kp, "centre")
   }
-  # filled shapes: trunk (shoulders and hips) and feet
+  add(head, neck_pt, "centre")
+  # filled shapes: trunk (shoulders and pelvis) and feet
   polygons <- list()
-  sh <- c(first("LSHO", "shoulder_left"), first("RSHO", "shoulder_right"))
-  hp <- c(first("RASI", "hip_right"), first("LASI", "hip_left"))
-  if (!anyNA(c(sh, hp))) {
-    polygons$trunk <- list(name = "trunk", vertices = c(sh, hp), side = "centre", alpha = 0.35)
+  lo_l <- if (is.na(L$asis)) L$hip else L$asis
+  lo_r <- if (is.na(R$asis)) R$hip else R$asis
+  tv <- c(L$shoulder, R$shoulder, lo_r, lo_l)
+  if (!anyNA(tv)) {
+    polygons$trunk <- list(name = "trunk", vertices = tv, side = "centre", alpha = 0.35)
   }
-  for (s in c("L", "R")) {
-    kp <- if (s == "L") "_left" else "_right"
-    fv <- c(first(paste0(s, "HEE"), paste0("heel", kp)),
-            first(paste0(s, "ANK"), paste0(s, "AJC"), paste0("ankle", kp)),
-            first(paste0(s, "TOE"), paste0("foot_index", kp)))
+  for (sd in c("left", "right")) {
+    j <- P[[sd]]
+    fv <- c(j$heel, j$ankle, j$toe)
     if (!anyNA(fv)) {
-      polygons[[paste0("foot", s)]] <- list(name = paste0("foot", s), vertices = fv,
-                                            side = if (s == "L") "left" else "right",
-                                            alpha = 0.45)
+      polygons[[paste0("foot_", sd)]] <- list(name = paste0("foot_", sd), vertices = fv,
+                                              side = sd, alpha = 0.45)
     }
   }
   segs <- if (length(segs)) unique(do.call(rbind, segs)) else
     data.frame(from = character(0), to = character(0), side = character(0))
+  head <- if (is.na(head)) NULL else head
   needed <- unique(c(segs$from, segs$to, unlist(lapply(polygons, `[[`, "vertices")), head))
   real <- intersect(needed, nm)
   arr <- pts[, real, , drop = FALSE]
-  if (length(virt)) {
-    v <- simplify2array(virt)
+  vn <- intersect(names(virt), needed)
+  if (length(vn)) {
+    v <- simplify2array(virt[vn])
+    if (length(dim(v)) == 2L) v <- array(v, c(dim(v), 1L))
     v <- aperm(v, c(1L, 3L, 2L))
-    dimnames(v) <- list(NULL, names(virt), c("x", "y", "z"))
-    arr <- .abind2(arr, v[, intersect(names(virt), needed), , drop = FALSE])
+    dimnames(v) <- list(NULL, vn, c("x", "y", "z"))
+    arr <- .abind2(arr, v)
   }
   side <- stats::setNames(rep("centre", dim(arr)[2]), dimnames(arr)[[2]])
-  for (n in names(side)) {
-    s <- .variable_side(n)
-    if (!is.na(s)) side[[n]] <- s
-  }
+  known <- intersect(names(side_of), names(side))
+  side[known] <- side_of[known]
   hidden <- c(hidden, names(virt), head)
   list(points = arr, segments = segs, side = side, hidden = hidden, polygons = polygons,
        head = head)
@@ -649,4 +738,19 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
   out[, seq_len(dim(a)[2]), ] <- a
   if (dim(b)[2]) out[, dim(a)[2] + seq_len(dim(b)[2]), ] <- b
   out
+}
+
+# Axes for drawing when gait_axes() cannot find a pelvis: vertical from the
+# trial (default z up), progression along the larger horizontal movement of
+# the marker centroid.
+.axes_from_points <- function(x) {
+  v <- x$vertical
+  if (is.null(v) || is.na(v) || !v %in% c("x", "y", "z")) v <- "z"
+  cen <- .scene_centre(x)
+  colnames(cen) <- c("x", "y", "z")
+  h <- setdiff(c("x", "y", "z"), v)
+  rng <- vapply(h, function(a) diff(range(cen[, a], na.rm = TRUE)), numeric(1))
+  rng[!is.finite(rng)] <- 0
+  list(vertical = v, vertical_sign = 1, progression = h[which.max(rng)],
+       lateral = h[which.min(rng)], treadmill = FALSE)
 }

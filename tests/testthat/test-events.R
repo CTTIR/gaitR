@@ -72,3 +72,67 @@ test_that("velocity method copes with trials without foot strikes", {
   expect_no_error(ev <- gait_detect_events(short, method = "velocity", replace = TRUE))
   expect_true(is.numeric(ev$events$time))
 })
+
+test_that("a missed foot strike does not give a valid double stride", {
+  tr <- gait_simulate(n_strides = 6, seed = 1)
+  tt <- gait_time(tr)
+  tr$points[tt >= 2 & tt <= 3.2, c("LHEE", "LTOE"), ] <- NA
+  cy <- gait_cycles(gait_detect_events(tr))$cycles
+  left <- cy[cy$side == "left", ]
+  dur <- left$end_time - left$start_time
+  expect_true(all(dur[left$valid] < 1.5))
+  expect_true(any(grepl("opposite_events|long", left$reason)))
+})
+
+test_that("normalisation does not bridge long gaps", {
+  tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 5, seed = 2)))
+  cy <- tr$cycles[tr$cycles$side == "left" & tr$cycles$valid, ][1, ]
+  tt <- gait_time(tr)
+  k <- tt > cy$start_time + 0.1 & tt < cy$end_time - 0.1
+  tr$points[k, "LKneeAngles", ] <- NA
+  expect_message(nd <- gait_normalise(tr, variables = "LKneeAngles"), "set to")
+  c1 <- nd[nd$cycle == cy$cycle & nd$component == "x", ]
+  expect_true(all(is.na(c1$value)))
+  other <- nd[nd$cycle != cy$cycle & nd$component == "x", ]
+  expect_true(all(is.finite(other$value)))
+  # a short gap is bridged
+  tr2 <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 5, seed = 2)))
+  k2 <- which(tt > cy$start_time + 0.3)[1:3]
+  tr2$points[k2, "LKneeAngles", ] <- NA
+  nd2 <- gait_normalise(tr2, variables = "LKneeAngles")
+  expect_true(all(is.finite(nd2$value)))
+})
+
+test_that("treadmill walking is detected and the belt movement added back", {
+  tr <- gait_simulate(n_strides = 6, seed = 5)
+  tt <- gait_time(tr)
+  mk <- tr$point_info$type == "marker"
+  tm <- tr
+  tm$points[, mk, "x"] <- tm$points[, mk, "x"] - 1300 * (tt - tt[1])
+  expect_true(gait_axes(tm)$treadmill)
+  ov <- gait_treadmill_to_overground(tm)
+  expect_false(gait_axes(ov)$treadmill)
+  ref <- gait_detect_events(tr)
+  expect_message(x <- gait_detect_events(tm), "belt speed")
+  a <- ref$events[ref$events$source == "algorithm", ]
+  b <- x$events[x$events$source == "algorithm", ]
+  expect_equal(nrow(b), nrow(a))
+  expect_lt(max(abs(b$time - a$time)), 0.02)
+  # lengths and speed as overground, up to the belt speed estimate
+  s0 <- gait_spatiotemporal(gait_cycles(ref))
+  s1 <- suppressMessages(gait_spatiotemporal(gait_cycles(x)))
+  expect_equal(median(s1$stride_length, na.rm = TRUE), median(s0$stride_length, na.rm = TRUE),
+               tolerance = 0.05)
+  expect_error(gait_treadmill_to_overground(tm, speed = -1), "positive")
+})
+
+test_that("side markers are parsed the same way everywhere", {
+  v <- c("LKneeAngles", "L_IAS", "hip_flexion_l", "knee_left", "left_knee", "knee_left_angle",
+         "Right_Ankle", "CentreOfMass", "Rotation")
+  expect_equal(unname(vapply(v, gaitR:::.variable_side, "")),
+               c(rep("left", 6), "right", NA, NA))
+  expect_equal(gaitR:::.panel_name(v), c("KneeAngles", "IAS", "hip_flexion", "knee", "knee",
+                                         "knee_angle", "Ankle", "CentreOfMass", "Rotation"))
+  expect_equal(gaitR:::.swap_side_names(gaitR:::.swap_side_names(v)), v)
+  expect_equal(gaitR:::.swap_side_names("knee_left_angle"), "knee_right_angle")
+})

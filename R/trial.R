@@ -83,6 +83,12 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
     if (is.null(colnames(signals))) colnames(signals) <- paste0("S", seq_len(ncol(signals)))
     if (is.na(n_frames)) n_frames <- nrow(signals)
   }
+  # analog-only recordings (for example force plate calibrations): frames
+  # from the analog samples
+  if (is.na(n_frames) && !is.null(analogs) && isTRUE(is.finite(analog_rate)) && isTRUE(is.finite(rate)) &&
+      rate > 0 && analog_rate >= rate) {
+    n_frames <- as.integer(floor(NROW(analogs) / round(analog_rate / rate)))
+  }
   if (is.na(n_frames)) n_frames <- 0L
   if (dim(points)[1] == 0L && dim(points)[2] == 0L && n_frames > 0L) {
     points <- array(numeric(0), dim = c(n_frames, 0L, 3L),
@@ -93,7 +99,7 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
     point_unit <- if (space == "image") "px" else "mm"
   }
   point_info <- tibble::tibble(
-    name = dimnames(points)[[2]],
+    name = as.character(dimnames(points)[[2]]),
     type = rep_len(point_type, n_points),
     unit = rep_len(point_unit, n_points)
   )
@@ -110,7 +116,7 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
     analogs <- as.matrix(analogs)
     storage.mode(analogs) <- "double"
     if (is.null(colnames(analogs))) colnames(analogs) <- paste0("A", seq_len(ncol(analogs)))
-    if (!(is.numeric(analog_rate) && analog_rate > 0)) {
+    if (!isTRUE(is.numeric(analog_rate) && analog_rate > 0)) {
       cli::cli_abort("{.arg analog_rate} is required with {.arg analogs}.")
     }
     analog_info <- tibble::tibble(name = colnames(analogs),

@@ -4,7 +4,13 @@
 \alias{gait_normalise}
 \title{Time-normalise variables over gait cycles}
 \usage{
-gait_normalise(x, variables = NULL, n = 101L, include_invalid = FALSE)
+gait_normalise(
+  x,
+  variables = NULL,
+  n = 101L,
+  include_invalid = FALSE,
+  max_gap = 5L
+)
 }
 \arguments{
 \item{x}{A \code{gait_trial} with cycles (see \code{\link[=gait_cycles]{gait_cycles()}}).}
@@ -15,6 +21,11 @@ angle, moment, power and force, and all signals.}
 \item{n}{Number of samples per cycle (101 gives 1 \% steps).}
 
 \item{include_invalid}{Also normalise cycles flagged as invalid.}
+
+\item{max_gap}{Longest run of missing frames inside a cycle that is still
+bridged by interpolation. Curves with a longer gap, with missing data at
+the start or end of the cycle, or with less than 90 \% of samples are
+returned as \code{NA} (fill short gaps first with \code{\link[=gait_fill_gaps]{gait_fill_gaps()}}).}
 }
 \value{
 A tibble with columns \code{variable}, \code{component} (\code{x}, \code{y}, \code{z} or

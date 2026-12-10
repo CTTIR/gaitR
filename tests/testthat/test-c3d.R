@@ -79,3 +79,56 @@ test_that("the C3D writer converts metres to millimetres", {
   gait_write_c3d(tr, f)
   expect_equal(unname(suppressMessages(gait_read_c3d(f))$points[1, 1, 1]), 1500)
 })
+
+test_that("point types and units survive a C3D round trip", {
+  tr <- gait_simulate(n_strides = 5, seed = 4)
+  f <- withr::local_tempfile(fileext = ".c3d")
+  gait_write_c3d(tr, f)
+  back <- gait_read_c3d(f)
+  ty <- stats::setNames(back$point_info$type, back$point_info$name)
+  expect_identical(unname(ty[tr$point_info$name]), tr$point_info$type)
+  expect_true(any(back$point_info$type == "angle"))
+  expect_equal(unique(back$point_info$unit[back$point_info$type == "angle"]), "deg")
+  # all model outputs are normalised by default
+  cy <- gait_cycles(gait_detect_events(back))
+  expect_true(all(c("LKneeAngles", "RKneeAngles") %in% gait_normalise(cy)$variable))
+})
+
+test_that("positions stored in metres are converted to millimetres", {
+  tr <- gait_simulate(n_strides = 3, seed = 6)
+  mk <- tr$point_info$type == "marker"
+  m <- tr
+  m$points[, mk, ] <- m$points[, mk, ] / 1000
+  m$point_info$unit[mk] <- "m"
+  f <- withr::local_tempfile(fileext = ".c3d")
+  gait_write_c3d(m, f)
+  back <- gait_read_c3d(f)
+  expect_equal(unique(back$point_info$unit[back$point_info$type == "marker"]), "mm")
+  expect_equal(gait_point(back, "LHEE"), gait_point(tr, "LHEE"), tolerance = 1e-4,
+               ignore_attr = TRUE)
+  expect_equal(unique(back$point_info$unit[back$point_info$type == "angle"]), "deg")
+})
+
+test_that("force plates and kinetic units survive writing", {
+  tr <- gait_simulate(n_strides = 3, seed = 4)
+  n <- gait_n_frames(tr) * 10L
+  load <- seq_len(n) > n / 4 & seq_len(n) < n / 2
+  w <- matrix(0, n, 6, dimnames = list(NULL, paste0(c("Fx", "Fy", "Fz", "Mx", "My", "Mz"), 1)))
+  w[load, ] <- rep(c(30, -10, 650, 650 * 20, -650 * 50, 0), each = sum(load))
+  tr$analogs <- w
+  tr$analog_rate <- tr$rate * 10
+  tr$analog_info <- tibble::tibble(name = colnames(w), unit = c("N", "N", "N", "Nmm", "Nmm", "Nmm"))
+  tr$provenance$c3d_parameters <- list(FORCE_PLATFORM = list(
+    USED = 1L, TYPE = 2L, CHANNEL = 1:6, ORIGIN = c(0, 0, -40),
+    CORNERS = c(1250, 300, 0, 1250, -100, 0, 750, -100, 0, 750, 300, 0)))
+  out <- withr::local_tempfile(fileext = ".c3d")
+  gait_write_c3d(tr, out)
+  back <- suppressMessages(gait_read_c3d(out))
+  a <- gait_forceplates(tr)
+  b <- gait_forceplates(back)
+  expect_length(b, 1L)
+  expect_equal(b[[1]]$cop, a[[1]]$cop, tolerance = 1e-3)
+  expect_equal(b[[1]]$force, a[[1]]$force, tolerance = 1e-3)
+  u <- function(t) unique(t$point_info$unit[t$point_info$type == "moment"])
+  if (length(u(tr))) expect_equal(u(back), u(tr))
+})

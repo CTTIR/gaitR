@@ -92,6 +92,9 @@ gait_read_vicon_csv <- function(path) {
     arate <- dv$rate
   }
   start_time <- if (!is.null(frames) && length(frames)) (frames[1] - 1) / rate else 0
+  conv <- .positions_to_mm(points, unname(types), unname(units[names(types)]))
+  points <- conv$points
+  units[names(types)] <- conv$units
   tr <- gait_trial(points = points, rate = rate, point_type = unname(types),
                    point_unit = unname(units), analogs = analogs, analog_rate = arate,
                    events = ev, space = "lab", start_time = start_time,

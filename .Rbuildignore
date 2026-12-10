@@ -16,3 +16,4 @@
 ^\.gitattributes$
 ^tools$
 ^man/figures/README-walk\.gif$
+^vignettes/figures/walk\.gif$

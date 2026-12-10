@@ -185,21 +185,28 @@ gait_residual_cutoff <- function(x, points = NULL, cutoffs = seq(1, 20, by = 0.5
 .marker_roles <- list(
   heel = c("{S}HEE", "{S}_HEE", "{S}HEEL", "{s}_calc_study", "{s}_calc", "{S}.Heel",
            "heel_{side}", "{s}heel", "{S}_Heel", "{s}_heel", "{S}_FCC", "{S}FCC", "{S}_CAL",
-           "{S}CAL"),
+           "{S}CAL", "HEEL_{S}", "Heel_{S}"),
   toe = c("{S}TOE", "{S}_TOE", "{s}_toe_study", "{s}_toe", "{S}MT2", "{S}FM2", "{S}.Toe",
           "foot_index_{side}", "big_toe_{side}", "{S}_Toe", "{s}_toe", "{S}_FM2", "{S}_MT2",
-          "{S}_FM1", "{S}FM1"),
+          "{S}_FM1", "{S}FM1", "TOE_{S}", "MTH2_{S}", "{S}MTH2", "MTH1_{S}", "{S}MTH1",
+          "{S}MT1", "{S}.MT2", "{S}.MT1", "{S}5TH", "{S}MT5", "{S}.MT5", "MTH5_{S}", "{S}_FM5",
+          "{S}FM5"),
   ankle = c("{S}ANK", "{S}_ANK", "{s}_ankle_study", "{s}_ankle", "ankle_{side}",
-            "{S}LMAL", "{S}_LMAL", "{S}_FAL", "{S}FAL", "{S}_LM", "{S}LM"),
+            "{S}LMAL", "{S}_LMAL", "{S}_FAL", "{S}FAL", "{S}_LM", "{S}LM", "ANKLE_LAT_{S}",
+            "{S}LML", "ANKLE_{S}", "{S}.Ankle"),
   asis = c("{S}ASI", "{S}ASIS", "{S}_ASIS", "{s}.ASIS_study", "{s}_ASIS_study", "{S}.ASIS",
-           "{S}_ASI", "{S}_IAS", "{S}IAS"),
+           "{S}_ASI", "{S}_IAS", "{S}IAS", "ASIS_{S}"),
   psis = c("{S}PSI", "{S}PSIS", "{S}_PSIS", "{s}.PSIS_study", "{s}_PSIS_study", "{S}.PSIS",
-           "{S}_PSI", "{S}_IPS", "{S}IPS"),
+           "{S}_PSI", "{S}_IPS", "{S}IPS", "PSIS_{S}"),
   hip = c("hip_{side}", "{S}HJC", "{S}_HJC", "{s}_HJC_study"),
   knee = c("{S}KNE", "{S}_KNE", "knee_{side}", "{s}_knee_study", "{s}_knee", "{S}_FLE",
-           "{S}FLE", "{S}_LE", "{S}LE"),
+           "{S}FLE", "{S}_LE", "{S}LE", "KNEE_LAT_{S}", "{S}LEP", "KNEE_{S}", "{S}.Knee"),
   shoulder = c("{S}SHO", "{S}_SHO", "shoulder_{side}", "{s}_shoulder_study", "{S}_SAE",
-               "{S}SAE")
+               "{S}SAE", "{S}AC", "SHOULDER_{S}"),
+  elbow = c("{S}ELB", "{S}_ELB", "elbow_{side}", "{s}_lelbow_study", "{S}_HLE", "{S}HLE",
+            "{S}EP", "ELBOW_{S}"),
+  wrist = c("wrist_{side}", "{s}_lwrist_study", "{S}_WRI", "{S}WRI", "{S}WR", "WRIST_{S}"),
+  hand = c("{S}FIN", "{S}_FIN", "{S}_HM2", "{S}HM2", "index_{side}", "{S}_HAND")
 )
 
 .role_candidates <- function(role, side) {
@@ -220,7 +227,7 @@ gait_residual_cutoff <- function(x, points = NULL, cutoffs = seq(1, 20, by = 0.5
 #'
 #' @param x A `gait_trial`.
 #' @param role One of `"heel"`, `"toe"`, `"ankle"`, `"asis"`, `"psis"`,
-#'   `"hip"`, `"knee"`, `"shoulder"`.
+#'   `"hip"`, `"knee"`, `"shoulder"`, `"elbow"`, `"wrist"`, `"hand"`.
 #' @param side `"left"` or `"right"`.
 #' @return The point name, or `NA` if none of the known names is present.
 #' @export
@@ -244,10 +251,15 @@ gait_find_marker <- function(x, role, side = c("left", "right")) {
   mid <- function(ms, need_all) {
     ms <- ms[!vapply(ms, is.null, logical(1))]
     if (!length(ms) || (need_all && length(ms) < 2L)) return(NULL)
-    a <- simplify2array(ms)
-    m <- apply(a, c(1, 2), mean, na.rm = TRUE)
-    if (need_all) m[apply(is.na(a), 1, any), ] <- NA_real_
-    m[is.nan(m)] <- NA_real_
+    # mean over markers, ignoring missing ones (vectorised)
+    sum_m <- Reduce(`+`, lapply(ms, function(m) {
+      m[is.na(m)] <- 0
+      m
+    }))
+    n_ok <- Reduce(`+`, lapply(ms, function(m) (!is.na(m)) * 1))
+    m <- sum_m / n_ok
+    if (need_all) m[rowSums(n_ok < length(ms)) > 0, ] <- NA_real_
+    m[!is.finite(m)] <- NA_real_
     m
   }
   front <- mid(asis, need_all = TRUE)

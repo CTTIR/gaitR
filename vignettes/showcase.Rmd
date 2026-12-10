@@ -1,15 +1,14 @@
 ---
-title: "A tour of gaitR with open data"
+title: "Worked example: walking after stroke"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{A tour of gaitR with open data}
+  %\VignetteIndexEntry{Worked example: walking after stroke}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 resource_files:
   - figures/logo.svg
   - figures/logo-dark.svg
   - figures/app-curves.png
-  - figures/walk.gif
 ---
 
 <!-- cttir-vignette-logo: start -->
@@ -243,64 +242,15 @@ plot_stick(cycles_stroke, cycle = 2, n = 9)
 
 ## Three-dimensional reconstruction
 
-The bundled trials keep the full 'Plug-in Gait' marker set and the joint
-centres the model computed (`LHJC`, `LKJC`, `LAJC` for hip, knee and ankle,
-`LSJC`, `LEJC`, `LWJC` for shoulder, elbow and wrist, and the right side).
-`plot_skeleton_3d()` draws the body in perspective with the floor, the force
-plates (shaded while loaded), shadows, the recent path of the heels and the
-ground reaction force from the centre of pressure. The camera can look from
-any direction:
+The trials also hold the full marker set, joint centres and force plates, so
+the walk can be seen in three dimensions, from any point of view and as an
+animation. `vignette("reconstruction-3d", package = "gaitR")` builds that
+picture in stages.
 
-```{r skeleton-views, fig.height = 3.6, eval = requireNamespace("patchwork", quietly = TRUE)}
+```{r teaser, fig.height = 3}
 healthy <- gait_events_forceplate(vancriekinge_trials$healthy_1)
-library(patchwork)
-plot_skeleton_3d(healthy, time = 3.3, azimuth = -35) +
-  plot_skeleton_3d(healthy, time = 3.3, azimuth = 0, elevation = 5) +
-  plot_skeleton_3d(healthy, time = 3.3, azimuth = 60, elevation = 20)
-```
-
-Several instants give a stroboscopic view of one gait cycle. The person after
-stroke (second figure) covers less ground in one cycle than the able-bodied
-adult (first figure), and the right arm swings far less than the left (about
-13 cm against 35 cm forward and back relative to the pelvis in this trial):
-
-```{r skeleton-strobe, fig.height = 3}
 plot_skeleton_3d(healthy, time = seq(2.76, 3.75, length.out = 6), azimuth = -10)
-stroke <- gait_events_forceplate(vancriekinge_trials$stroke_2)
-plot_skeleton_3d(stroke, time = seq(3.64, 4.88, length.out = 6), azimuth = -10)
 ```
-
-The same works for the lower-body marker set of simulated trials and for
-pose estimation keypoints:
-
-```{r skeleton-sim, fig.height = 3}
-plot_skeleton_3d(gait_simulate(n_strides = 4, seed = 3), time = seq(1, 2, length.out = 6),
-                 azimuth = -10)
-```
-
-`gait_forceplates()` returns, besides the vertical force, the full ground
-reaction force and the centre of pressure of each plate. The butterfly
-diagram (Pedotti 1977) draws the force vectors in the sagittal plane every
-10 ms. Each fan starts with the force leaning backward against the walking
-direction (braking) and ends leaning forward (push-off). The able-bodied adult
-shows the same double-humped shape at every step; after stroke the fans differ
-between steps, and the last step of the left foot lacks the push-off peak:
-
-```{r butterfly, fig.height = 2.4}
-plot_butterfly(healthy)
-plot_butterfly(stroke)
-```
-
-`gait_animate()` writes the reconstruction as an animated GIF next to the
-knee angles and the vertical force, with a cursor that follows the movement.
-The animation below shows one stride of the able-bodied adult, slowed down to
-40% (made with `tools/animation.R`):
-
-```{r gif, eval = FALSE}
-gait_animate(healthy, "walk.gif", from = 2.76, to = 3.74, fps = 15, speed = 0.4)
-```
-
-<img src="figures/walk.gif" alt="Animated three-dimensional skeleton of an able-bodied adult walking over force plates, with the ground reaction force vector, next to the knee angles of both sides and the vertical force with a moving time cursor" width="100%" />
 
 ## Simulated gait with known truth
 

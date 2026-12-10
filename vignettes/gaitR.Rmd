@@ -137,6 +137,29 @@ A normative band can be added with `reference`, a data frame with
 gait_history(trial)
 ```
 
+## See it in three dimensions
+
+With full-body markers and force plates, the walk can be drawn in three
+dimensions, with the ground reaction force under the feet:
+
+```{r skeleton, fig.height = 3}
+healthy <- gait_events_forceplate(vancriekinge_trials$healthy_1)
+plot_skeleton_3d(healthy, time = 3.3)
+```
+
+## Where to go next
+
+The *Deep dive* articles take each part further:
+
+* `vignette("showcase")`: a worked example comparing an able-bodied adult with
+  a person after stroke, from markers to the Gait Profile Score.
+* `vignette("reconstruction-3d")`: the three-dimensional reconstruction in
+  stages, from one instant to an animation seen from three sides.
+* `vignette("validation")`: how the event methods and the force plate
+  processing work and how they compare with reference data of more than
+  10,000 trials.
+* `vignette("python")`: using gaitR from Python.
+
 ## Simulated gait
 
 `gait_simulate()` produces trials with known event times and parameters

@@ -4,9 +4,11 @@
 #' Spatial parameters use the heel position at foot strike in the horizontal
 #' plane. The walking direction of each stride is the line between the two
 #' foot strikes of the same foot, so the results do not depend on how the
-#' walkway is aligned with the laboratory axes. They need 3D
-#' data walked over ground; for treadmill trials pass `treadmill_speed`, for
-#' image space trials only temporal parameters are returned.
+#' walkway is aligned with the laboratory axes. They need 3D data; on a
+#' treadmill (see [gait_axes()]) the belt movement is added back with
+#' [gait_treadmill_to_overground()], from `treadmill_speed` when given and
+#' otherwise from the estimated belt speed. For image space trials only
+#' temporal parameters are returned.
 #'
 #' Definitions per cycle of side S (starting with foot strike of S):
 #'
@@ -29,7 +31,8 @@
 #' of a side has no step time when no opposite foot strike precedes it.
 #'
 #' @param x A `gait_trial` with cycles (see [gait_cycles()]).
-#' @param treadmill_speed Belt speed in m/s for treadmill trials.
+#' @param treadmill_speed Belt speed in m/s for treadmill trials, or `NULL` to
+#'   estimate it.
 #' @param markers Optional named list with `heel_left`, `heel_right`.
 #' @return A tibble with one row per valid cycle. Times in seconds, lengths in
 #'   metres, speed in m/s, cadence in steps/min, phases in percent of the
@@ -55,16 +58,34 @@ gait_spatiotemporal <- function(x, treadmill_speed = NULL, markers = NULL) {
   ev <- ev[ev$source == src, ]
   lab <- x$space == "lab"
   ax <- if (lab) gait_axes(x) else NULL
-  passes <- if (lab) gait_passes(x) else NULL
+  # On a treadmill, lengths and speed come from the trial with the belt
+  # movement added back (gait_treadmill_to_overground()).
+  xp <- x
+  if (lab && isTRUE(ax$treadmill)) {
+    ov <- tryCatch(gait_treadmill_to_overground(x, speed = treadmill_speed),
+                   error = function(e) NULL)
+    if (!is.null(ov)) {
+      xp <- ov
+      ax <- gait_axes(xp)
+    }
+  }
+  passes <- if (lab) gait_passes(xp) else NULL
   heel <- list()
   if (lab) for (s in c("left", "right")) {
     nm <- markers[[paste0("heel_", s)]] %||% gait_find_marker(x, "heel", s)
-    heel[[s]] <- if (is.na(nm)) NULL else gait_point(x, nm)
+    heel[[s]] <- if (is.na(nm)) NULL else gait_point(xp, nm)
   }
+  # position at an event time, interpolated between the two frames around it;
+  # NA when either is missing (never across a marker gap)
   at <- function(m, tm) {
     f <- (tm - x$start_time) * x$rate + 1
-    vapply(seq_len(ncol(m)), function(k) stats::approx(seq_len(nrow(m)), m[, k], xout = f)$y,
-           numeric(1))
+    i0 <- floor(f)
+    if (!is.finite(f) || i0 < 1L || i0 > nrow(m)) return(rep(NA_real_, ncol(m)))
+    i1 <- min(i0 + 1L, nrow(m))
+    w <- f - i0
+    v <- (1 - w) * m[i0, ] + w * m[i1, ]
+    v[!is.finite(m[i0, ]) | !is.finite(m[i1, ])] <- NA_real_
+    unname(v)
   }
   rows <- lapply(seq_len(nrow(cyc)), function(i) {
     cc <- cyc[i, ]
@@ -98,10 +119,6 @@ gait_spatiotemporal <- function(x, treadmill_speed = NULL, markers = NULL) {
           step_wid <- abs(w[1] * u[2] - w[2] * u[1]) / 1000
         }
       }
-    }
-    if (!is.null(treadmill_speed)) {
-      stride_len <- treadmill_speed * st
-      step_len <- if (is.finite(step_time)) treadmill_speed * step_time else NA_real_
     }
     tibble::tibble(
       side = s, cycle = cc$cycle, start_time = cc$start_time,
