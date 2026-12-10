@@ -1,0 +1,51 @@
+# Changelog
+
+## gaitR (development version)
+
+- New default event method `"velocity"`: foot strike from heel speed
+  below 0.35 times the walking speed (after Ghoussayni et al. 2004),
+  foot off after Zeni et al. (2008). Validated on Schreiber and
+  Moissenet (2019), 50 adults at five speeds; the scripts and results
+  are in `validation/`.
+- ISB and CAST marker names (`FCC`, `FM1`, `FM2`, `FAL`, `FLE`, `IAS`,
+  `IPS`) are recognised.
+- Event names from different systems (`Foot Strike1`, `Heel Strike`,
+  `Initial Contact`, `Toe Off`) are harmonised to `foot_strike` and
+  `foot_off`.
+- Reading C3D with `engine = "c3dr"` uses the frame rate and residuals
+  stored by ‘c3dr’.
+
+## gaitR 0.1.0
+
+First release.
+
+- One data model for gait trials
+  ([`gait_trial()`](https://cttir.github.io/gaitR/dev/reference/gait_trial.md))
+  with points, signals, analog channels, events, cycles, units, sampling
+  rates and a processing log.
+- Readers for C3D (pure R; optional engines **c3dr** and Python
+  **ezc3d**), ‘Vicon Nexus’ CSV exports, ‘OpenSim’ and ‘OpenCap’ TRC and
+  MOT/STO files, and pose estimation keypoints (‘MediaPipe’, ‘OpenPose’,
+  COCO, Halpe; JSON, directories, long and wide tables). Further readers
+  can be registered with
+  [`gait_register_reader()`](https://cttir.github.io/gaitR/dev/reference/gait_register_reader.md).
+- C3D writer without personal identifiers
+  ([`gait_write_c3d()`](https://cttir.github.io/gaitR/dev/reference/gait_write_c3d.md)).
+- Gap filling, zero-lag Butterworth filtering with Winter’s correction
+  for dual-pass filtering, residual analysis, walking direction, pass
+  and turn detection, treadmill recognition.
+- Gait events after Zeni et al. (2008) and O’Connor et al. (2007), cycle
+  segmentation with documented rejection reasons, time normalisation.
+- Spatiotemporal parameters with summaries (mean, SD, coefficient of
+  variation, symmetry index), projected 2D joint angles and foot
+  progression.
+- ‘ggplot2’ graphics in the CTTIR design with colour-vision-safe side
+  colours.
+- Simulated gait with known truth
+  ([`gait_simulate()`](https://cttir.github.io/gaitR/dev/reference/gait_simulate.md),
+  [`gait_to_image()`](https://cttir.github.io/gaitR/dev/reference/gait_to_image.md)),
+  de-identification
+  ([`gait_deidentify()`](https://cttir.github.io/gaitR/dev/reference/gait_deidentify.md))
+  and exchange with Python
+  ([`gait_to_python()`](https://cttir.github.io/gaitR/dev/reference/gait_to_python.md),
+  [`gait_from_python()`](https://cttir.github.io/gaitR/dev/reference/gait_to_python.md)).

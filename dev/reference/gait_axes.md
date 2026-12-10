@@ -1,0 +1,45 @@
+# Laboratory axes of a trial
+
+Determines the vertical axis (from the position of the pelvis relative
+to the feet), the axis of walking progression and whether the trial was
+recorded on a treadmill (little pelvis displacement). For image space
+trials the vertical axis is `y` (pointing down) and progression is `x`.
+
+## Usage
+
+``` r
+gait_axes(x)
+```
+
+## Arguments
+
+- x:
+
+  A `gait_trial`.
+
+## Value
+
+A list with `vertical`, `vertical_sign` (+1 if up is positive),
+`progression`, `mediolateral` (axis names `"x"`, `"y"` or `"z"`) and
+`treadmill` (logical).
+
+## Examples
+
+``` r
+gait_axes(gait_simulate(n_strides = 2))
+#> $vertical
+#> [1] "z"
+#> 
+#> $vertical_sign
+#> [1] 1
+#> 
+#> $progression
+#> [1] "x"
+#> 
+#> $mediolateral
+#> [1] "y"
+#> 
+#> $treadmill
+#> [1] FALSE
+#> 
+```

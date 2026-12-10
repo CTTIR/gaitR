@@ -1,0 +1,68 @@
+# Read pose estimation keypoints
+
+Reads keypoints exported by pose estimation tools:
+
+## Usage
+
+``` r
+gait_read_keypoints(
+  path,
+  rate,
+  skeleton = c("mediapipe33", "body25", "coco17", "halpe26"),
+  image_size = NULL,
+  mirror = FALSE
+)
+```
+
+## Arguments
+
+- path:
+
+  File or folder.
+
+- rate:
+
+  Video frame rate in Hz.
+
+- skeleton:
+
+  Skeleton for index-based formats; see
+  [`gait_skeleton()`](https://cttir.github.io/gaitR/dev/reference/gait_skeleton.md).
+
+- image_size:
+
+  Optional `c(width, height)` to convert normalised coordinates (as
+  written by 'MediaPipe') to pixels.
+
+- mirror:
+
+  Swap sides for mirrored videos.
+
+## Value
+
+A `gait_trial` in `"image"` space.
+
+## Details
+
+- a JSON file with one entry per frame, each holding a list of landmarks
+  with `x`, `y`, optional `z` and `visibility`/`score` (the usual way to
+  dump 'MediaPipe' Pose results; set `skeleton = "mediapipe33"`);
+
+- a folder of 'OpenPose' JSON files (one per frame,
+  `pose_keypoints_2d`);
+
+- a CSV file in long format (`frame`, `landmark`, `x`, `y`, ...) or wide
+  format (`frame`, `<landmark>_x`, `<landmark>_y`, ...).
+
+If several persons are detected in a frame, the one with the highest
+mean confidence is kept.
+
+## Examples
+
+``` r
+f <- system.file("extdata", "walk_sim_keypoints.csv", package = "gaitR")
+gait_read_keypoints(f, rate = 30)
+#> <gait_trial> image space, 136 frames at 30 Hz (4.53 s)
+#> Points: keypoint 10
+#> Meta: system = pose estimation keypoints
+```
