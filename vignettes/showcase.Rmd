@@ -8,7 +8,10 @@ vignette: >
 resource_files:
   - figures/logo.svg
   - figures/logo-dark.svg
+  - figure-recipes.R
   - figures/app-curves.png
+  - figures/app-3d.png
+  - figures/app-export.png
 ---
 
 <!-- cttir-vignette-logo: start -->
@@ -46,6 +49,7 @@ and a normative reference from the open dataset of Van Criekinge et al.
 
 ```{r setup}
 library(gaitR)
+source("figure-recipes.R")
 names(vancriekinge_trials)
 vancriekinge_trials$stroke_1
 ```
@@ -62,7 +66,7 @@ trajectories are filled, the trajectories are low-pass filtered, and foot
 strike and foot off are detected from the heel and toe markers. The cut-off
 frequency can be chosen with Winter's residual analysis.
 
-```{r residual, fig.height = 3}
+```{r residual, fig.alt = "Trajectory residual versus filter cutoff for the bundled stroke recording.", fig.height = 3}
 st <- vancriekinge_trials$stroke_1
 r <- gait_residual_cutoff(gait_fill_gaps(st))
 plot_residual_cutoff(r)
@@ -85,7 +89,7 @@ contacts on the force plates; the file also holds the events the dataset's
 authors checked by eye. The plot shows the detected events on the heel
 trajectories and the two references as tracks below them:
 
-```{r events, fig.height = 4.2}
+```{r events, fig.alt = "Heel trajectories with detected, file-annotated and force-plate events on separate tracks.", fig.height = 4.2}
 plot_gait_events(st)
 ```
 
@@ -113,8 +117,9 @@ data.frame(event = c("foot strike", "foot off"),
              c("foot_strike", "foot_off")], 1))
 ```
 
-The full validation on more than 10,000 events of four open datasets is
-described in the `validation/` folder of the source repository.
+The validation article reports the registered datasets, denominators,
+missed events and timing errors separately. These six bundled recordings
+illustrate the workflow and are not an independent population validation.
 
 ## Gait curves against a normative band
 
@@ -134,7 +139,9 @@ person <- function(group, variables) {
     d <- gait_normalise(x, variables = paste0(rep(c("L", "R"), each = length(variables)),
                                               variables))
     # moments and powers only from cycles that start on a force plate
-    on_plate <- paste(x$cycles$side, x$cycles$cycle)[x$cycles$force_plate %in% TRUE]
+    plate_cycle <- if ("force_plate" %in% names(x$cycles)) x$cycles$force_plate else
+      rep(FALSE, nrow(x$cycles))
+    on_plate <- paste(x$cycles$side, x$cycles$cycle)[plate_cycle %in% TRUE]
     d <- d[!grepl("Moment|Power", d$variable) | paste(d$side, d$cycle) %in% on_plate, ]
     d$cycle <- paste(i, d$cycle)
     d
@@ -149,7 +156,7 @@ The sagittal-plane kinematics of the able-bodied adult lie within the
 normative band (grey, mean ± SD of 138 adults); the coloured bands show the
 person's own variability between cycles:
 
-```{r curves-healthy, fig.height = 3.4}
+```{r curves-healthy, fig.alt = "Sagittal joint curves for one able-bodied adult against the reference mean plus or minus one standard deviation.", fig.height = 3.4}
 sagittal <- paste0(rep(c("L", "R"), 3), rep(c("HipAngles", "KneeAngles", "AnkleAngles"),
                                             each = 2))
 plot_gait_curves(healthy, variables = sagittal, reference = vancriekinge_reference,
@@ -160,7 +167,7 @@ After stroke, the picture changes: the right knee flexes clearly less in
 swing than the left, the left hip does not extend fully in terminal stance,
 and the left knee stays flexed during stance. The dashed lines mark foot off:
 
-```{r curves-stroke, fig.height = 3.4}
+```{r curves-stroke, fig.alt = "Sagittal joint curves for one person after stroke, with left and right variability and a normative band.", fig.height = 3.4}
 plot_gait_curves(stroke, variables = sagittal, reference = vancriekinge_reference,
                  x = cycles_stroke)
 ```
@@ -171,17 +178,35 @@ while the foot is on a force plate, so `gait_cycles()` marks those cycles in
 the column `force_plate`; the function above keeps moments and powers only
 from them (the reference was built the same way):
 
-```{r curves-frontal, fig.height = 3.4}
+```{r curves-frontal, fig.alt = "Frontal-plane model outputs of the stroke example against normative bands.", fig.height = 3.4}
 plot_gait_curves(stroke, variables = c("LPelvisAngles", "RPelvisAngles", "LHipAngles",
                                        "RHipAngles", "LFootProgressAngles",
                                        "RFootProgressAngles"),
                  component = "y", reference = vancriekinge_reference, x = cycles_stroke)
 ```
 
-```{r curves-kinetics, fig.height = 5.6}
+```{r curves-kinetics, fig.alt = "Joint moments and powers restricted to cycles with force-plate contact.", fig.height = 5.6}
 plot_gait_curves(stroke, variables = paste0(rep(c("L", "R"), 6),
                                             rep(kinetics, each = 2)),
                  reference = vancriekinge_reference, x = cycles_stroke)
+```
+
+## Inspect each plane at a readable scale
+
+The following view keeps one joint per row, making the same data readable
+on a narrow screen. `component = "y"` and `"z"` select the other supplied
+model components. The reference band is population SD, not uncertainty in
+the example participant's mean. These are model outputs and retain the
+coordinate conventions of the source laboratory.
+
+```{r profile-portrait, fig.height = 8, fig.alt = "A vertical arrangement of hip, knee and ankle curves for the stroke example, with normative bands and foot-off markers."}
+.article_profile("stroke", component = "x", ncol = 1)
+```
+
+```{r profile-export, eval = FALSE}
+p <- .article_profile("stroke", ncol = 1)
+ggplot2::ggsave("profile.svg", p, width = 7, height = 8)
+ggplot2::ggsave("profile.pdf", p, width = 7, height = 8)
 ```
 
 ## Gait Profile Score
@@ -189,9 +214,12 @@ plot_gait_curves(stroke, variables = paste0(rep(c("L", "R"), 6),
 The Gait Profile Score condenses the kinematic deviation from the normative
 mean into one number in degrees (Baker et al. 2009); the Gait Variable
 Scores show where it comes from. Here they are for both people against the
-same reference:
+same reference. The standard score requires all nine specified variables
+for each evaluated side. An incomplete profile raises an error;
+`allow_partial = TRUE` explicitly produces a labelled partial profile with
+missing-variable counts, which must not be interpreted as standard GPS:
 
-```{r gps, fig.height = 4.6}
+```{r gps, fig.alt = "Complete Gait Profile Scores and their component Gait Variable Scores for two individual examples.", fig.height = 4.6}
 gps <- rbind(
   transform(gait_profile_score(healthy, vancriekinge_reference), group = "Able-bodied"),
   transform(gait_profile_score(stroke, vancriekinge_reference), group = "After stroke"))
@@ -208,7 +236,7 @@ transform(gps[gps$variable == "GPS", c("group", "side", "gvs")], gvs = round(gvs
 width, stance, swing and double support per cycle; with a `group` column
 the two people can be compared directly:
 
-```{r spatiotemporal, fig.height = 4.6}
+```{r spatiotemporal, fig.alt = "Spatiotemporal measurements for two individual participants, with sides and cycles shown.", fig.height = 4.6}
 spatio <- function(group) {
   trials <- vancriekinge_trials[startsWith(names(vancriekinge_trials), group)]
   out <- do.call(rbind, lapply(trials, function(x) {
@@ -235,7 +263,7 @@ s[s$parameter %in% c("speed", "cadence", "step_length", "stance_pct"), ]
 A stroboscopic stick figure over one gait cycle shows the movement itself,
 from light (start of the cycle) to dark (end):
 
-```{r stick, fig.height = 3}
+```{r stick, fig.alt = "Successive measured poses during one gait cycle, fading from early to late.", fig.height = 3}
 plot_stick(gait_cycles(vancriekinge_trials$healthy_2, source = "file"), cycle = 1, n = 9)
 plot_stick(cycles_stroke, cycle = 2, n = 9)
 ```
@@ -247,7 +275,7 @@ the walk can be seen in three dimensions, from any point of view and as an
 animation. `vignette("reconstruction-3d", package = "gaitR")` builds that
 picture in stages.
 
-```{r teaser, fig.height = 3}
+```{r teaser, fig.alt = "Recorded full-body poses across one stride of the able-bodied example.", fig.height = 3}
 healthy <- gait_events_forceplate(vancriekinge_trials$healthy_1)
 plot_skeleton_3d(healthy, time = seq(2.76, 3.75, length.out = 6), azimuth = -10)
 ```
@@ -262,12 +290,12 @@ measurement noise affects event detection:
 sim <- gait_simulate(n_strides = 8, speed = 1.1, asymmetry = 0.15, noise = 1.5, seed = 1)
 sim <- gait_detect_events(gait_filter(sim, cutoff = 6))
 truth <- sim$truth$events
-fs <- sim$events[sim$events$type == "foot_strike", ]
-err <- vapply(seq_len(nrow(fs)), function(i) {
-  t <- truth$time[truth$side == fs$side[i] & truth$type == "foot_strike"]
-  1000 * (fs$time[i] - t[which.min(abs(t - fs$time[i]))])
-}, numeric(1))
-summary(err)
+truth$source <- "truth"
+truth$method <- "simulation"
+truth$frame <- round((truth$time - sim$start_time) * sim$rate) + 1L
+sim$events <- rbind(sim$events, truth[, names(sim$events)])
+comparison <- gait_compare_events(sim, reference = "truth")
+attr(comparison, "summary")
 ```
 
 ## Interactive app
@@ -283,8 +311,25 @@ also downloads the results and an R script that reproduces them.
 gait_app()
 ```
 
-```{r app-figure, echo = FALSE, out.width = "100%", fig.alt = "The gaitR app with gait curves of the stroke example against the normative band"}
+```{r app-figure, echo = FALSE, out.width = "100%", fig.alt = "The local gaitR app showing hip, knee and ankle curves for the bundled able-bodied example, with processing controls and the normative mean plus or minus one standard deviation"}
 knitr::include_graphics("figures/app-curves.png")
+```
+
+Open **Interactive 3D** to rotate the supplied marker/model geometry, scrub
+through the same recording and inspect its linked curves. Camera changes and
+rendering controls do not change the computed measurements.
+
+```{r app-3d, echo=FALSE, out.width="100%", fig.alt="The local app's interactive 3D tab at 3.30 seconds, with a right oblique view of the bundled able-bodied recording, camera controls, a time slider and linked knee-angle curves"}
+knitr::include_graphics("figures/app-3d.png")
+```
+
+The **Export** tab exposes the resolved analysis script, including the actual
+filter cutoff and event source. Download it alongside the result tables. For
+an uploaded recording, keep its original file and update the script's input
+path before replaying it on another computer.
+
+```{r app-export, echo=FALSE, out.width="100%", fig.alt="The export tab with CSV and C3D downloads beside the exact R commands used for the displayed example, including a 9.5 Hz cutoff chosen by residual analysis"}
+knitr::include_graphics("figures/app-export.png")
 ```
 
 ## Data source and licence

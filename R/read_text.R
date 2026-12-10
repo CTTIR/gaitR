@@ -162,7 +162,10 @@ gait_read_trc <- function(path) {
   info <- stats::setNames(as.list(vals[seq_along(keys)]), trimws(keys))
   rate <- as.numeric(info$DataRate %||% info$CameraRate)
   units <- tolower(trimws(info$Units %||% "mm"))
-  f_units <- switch(units, mm = 1, m = 1000, cm = 10, 1)
+  f_units <- switch(units, mm = 1, m = 1000, cm = 10, NA_real_)
+  if (!is.finite(f_units)) {
+    cli::cli_abort("Unsupported TRC coordinate unit {.val {units}}; expected mm, cm or m.")
+  }
   hdr <- strsplit(lines[hk + 2L], "\t")[[1]]
   marker_names <- trimws(hdr[-(1:2)])
   marker_names <- marker_names[nzchar(marker_names)]

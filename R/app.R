@@ -11,8 +11,9 @@
 #' The app needs the packages `shiny` and `bslib` (>= 0.6.0), which are only
 #' suggested by gaitR. It runs on this computer only by default (`host =
 #' "127.0.0.1"`): uploaded files stay in a temporary folder of the R session
-#' and nothing is sent elsewhere. Person identifiers in C3D files are removed
-#' on reading, as with [gait_read_c3d()].
+#' and nothing is sent elsewhere. Known C3D identifier fields are removed
+#' on reading, as with [gait_read_c3d()]. Review custom metadata and free text
+#' before sharing exports; pseudonymisation does not guarantee anonymous data.
 #'
 #' @param trial Optional `gait_trial` to open with.
 #' @param host Host to bind. The default makes the app reachable from this
@@ -136,8 +137,11 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
                            accept = c(".c3d", ".csv", ".trc", ".mot", ".sto", ".txt"),
                            placeholder = "C3D, Nexus CSV, TRC, MOT, keypoints"),
           shiny::numericInput("kp_rate", "Frame rate of keypoint files (Hz)", 30, 1, 1000),
+          shiny::fileInput("marker_upload", "Optional marker trial for MOT/STO signals",
+                           accept = c(".trc", ".c3d"), placeholder = "TRC or C3D on the same clock"),
           shiny::p(class = "gait-note",
-                   "Files stay on this computer; person identifiers in C3D files are removed."))
+                   "MOT/STO signals can be inspected alone. Attach a compatible marker trial for events and cycles.",
+                   "Files stay on this computer; known C3D identifier fields are removed."))
       ),
       bslib::accordion_panel(
         "Processing",
@@ -172,6 +176,7 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
     bslib::nav_panel(
       "Overview",
       shiny::uiOutput("boxes"),
+      shiny::textOutput("capabilities"),
       bslib::layout_columns(
         col_widths = c(7, 5),
         bslib::card(bslib::card_header("Heel trajectories and events"),
@@ -180,6 +185,14 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
                     shiny::verbatimTextOutput("trial_print"),
                     shiny::tableOutput("history"))
       )
+    ),
+    bslib::nav_panel(
+      "Signals",
+      bslib::card(bslib::card_header("Scalar signals on the recording clock"),
+                  shiny::plotOutput("signals_plot", height = "500px"),
+                  shiny::p(class = "gait-note",
+                           "Unnormalised signals remain available without markers or detected gait cycles."),
+                  shiny::downloadButton("dl_signals", "Signal samples (CSV)"))
     ),
     bslib::nav_panel(
       "Events",
@@ -218,6 +231,7 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
       ),
       bslib::card(bslib::card_header("Gait Profile Score against the normative band"),
                   shiny::tableOutput("gps"),
+                  shiny::downloadButton("dl_gps", "Profile scores (CSV)"),
                   shiny::p(class = "gait-note",
                            "Root mean square deviation from the normative mean, in degrees",
                            "(Baker et al. 2009). Values depend on the reference."))
@@ -248,6 +262,10 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
       )
     ),
     bslib::nav_panel(
+      "Interactive 3D",
+      shiny::uiOutput("scene_ui")
+    ),
+    bslib::nav_panel(
       "Filtering",
       bslib::layout_columns(
         col_widths = c(7, 5),
@@ -268,6 +286,7 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
           shiny::downloadButton("dl_curves", "Normalised curves (CSV)"),
           shiny::tags$hr(),
           shiny::textInput("deid", "Pseudonym for the C3D export", "S01"),
+          shiny::p(class = "gait-note", "The C3D export removes known identifier fields. Review custom metadata and free text before sharing."),
           shiny::downloadButton("dl_c3d", "Processed trial (C3D)")),
         bslib::card(
           bslib::card_header("Reproduce in R"),
@@ -316,14 +335,25 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
       }
       shiny::req(input$upload)
       path <- input$upload$datapath
-      tryCatch(
-        tryCatch(suppressMessages(gait_read(path)),
-                 error = function(e) {
-                   if (grepl("rate", conditionMessage(e))) {
-                     suppressMessages(gait_read(path, rate = input$kp_rate))
-                   } else stop(e)
-                 }),
-        error = fail)
+      tryCatch({
+        x <- .app_read_upload(path, input$kp_rate)
+        if (!is.null(x$signals) && !length(gait_point_names(x)) &&
+            !is.null(input$marker_upload)) {
+          marker <- suppressMessages(gait_read(input$marker_upload$datapath))
+          if (!length(gait_point_names(marker, c("marker", "keypoint", "virtual")))) {
+            cli::cli_abort("The attached trial has no marker trajectories.")
+          }
+          if (min(gait_time(marker)) < min(gait_time(x)) - 1e-8 ||
+              max(gait_time(marker)) > max(gait_time(x)) + 1e-8) {
+            cli::cli_abort("The signal recording must cover the attached marker trial on the same clock.")
+          }
+          import <- x$provenance$app_import
+          x <- gait_add_signals(marker, x)
+          x$provenance$app_import <- import
+          x$provenance$app_import$attached_markers <- TRUE
+        }
+        x
+      }, error = fail)
     })
 
     residual <- shiny::reactive({
@@ -344,18 +374,9 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
     processed <- shiny::reactive({
       x <- raw()
       shiny::req(x)
-      tryCatch({
-        if (input$max_gap > 0) x <- gait_fill_gaps(x, max_gap = input$max_gap)
-        if (is.finite(cutoff()) && cutoff() < x$rate / 2) x <- gait_filter(x, cutoff = cutoff())
-        if (isTRUE(input$use_fp) && !is.null(x$analogs) &&
-            !is.null(x$provenance$c3d_parameters$FORCE_PLATFORM)) {
-          x <- tryCatch(gait_events_forceplate(x), error = function(e) x)
-        }
-        x <- gait_detect_events(x, method = input$method)
-        src <- input$cycle_source
-        if (!any(x$events$source == src)) src <- "algorithm"
-        gait_cycles(x, source = src)
-      }, error = fail)
+      tryCatch(.app_process(x, max_gap = input$max_gap, cutoff = cutoff(),
+                            use_fp = input$use_fp, method = input$method,
+                            cycle_source = input$cycle_source), error = fail)
     })
 
     trial <- shiny::reactive({
@@ -367,7 +388,7 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
     has_cycles <- shiny::reactive(!is.null(trial()$cycles) && any(trial()$cycles$valid))
 
     st <- shiny::reactive({
-      shiny::validate(shiny::need(has_cycles(), "No valid gait cycles in this trial."))
+      if (!has_cycles()) return(NULL)
       tryCatch(gait_spatiotemporal(trial()), error = function(e) NULL)
     })
 
@@ -400,13 +421,26 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
         bslib::value_box("Duration", sprintf("%.2f s", gait_n_frames(x) / x$rate),
                          sprintf("%g Hz, %s", x$rate, x$space)),
         bslib::value_box("Gait cycles", sprintf("%d L / %d R", n_l, n_r),
-                         paste("events:", input$method)),
+                         paste("events:", x$provenance$app_config$cycle_source %||% "unavailable")),
         bslib::value_box("Walking speed", paste(val("speed", 2), "m/s")),
         bslib::value_box("Cadence", paste(val("cadence", 1), "steps/min")),
         bslib::value_box("Stride length", paste(val("stride_length", 2), "m"))
       )
     })
-    output$overview_events <- shiny::renderPlot(plot_gait_events(trial()), res = 96)
+    output$capabilities <- shiny::renderText(paste(trial()$provenance$app_config$notes,
+                                                  collapse = " "))
+    output$overview_events <- shiny::renderPlot({
+      x <- trial()
+      if (isTRUE(x$provenance$app_config$detect)) plot_gait_events(x) else .app_signal_plot(x)
+    }, res = 96, alt = function() {
+      x <- trial()
+      if (isTRUE(x$provenance$app_config$detect)) {
+        sprintf("Heel and toe trajectories over recording time, with %d foot strike and foot off annotations. The Events table gives their times and sources.",
+          sum(x$events$type %in% c("foot_strike", "foot_off")))
+      } else sprintf("Scalar signals over recording time in seconds; %d channels retain their recorded units.", ncol(x$signals))
+    })
+    output$signals_plot <- shiny::renderPlot(.app_signal_plot(trial()), res = 96,
+      alt = "Recorded scalar signals over time in seconds, separated by channel and labelled with their units. Missing samples interrupt the curves.")
     output$trial_print <- shiny::renderPrint(print(trial()))
     output$history <- shiny::renderTable({
       h <- gait_history(trial())
@@ -414,7 +448,13 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
     })
 
     # ---- events ----
-    output$events_plot <- shiny::renderPlot(plot_gait_events(trial()), res = 96)
+    output$events_plot <- shiny::renderPlot({
+      shiny::validate(shiny::need(isTRUE(trial()$provenance$app_config$detect),
+                                  "Event trajectories require heel, toe and pelvis markers."))
+      plot_gait_events(trial())
+    }, res = 96, alt = function() sprintf(
+      "Heel and toe trajectories over recording time, with %d foot strike and foot off annotations. Compare event sources in the accompanying table; annotations alone do not establish detector accuracy.",
+      sum(trial()$events$type %in% c("foot_strike", "foot_off"))))
     output$events_table <- shiny::renderTable({
       e <- trial()$events
       e <- e[order(e$time), ]
@@ -427,8 +467,11 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
       shiny::validate(shiny::need(any(x$events$source == ref),
                                   "No events from this reference in the trial."))
       sm <- attr(gait_compare_events(x, reference = ref), "summary")
+      sm <- sm[, c("type", "n", "n_matched", "n_missed", "bias_ms", "mae_ms",
+                   "within_20ms_pct", "all_reference_within_20ms_pct")]
       sm$type <- c(foot_off = "Foot off", foot_strike = "Foot strike")[sm$type]
-      names(sm) <- c("Event", "n", "Detected %", "Bias", "SD", "MAE", "Within 20 ms %")
+      names(sm) <- c("Event", "References", "Matched", "Missed", "Bias", "MAE",
+                     "Matched within 20 ms %", "All references within 20 ms %")
       sm
     }, digits = 1)
 
@@ -445,8 +488,12 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
       plot_gait_curves(d, component = input$component, reference = ref, x = trial(),
                        cycles = isTRUE(input$show_cycles), band = isTRUE(input$show_band),
                        ncol = 3)
-    }, res = 96)
-    output$gps <- shiny::renderTable({
+    }, res = 96, alt = function() paste0(
+      "Selected variables across 0 to 100 percent of the gait cycle: ",
+      paste(input$variables, collapse = ", "), ". Anatomical left and right sides are compared; units are labelled per variable.",
+      if (isTRUE(input$show_band)) " Shading shows variation between recorded cycles." else "",
+      if (isTRUE(input$show_ref)) " Reference bands are included where variables match." else ""))
+    gps <- shiny::reactive({
       x <- trial()
       shiny::validate(shiny::need(has_cycles(), "No valid gait cycles."))
       vars <- intersect(c(outer(c("L", "R"), c("PelvisAngles", "HipAngles", "KneeAngles",
@@ -454,14 +501,14 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
                         gait_point_names(x))
       shiny::validate(shiny::need(length(vars) > 0,
                                   "Needs Plug-in Gait angles (not available for this trial)."))
-      g <- gait_profile_score(gait_normalise(x, variables = vars),
-                              .gait_data("vancriekinge_reference"))
-      w <- stats::reshape(as.data.frame(g[, c("label", "side", "gvs")]), idvar = "label",
-                          timevar = "side", direction = "wide")
-      names(w) <- sub("^gvs\\.", "", names(w))
-      names(w)[1] <- "Variable"
-      names(w) <- sub("^left$", "Left", sub("^right$", "Right", sub("^both$", "Both", names(w))))
-      w
+      gait_profile_score(gait_normalise(x, variables = vars),
+                          .gait_data("vancriekinge_reference"), allow_partial = TRUE)
+    })
+    output$gps <- shiny::renderTable({
+      g <- gps()
+      data.frame(Variable = g$label, Side = g$side, Degrees = g$gvs,
+                  Coverage = paste0(g$n_variables, "/", g$n_expected),
+                  Complete = g$complete, Missing = g$missing)
     }, digits = 1, na = "")
 
     # ---- spatiotemporal ----
@@ -474,7 +521,9 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
       s <- st()
       shiny::req(s)
       plot_spatiotemporal(s)
-    }, res = 96)
+    }, res = 96, alt = function() sprintf(
+      "Spatiotemporal outcomes for %d valid cycles, separated by anatomical side. Each observation is a gait cycle from this recording, not an independent participant; units vary by parameter.",
+      nrow(st())))
 
     # ---- stick ----
     output$frame_slider <- shiny::renderUI({
@@ -495,14 +544,40 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
         shiny::req(input$stick_time)
         plot_stick(x, time = input$stick_time, plane = input$stick_plane)
       }
-    }, res = 96)
+    }, res = 96, alt = function() paste0(
+      "Marker-based stick figure in the ", input$stick_plane, " plane. ",
+      if (identical(input$stick_mode, "cycle"))
+        "Successive poses span the selected gait cycle; gaps in tracking remain visible." else
+        sprintf("Pose at %.2f seconds on the recording clock.", input$stick_time)))
 
     # ---- filtering ----
+    output$scene_ui <- shiny::renderUI({
+      x <- trial()
+      if (x$space != "lab" || !length(gait_point_names(x))) {
+        return(shiny::p("Interactive 3D requires a trial with laboratory marker coordinates."))
+      }
+      if (!all(vapply(c("htmlwidgets", "htmltools", "plotly"), requireNamespace,
+                       logical(1), quietly = TRUE))) {
+        return(shiny::p("Install htmlwidgets, htmltools and plotly to use interactive 3D."))
+      }
+      gait_widget_output("scene", height = "760px")
+    })
+    if (all(vapply(c("htmlwidgets", "htmltools", "plotly"), requireNamespace,
+                    logical(1), quietly = TRUE))) {
+      output$scene <- render_gait_widget({
+        x <- trial()
+        shiny::validate(shiny::need(x$space == "lab" && length(gait_point_names(x)),
+                                    "Laboratory marker coordinates are required."))
+        gait_widget(x)
+      })
+    }
     output$residual <- shiny::renderPlot({
       r <- residual()
       shiny::validate(shiny::need(!is.null(r), "No marker or keypoint trajectories to analyse."))
       plot_residual_cutoff(r)
-    }, res = 96)
+    }, res = 96, alt = function() sprintf(
+      "Residual displacement across candidate filter cutoff frequencies. The estimated cutoff is %.2f Hz; inspect the residual curve before applying this processing choice.",
+      residual()$cutoff))
     output$log <- shiny::renderTable({
       h <- gait_history(trial())
       h[, intersect(c("step", "details"), names(h)), drop = FALSE]
@@ -518,6 +593,8 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
     output$dl_cycles <- csv("cycles", function() trial()$cycles)
     output$dl_st <- csv("spatiotemporal", function() st())
     output$dl_curves <- csv("curves", function() curves())
+    output$dl_gps <- csv("profile_scores", function() gps())
+    output$dl_signals <- csv("signals", function() .app_signals_long(trial()))
     output$dl_c3d <- shiny::downloadHandler(
       filename = function() "gaitR_trial.c3d",
       content = function(file) {
@@ -527,7 +604,7 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
         x <- gait_deidentify(x, id = id)
         gait_write_c3d(x, file)
       })
-    code <- shiny::reactive(.app_code(input, cutoff()))
+    code <- shiny::reactive(.app_code(input, trial()$provenance$app_config))
     output$code <- shiny::renderText(code())
     output$dl_code <- shiny::downloadHandler(
       filename = function() "gaitR_analysis.R",
@@ -561,8 +638,102 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
   out
 }
 
-# An R script that reproduces the app's settings.
-.app_code <- function(input, cutoff) {
+# Resolve actual operations once; both the UI and export use this record.
+.app_process <- function(x, max_gap, cutoff, use_fp, method, cycle_source) {
+  config <- list(max_gap = 0L, cutoff = NA_real_, forceplate = FALSE,
+                  detect = FALSE, method = method, cycle_source = NULL,
+                  has_cycles = FALSE, notes = character(0),
+                  import = x$provenance$app_import %||% list(rate = NULL))
+  if (max_gap > 0 && length(gait_point_names(x))) {
+    x <- gait_fill_gaps(x, max_gap = max_gap)
+    config$max_gap <- max_gap
+  }
+  filter_points <- gait_point_names(x, c("marker", "virtual", "keypoint"))
+  if (length(filter_points) && is.finite(cutoff) && cutoff > 0 && cutoff < x$rate / 2) {
+    x <- gait_filter(x, cutoff = cutoff)
+    config$cutoff <- cutoff
+  } else if (length(filter_points) && is.finite(cutoff)) {
+    config$notes <- c(config$notes, "Filtering skipped: the cut-off is outside the trial's usable frequency range.")
+  }
+  if (isTRUE(use_fp) && !is.null(x$analogs) &&
+      !is.null(x$provenance$c3d_parameters$FORCE_PLATFORM)) {
+    fp <- tryCatch(gait_events_forceplate(x), error = function(e) e)
+    if (inherits(fp, "error")) {
+      config$notes <- c(config$notes, paste("Force-plate events unavailable:", conditionMessage(fp)))
+    } else {
+      x <- fp
+      config$forceplate <- TRUE
+    }
+  }
+  heels <- vapply(c("left", "right"), function(sd)
+    !is.na(gait_find_marker(x, "heel", sd)) && !is.na(gait_find_marker(x, "toe", sd)), logical(1))
+  pelvis <- if (any(heels)) tryCatch(.pelvis_centre(x), error = function(e) NULL) else NULL
+  if (!is.null(pelvis)) {
+    detected <- tryCatch(gait_detect_events(x, method = method), error = function(e) e)
+    if (inherits(detected, "error")) {
+      config$notes <- c(config$notes, paste("Marker events unavailable:", conditionMessage(detected)))
+    } else {
+      x <- detected
+      config$detect <- TRUE
+      config$event_methods <- unique(x$events$method[x$events$source == "algorithm"])
+    }
+  } else {
+    config$notes <- c(config$notes,
+      "Marker event detection needs heel, toe and pelvis trajectories. Available signals can still be inspected and exported.")
+  }
+  available <- unique(x$events$source[x$events$type == "foot_strike"])
+  candidates <- unique(c(cycle_source, "algorithm", "file", "forceplate", "user"))
+  source <- candidates[candidates %in% available][1]
+  if (length(source) && !is.na(source)) {
+    cycled <- tryCatch(gait_cycles(x, source = source), error = function(e) e)
+    if (inherits(cycled, "error")) {
+      config$notes <- c(config$notes, paste("Cycles unavailable:", conditionMessage(cycled)))
+    } else {
+      x <- cycled
+      config$cycle_source <- source
+      config$has_cycles <- any(x$cycles$valid)
+      if (!identical(source, cycle_source)) {
+        config$notes <- c(config$notes, sprintf("Cycle source resolved to %s; %s events are unavailable.",
+                                                source, cycle_source))
+      }
+    }
+  }
+  x$provenance$app_config <- config
+  x
+}
+
+.app_read_upload <- function(path, rate) {
+  used_rate <- NULL
+  x <- tryCatch(suppressMessages(gait_read(path)), error = function(e) {
+    if (!grepl("rate", conditionMessage(e), fixed = TRUE)) stop(e)
+    used_rate <<- rate
+    suppressMessages(gait_read(path, rate = rate))
+  })
+  x$provenance$app_import <- list(rate = used_rate)
+  x
+}
+
+.app_signals_long <- function(x) {
+  shiny::validate(shiny::need(!is.null(x$signals) && ncol(x$signals),
+                              "This trial has no scalar signals."))
+  do.call(rbind, lapply(seq_len(ncol(x$signals)), function(j) {
+    data.frame(time = gait_time(x), channel = colnames(x$signals)[j],
+                unit = x$signal_info$unit[j], value = x$signals[, j])
+  }))
+}
+
+.app_signal_plot <- function(x) {
+  d <- .app_signals_long(x)
+  d$label <- ifelse(nzchar(d$unit), paste0(d$channel, " (", d$unit, ")"), d$channel)
+  ggplot2::ggplot(d, ggplot2::aes(x = .data$time, y = .data$value)) +
+    ggplot2::geom_line(colour = gait_colours()[["both"]], linewidth = 0.5, na.rm = TRUE) +
+    ggplot2::facet_wrap(~label, scales = "free_y", ncol = 2) +
+    ggplot2::labs(x = "Time (s)", y = NULL) + theme_gait()
+}
+
+# An R script reproducing only the operations that the app actually applied.
+.app_code <- function(input, config) {
+  quote_r <- function(x) paste(deparse(as.character(x)), collapse = "")
   read <- switch(input$source,
     healthy = sprintf("x <- vancriekinge_trials$healthy_%s", input$example_trial),
     stroke = sprintf("x <- vancriekinge_trials$stroke_%s", input$example_trial),
@@ -571,26 +742,38 @@ pre, code { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt
                   input$sim_speed, input$sim_cadence, input$sim_asym, input$sim_noise,
                   input$sim_seed),
     given = "x <- my_trial  # the trial passed to gait_app()",
-    upload = sprintf('x <- gait_read("%s")', gsub('"', "", input$upload$name %||% "file")))
+    upload = sprintf("x <- gait_read(%s%s)", quote_r(input$upload$name %||% "file"),
+                      if (is.null(config$import$rate)) "" else
+                        sprintf(", rate = %g", config$import$rate)))
   lines <- c("library(gaitR)", "", read)
-  if (input$max_gap > 0) lines <- c(lines, sprintf("x <- gait_fill_gaps(x, max_gap = %d)",
-                                                   as.integer(input$max_gap)))
-  if (is.finite(cutoff)) {
+  if (isTRUE(config$import$attached_markers)) {
+    lines <- c(lines, sprintf("markers <- gait_read(%s)", quote_r(input$marker_upload$name)),
+                "x <- gait_add_signals(markers, x)")
+  }
+  if (config$max_gap > 0) lines <- c(lines, sprintf("x <- gait_fill_gaps(x, max_gap = %d)",
+                                                   as.integer(config$max_gap)))
+  if (is.finite(config$cutoff)) {
     lines <- c(lines, if (input$filter_mode == "auto")
-      "# cut-off from gait_residual_cutoff(x)$cutoff",
-      sprintf("x <- gait_filter(x, cutoff = %g)", cutoff))
+      "# cut-off selected by residual analysis for this recording",
+      sprintf("x <- gait_filter(x, cutoff = %.17g)", config$cutoff))
   }
-  if (isTRUE(input$use_fp) && input$source %in% c("healthy", "stroke", "upload", "given")) {
-    lines <- c(lines, "x <- gait_events_forceplate(x)  # C3D files with force plates")
+  if (isTRUE(config$forceplate)) lines <- c(lines, "x <- gait_events_forceplate(x)")
+  if (isTRUE(config$detect)) {
+    lines <- c(lines, sprintf("x <- gait_detect_events(x, method = %s)", quote_r(config$method)))
   }
-  lines <- c(lines,
-             sprintf('x <- gait_detect_events(x, method = "%s")', input$method),
-             sprintf('x <- gait_cycles(x, source = "%s")', input$cycle_source),
-             "st <- gait_spatiotemporal(x)",
-             "gait_spatiotemporal_summary(st)",
-             sprintf("curves <- gait_normalise(x, variables = c(%s))",
-                     paste0('"', input$variables, '"', collapse = ", ")),
-             sprintf('plot_gait_curves(curves, component = "%s", reference = vancriekinge_reference, x = x)',
-                     input$component))
+  if (!is.null(config$cycle_source)) {
+    lines <- c(lines, sprintf("x <- gait_cycles(x, source = %s)", quote_r(config$cycle_source)))
+  }
+  if (isTRUE(config$has_cycles)) {
+    lines <- c(lines, "st <- gait_spatiotemporal(x)", "gait_spatiotemporal_summary(st)")
+    if (length(input$variables)) {
+      lines <- c(lines, sprintf("curves <- gait_normalise(x, variables = %s)", quote_r(input$variables)),
+                   sprintf("plot_gait_curves(curves, component = %s, reference = %s, x = x)",
+                             quote_r(input$component), if (isTRUE(input$show_ref)) "vancriekinge_reference" else "NULL"))
+    }
+  } else {
+    lines <- c(lines, "# No valid cycles were available; inspect recording-clock samples.",
+                 "events <- x$events", "signals <- x$signals", "time <- gait_time(x)")
+  }
   paste(lines, collapse = "\n")
 }

@@ -20,6 +20,9 @@
 #'   `"force"`, `"moment"`, `"power"`, `"scalar"`, `"keypoint"` or `"virtual"`.
 #'   Recycled if of length one.
 #' @param point_unit Character vector of units, one per point (recycled).
+#'   Laboratory marker, keypoint and virtual-point coordinates supplied in
+#'   metres or centimetres are converted to millimetres. Unknown spatial units
+#'   are rejected. Image coordinates must use pixels (`"px"`).
 #' @param confidence Optional numeric matrix `[frames, points]` with values in
 #'   0 to 1 (keypoint confidence or visibility).
 #' @param signals Optional numeric matrix `[frames, channels]` of scalar time
@@ -60,14 +63,17 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
                        vertical = NA_character_, start_time = 0,
                        meta = list(), source = "user") {
   space <- match.arg(space)
-  if (missing(rate) || !is.numeric(rate) || length(rate) != 1L || !(rate > 0)) {
-    cli::cli_abort("{.arg rate} must be a single positive number (Hz).")
+  if (missing(rate) || !.finite_scalar(rate) || rate <= 0) {
+    cli::cli_abort("{.arg rate} must be a single finite positive number (Hz).")
   }
+  if (!.finite_scalar(start_time)) cli::cli_abort("{.arg start_time} must be a single finite number (s).")
+  if (!is.list(meta)) cli::cli_abort("{.arg meta} must be a named list.")
   n_frames <- NA_integer_
   if (!is.null(points)) {
     if (is.data.frame(points) || length(dim(points)) != 3L || dim(points)[3] != 3L) {
       cli::cli_abort("{.arg points} must be an array [frames, points, 3].")
     }
+    if (!is.numeric(points)) cli::cli_abort("{.arg points} must be numeric.")
     storage.mode(points) <- "double"
     nm <- dimnames(points)[[2]]
     if (is.null(nm)) nm <- paste0("P", seq_len(dim(points)[2]))
@@ -79,6 +85,7 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
   }
   if (!is.null(signals)) {
     signals <- as.matrix(signals)
+    if (!is.numeric(signals)) cli::cli_abort("{.arg signals} must be numeric.")
     storage.mode(signals) <- "double"
     if (is.null(colnames(signals))) colnames(signals) <- paste0("S", seq_len(ncol(signals)))
     if (is.na(n_frames)) n_frames <- nrow(signals)
@@ -87,7 +94,7 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
   # from the analog samples
   if (is.na(n_frames) && !is.null(analogs) && isTRUE(is.finite(analog_rate)) && isTRUE(is.finite(rate)) &&
       rate > 0 && analog_rate >= rate) {
-    n_frames <- as.integer(floor(NROW(analogs) / round(analog_rate / rate)))
+    n_frames <- as.integer(floor(NROW(analogs) * rate / analog_rate))
   }
   if (is.na(n_frames)) n_frames <- 0L
   if (dim(points)[1] == 0L && dim(points)[2] == 0L && n_frames > 0L) {
@@ -98,6 +105,13 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
   if (is.null(point_unit)) {
     point_unit <- if (space == "image") "px" else "mm"
   }
+  for (field in c("point_type", "point_unit")) {
+    value <- get(field)
+    if (!is.character(value) || anyNA(value) ||
+        (n_points > 0L && !length(value) %in% c(1L, n_points))) {
+      cli::cli_abort("{.arg {field}} must contain one value or one per point.")
+    }
+  }
   point_info <- tibble::tibble(
     name = as.character(dimnames(points)[[2]]),
     type = rep_len(point_type, n_points),
@@ -105,8 +119,13 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
   )
   if (!is.null(confidence)) {
     confidence <- as.matrix(confidence)
+    if (!is.numeric(confidence)) cli::cli_abort("{.arg confidence} must be numeric.")
     storage.mode(confidence) <- "double"
     colnames(confidence) <- dimnames(points)[[2]]
+  }
+  if (!is.null(signals) && (!is.character(signal_unit) || anyNA(signal_unit) ||
+      !length(signal_unit) %in% c(1L, ncol(signals)))) {
+    cli::cli_abort("{.arg signal_unit} must contain one text value or one per channel.")
   }
   signal_info <- if (is.null(signals)) NULL else
     tibble::tibble(name = colnames(signals),
@@ -114,10 +133,15 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
   analog_info <- NULL
   if (!is.null(analogs)) {
     analogs <- as.matrix(analogs)
+    if (!is.numeric(analogs)) cli::cli_abort("{.arg analogs} must be numeric.")
     storage.mode(analogs) <- "double"
     if (is.null(colnames(analogs))) colnames(analogs) <- paste0("A", seq_len(ncol(analogs)))
-    if (!isTRUE(is.numeric(analog_rate) && analog_rate > 0)) {
-      cli::cli_abort("{.arg analog_rate} is required with {.arg analogs}.")
+    if (!.finite_scalar(analog_rate) || analog_rate <= 0) {
+      cli::cli_abort("A finite positive {.arg analog_rate} is required with {.arg analogs}.")
+    }
+    if (!is.character(analog_unit) || anyNA(analog_unit) ||
+        !length(analog_unit) %in% c(1L, ncol(analogs))) {
+      cli::cli_abort("{.arg analog_unit} must contain one text value or one per channel.")
     }
     analog_info <- tibble::tibble(name = colnames(analogs),
                                   unit = rep_len(analog_unit, ncol(analogs)))
@@ -142,6 +166,7 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
     cycles = .empty_cycles(),
     provenance = list(source = source, log = .empty_log())
   ), class = "gait_trial")
+  tr <- .normalise_spatial_units(tr)
   tr <- .log_step(tr, "create", paste0("source = ", source))
   validate_gait_trial(tr)
 }
@@ -152,25 +177,117 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
 #' informative error if the object is inconsistent.
 #'
 #' @param x A `gait_trial`.
+#' @param event_bounds Whether to retain annotations outside the acquired
+#'   recording (`"allow"`, the default for readers of cropped C3D trials), or
+#'   reject them (`"error"`). Event times must always be finite and any supplied
+#'   frame indices must agree with the trial clock.
 #' @return `x`, invisibly.
 #' @export
-validate_gait_trial <- function(x) {
+validate_gait_trial <- function(x, event_bounds = c("allow", "error")) {
+  event_bounds <- match.arg(event_bounds)
   if (!inherits(x, "gait_trial")) cli::cli_abort("{.arg x} is not a {.cls gait_trial}.")
+  if (!.finite_scalar(x$rate) || x$rate <= 0) cli::cli_abort("{.field rate} must be finite and positive.")
+  if (!.finite_scalar(x$start_time)) cli::cli_abort("{.field start_time} must be finite.")
+  if (length(x$space) != 1L || is.na(x$space) || !x$space %in% c("lab", "image")) {
+    cli::cli_abort("{.field space} must be lab or image.")
+  }
+  if (length(x$vertical) != 1L ||
+      (!is.na(x$vertical) && !x$vertical %in% c("x", "y", "z"))) {
+    cli::cli_abort("{.field vertical} must be x, y, z or NA.")
+  }
   d <- dim(x$points)
   if (length(d) != 3L || d[3] != 3L) cli::cli_abort("Points must be [frames, points, 3].")
+  if (!is.numeric(x$points) || any(is.infinite(x$points))) {
+    cli::cli_abort("Points must be numeric; use NA for missing coordinates, not Inf.")
+  }
   nm <- dimnames(x$points)[[2]]
-  if (anyDuplicated(nm)) {
-    cli::cli_abort("Duplicated point names: {.val {unique(nm[duplicated(nm)])}}.")
+  if (length(nm) != d[2] || anyNA(nm) || any(!nzchar(nm)) || anyDuplicated(nm)) {
+    cli::cli_abort("Point names must be nonempty and unique.")
   }
-  if (nrow(x$point_info) != d[2]) cli::cli_abort("{.field point_info} does not match points.")
-  if (!is.null(x$confidence) && !identical(dim(x$confidence), d[1:2])) {
-    cli::cli_abort("{.field confidence} must be [frames, points].")
+  if (!is.data.frame(x$point_info) ||
+      !all(c("name", "type", "unit") %in% names(x$point_info)) ||
+      nrow(x$point_info) != d[2] || !identical(as.character(x$point_info$name), as.character(nm))) {
+    cli::cli_abort("{.field point_info} names and rows must match points in order.")
   }
-  if (!is.null(x$signals) && nrow(x$signals) != d[1] && d[2] > 0L) {
-    cli::cli_abort("{.field signals} must have one row per frame.")
+  if (anyNA(x$point_info$type) || any(!x$point_info$type %in%
+      c("marker", "angle", "force", "moment", "power", "scalar", "keypoint", "virtual"))) {
+    cli::cli_abort("Unsupported point type in {.field point_info}.")
   }
-  if (!x$space %in% c("lab", "image")) cli::cli_abort("{.field space} must be lab or image.")
+  if (!is.character(x$point_info$unit) || anyNA(x$point_info$unit)) {
+    cli::cli_abort("Point units must be text.")
+  }
+  spatial <- x$point_info$type %in% c("marker", "keypoint", "virtual")
+  expected <- if (x$space == "lab") "mm" else "px"
+  if (any(x$point_info$unit[spatial] != expected)) {
+    cli::cli_abort("Spatial points in {.val {x$space}} space must use {.val {expected}}. Supply known units to {.fn gait_trial} for conversion; unknown spatial units cannot be analysed.")
+  }
+  if (!is.null(x$confidence)) {
+    if (!is.numeric(x$confidence) || !identical(dim(x$confidence), d[1:2]) ||
+        any(x$confidence < 0 | x$confidence > 1, na.rm = TRUE)) {
+      cli::cli_abort("{.field confidence} must be [frames, points], with values in 0 to 1 or NA.")
+    }
+  }
+  for (stream in c("signals", "analogs")) {
+    values <- x[[stream]]
+    if (is.null(values)) next
+    info <- x[[if (stream == "signals") "signal_info" else "analog_info"]]
+    sn <- colnames(values)
+    if (!is.matrix(values) || !is.numeric(values) || any(is.infinite(values))) {
+      cli::cli_abort("{.field {stream}} must be a numeric matrix; use NA for missing samples.")
+    }
+    if (length(sn) != ncol(values) || anyNA(sn) || any(!nzchar(sn)) || anyDuplicated(sn)) {
+      cli::cli_abort("Names of {.field {stream}} must be nonempty and unique.")
+    }
+    if (!is.data.frame(info) || !all(c("name", "unit") %in% names(info)) ||
+        !identical(as.character(info$name), sn) || nrow(info) != ncol(values) ||
+        !is.character(info$unit) || anyNA(info$unit)) {
+      cli::cli_abort("Metadata for {.field {stream}} must match its channels and units.")
+    }
+    if (stream == "signals" && nrow(values) != d[1]) {
+      cli::cli_abort("{.field signals} must have one row per frame.")
+    }
+    if (stream == "analogs") {
+      if (!.finite_scalar(x$analog_rate) || x$analog_rate <= 0) {
+        cli::cli_abort("{.field analog_rate} must be finite and positive.")
+      }
+      if (abs(nrow(values) / x$analog_rate - d[1] / x$rate) >
+          max(1 / x$rate, 1 / x$analog_rate) + 1e-8) {
+        cli::cli_abort("Analog and point recording durations differ by more than one sample interval.")
+      }
+    }
+  }
+  ev <- x$events
+  if (!is.data.frame(ev) || !all(c("side", "type", "time", "frame", "source") %in% names(ev)) ||
+      !is.numeric(ev$time) || any(!is.finite(ev$time)) ||
+      anyNA(ev$side) || any(!ev$side %in% c("left", "right", "none")) ||
+      anyNA(ev$type) || any(!nzchar(ev$type)) || anyNA(ev$source)) {
+    cli::cli_abort("Events need valid sides, event types, sources and finite times.")
+  }
+  if (any(!is.na(ev$frame) & (ev$frame != .time_to_frame(x, ev$time)))) {
+    cli::cli_abort("Event frames must agree with event times and the trial clock.")
+  }
+  if (event_bounds == "error" && nrow(ev) && (d[1] == 0L ||
+      any(ev$time < x$start_time - 1e-8 |
+          ev$time > x$start_time + (d[1] - 1) / x$rate + 1e-8))) {
+    cli::cli_abort("Event times outside the acquired recording; window or review these annotations.")
+  }
   invisible(x)
+}
+
+# Canonical spatial units at construction and supported import boundaries.
+.normalise_spatial_units <- function(x) {
+  if (x$space != "lab" || !nrow(x$point_info)) return(x)
+  spatial <- x$point_info$type %in% c("marker", "keypoint", "virtual")
+  unit <- tolower(trimws(x$point_info$unit))
+  scale <- c(mm = 1, m = 1000, cm = 10,
+    millimeter = 1, millimeters = 1, millimetre = 1, millimetres = 1,
+    centimeter = 10, centimeters = 10, centimetre = 10, centimetres = 10,
+    meter = 1000, meters = 1000, metre = 1000, metres = 1000)[unit]
+  for (i in which(spatial & !is.na(scale))) {
+    if (scale[i] != 1) x$points[, i, ] <- x$points[, i, ] * scale[i]
+    x$point_info$unit[i] <- "mm"
+  }
+  x
 }
 
 #' @export
@@ -299,7 +416,8 @@ gait_points_long <- function(x, names = NULL) {
 #' @param name Name of the new point.
 #' @param value Numeric matrix `[frames, 3]`.
 #' @param type Point type (see [gait_trial()]).
-#' @param unit Unit of the point.
+#' @param unit Unit of the point. Spatial units follow [gait_trial()]; laboratory
+#'   coordinates in metres or centimetres are converted to millimetres.
 #' @return The modified `gait_trial`.
 #' @export
 #' @examples
@@ -331,7 +449,7 @@ gait_set_point <- function(x, name, value, type = "virtual", unit = NULL) {
     x$point_info$type[i] <- type
     x$point_info$unit[i] <- unit
   }
-  x
+  validate_gait_trial(.normalise_spatial_units(x))
 }
 
 #' Keep a time window of a trial
@@ -386,6 +504,8 @@ gait_history <- function(x) {
 
 
 # ---- internal helpers --------------------------------------------------------
+
+.finite_scalar <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
 
 .empty_log <- function() {
   tibble::tibble(step = character(0), details = character(0),

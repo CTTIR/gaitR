@@ -22,8 +22,19 @@ gaitR finds heel, toe, pelvis and other landmarks automatically for common
 marker sets ('Vicon' Plug-in Gait and CGM, 'OpenCap', IOR/CAST style names)
 and keypoint skeletons. Use this function to check which points are used,
 and the \code{markers} arguments of processing functions to override them.
+Kuopio marker names are also recognised for the heel (\code{Foot1}), lateral
+ankle (\code{Tibia6}), lateral knee (\code{Femur6}) and forefoot (\code{Foot2}, then \code{Foot3}).
+This fallback requires all four \code{Pelvis1}--\code{Pelvis4} cluster labels, and
+existing conventional marker names take precedence.
+The dataset reports swapped forefoot labels in some recordings; these are
+forefoot proxies, not a guaranteed hallux location. Pelvis cluster markers
+are never relabelled as ASIS, PSIS or anatomical hip centres.
 }
 \examples{
 tr <- gait_simulate(n_strides = 2)
 gait_find_marker(tr, "heel", "left")
+}
+\references{
+Kuopio gait dataset, version 1.0.0, marker-location table and
+labelling caveats. \doi{10.5281/zenodo.10559504}.
 }

@@ -25,7 +25,8 @@ coordinates are normalised (nearly all within 0 to 1; pose estimators
 place occluded landmarks slightly outside), they are converted to pixels.}
 
 \item{mirror}{Set to \code{TRUE} for mirrored (selfie) videos: left and right
-labels are swapped and x is flipped.}
+labels are swapped and x is flipped about the supplied image width.
+Requires \code{image_size}; a landmark maximum is not an image boundary.}
 
 \item{min_confidence}{Optional threshold: samples with a lower confidence
 are set to missing, so that gap filling and filtering bridge them.}

@@ -29,6 +29,8 @@ jobs:
         shell: Rscript {0}
       - name: Sync current branding across site versions
         run: Rscript tools/branding/sync-site.R docs
+      - name: Preserve development documentation links
+        run: Rscript tools/site-redirects.R docs
 
       - name: Deploy to GitHub pages
         uses: JamesIves/github-pages-deploy-action@v4

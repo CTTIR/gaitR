@@ -1,0 +1,5 @@
+dependencies:
+  - name: gait-widget-style
+    version: 1.0.0
+    src: htmlwidgets
+    stylesheet: gait_widget.css

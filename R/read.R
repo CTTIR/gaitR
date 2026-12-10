@@ -73,6 +73,10 @@ gait_readers <- function() {
   gait_register_reader("vicon_csv", gait_read_vicon_csv, "csv", "Vicon Nexus CSV export")
   gait_register_reader("trc", gait_read_trc, "trc", "OpenSim/OpenCap marker file")
   gait_register_reader("mot", gait_read_mot, c("mot", "sto"), "OpenSim motion/storage file")
+  gait_register_reader("bids_motion", gait_read_bids_motion, character(),
+                       "One Motion-BIDS tracking system with explicit sidecars")
+  gait_register_reader("insole_gaitrite", gait_read_insole_gaitrite, character(),
+                       "One raw-signal foot recording from Insole-GAITRite release 1")
   gait_register_reader("keypoints", gait_read_keypoints, c("json", "csv", "<dir>"),
                        "Pose estimation keypoints (MediaPipe, OpenPose, tables)")
 }

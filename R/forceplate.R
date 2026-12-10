@@ -12,9 +12,9 @@
 #' the other foot is not near the floor over the plate during the contact
 #' (otherwise both feet may have loaded it), the heel lies within the plate
 #' outline at contact onset and the toe at the end, and the same foot does not
-#' load another plate at the same time. On Vicon data of 138 adults (Van
-#' Criekinge et al. 2023) 97 % of these events agreed within 20 ms with the
-#' labelled events of the dataset. Event times are interpolated between analog samples.
+#' load another plate at the same time. Force contacts and labelled kinematic
+#' events can follow different definitions; their timing agreement is dataset
+#' specific. Event times are interpolated between analog samples.
 #'
 #' @param x A `gait_trial` read from a C3D file with
 #'   `keep_parameters = TRUE` (the default) and analog channels.
@@ -33,6 +33,13 @@
 #' `"none"` keeps the signals as stored. On a treadmill the plates are rarely
 #' free of load, so the offset is less certain there. Force units N or kN and moment units N mm, N m or
 #' kN m are converted, in any spelling (`"N.m"`, `"Nm"`).
+#' Missing or unknown units trigger a warning and retain the numerical values
+#' without conversion. Such outputs have unverified dimensional scaling: confirm
+#' the acquisition calibration before interpreting forces, moments, COP or
+#' newton-based contact thresholds. A successful read alone does not establish
+#' that calibration. Legacy voltage-labelled channels outside type 4 retain
+#' their supplied scaling, assuming that analog scale factors already express
+#' physical forces and moments; verify this convention for the acquisition.
 #'
 #' @return `gait_forceplates()`: a list with one element per plate (`corners`,
 #'   a 4 x 3 matrix in mm; `fz`, the vertical force magnitude in N at the
@@ -190,7 +197,8 @@ gait_events_forceplate <- function(x, threshold = 20, min_contact = 0.15, margin
 }
 
 # Conversion factor of a force ("force") or moment ("moment") unit to N or
-# N mm. Empty units are taken as N and N mm.
+# N mm. Missing/unknown units warn and retain numerical values, so their
+# dimensional interpretation remains unverified.
 .unit_factor <- function(unit, kind = c("force", "moment")) {
   kind <- match.arg(kind)
   u <- gsub("[^a-z]", "", tolower(unit %||% ""))

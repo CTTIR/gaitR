@@ -19,6 +19,40 @@ test_that("velocity events agree with the simulated truth", {
   expect_gte(mean(abs(fo) < 0.02, na.rm = TRUE), 0.9)
 })
 
+test_that("velocity refinement brackets crossings and respects observed heel gaps", {
+  # Isolate refinement around a known candidate while retaining the actual
+  # smoothing and differentiation of analytic position trajectories.
+  detector <- gaitR:::.events_velocity
+  environment(detector) <- list2env(list(.events_zeni = function(...) {
+    data.frame(type = c("foot_strike", "foot_off"), index = c(50, 80))
+  }), parent = environment(detector))
+  frame <- seq_len(100)
+  pel <- cbind(x = 10 * frame, y = 0, z = 1000)
+  passes <- data.frame(pass = rep(1L, 100), direction = 1)
+  detect <- function(h) detector(h, h, pel,
+    list(progression = "x", vertical = "z"), passes,
+    rate = 100, min_stride_time = 0.7, threshold = 250)
+
+  # Quadratic position gives linearly falling speed: 300 mm/s at frame 47
+  # and 200 mm/s at frame 48, hence an exact 250 mm/s crossing at 47.5.
+  crossing <- cbind(x = -(frame - 50)^2 / 2, y = 0, z = 0)
+  expect_equal(detect(crossing)$index, c(47.5, 80), tolerance = 1e-10)
+
+  # Nearly equal subthreshold speeds must not be extrapolated to a remote
+  # time. The 100 ms pre-candidate search starts at frame 40.
+  slow <- cbind(x = 0.1 * frame + 1e-10 * frame^2, y = 0, z = 0)
+  expect_equal(detect(slow)$index, c(40, 80))
+  gap <- slow
+  gap[40:60, "x"] <- NA_real_
+  expect_equal(detect(gap)$index, c(61, 80))
+  gap <- slow
+  gap[40:60, "z"] <- NA_real_
+  expect_equal(detect(gap)$index, c(61, 80))
+  gap[40:75, "z"] <- NA_real_
+  expect_equal(detect(gap)$type, "foot_off")
+  expect_equal(detect(gap)$index, 80)
+})
+
 test_that("event names from different systems are harmonised", {
   expect_equal(gaitR:::.norm_event_type(c("Foot Strike1", "Foot Off", "Heel Strike",
                                           "Initial Contact", "Toe Off2", "General")),

@@ -45,8 +45,9 @@ reproduces the analysis.
 \details{
 The app needs the packages \code{shiny} and \code{bslib} (>= 0.6.0), which are only
 suggested by gaitR. It runs on this computer only by default (\code{host = "127.0.0.1"}): uploaded files stay in a temporary folder of the R session
-and nothing is sent elsewhere. Person identifiers in C3D files are removed
-on reading, as with \code{\link[=gait_read_c3d]{gait_read_c3d()}}.
+and nothing is sent elsewhere. Known C3D identifier fields are removed
+on reading, as with \code{\link[=gait_read_c3d]{gait_read_c3d()}}. Review custom metadata and free text
+before sharing exports; pseudonymisation does not guarantee anonymous data.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

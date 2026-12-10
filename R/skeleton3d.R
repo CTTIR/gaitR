@@ -11,6 +11,10 @@
 #' body or lower body), joint centres named `LHJC`, `LKJC`, `LAJC`, `LSJC`,
 #' `LEJC`, `LWJC` (and right side), and pose estimation keypoints
 #' (`hip_left`, `knee_left`, ...). Missing points are skipped.
+#' Documented Kuopio rigid marker clusters are shown as connections between
+#' their measured points, without estimating anatomical hip or joint centres.
+#' A complete `Pelvis1`--`Pelvis4` cluster can centre the scene and determine
+#' progression; that centroid is a tracking proxy, not an anatomical landmark.
 #'
 #' @param x A `gait_trial` in `"lab"` space.
 #' @param time Time or times in seconds. Defaults to the middle of the trial.
@@ -46,7 +50,7 @@ plot_skeleton_3d <- function(x, time = NULL, azimuth = -30, elevation = 12,
   if (x$space != "lab") cli::cli_abort("{.fn plot_skeleton_3d} needs a {.val lab} space trial.")
   bf <- .body_frame(x)
   sk <- .skeleton_points(x)
-  if (!length(sk$segments)) cli::cli_abort("No skeleton could be built from the point names.")
+  if (!nrow(sk$segments)) cli::cli_abort("No skeleton could be built from the point names.")
   if (is.null(time)) {
     # the most complete frame, nearest to the middle of the trial
     n_ok <- rowSums(is.finite(sk$points[, , 1, drop = FALSE]))
@@ -283,7 +287,7 @@ plot_skeleton_3d <- function(x, time = NULL, azimuth = -30, elevation = 12,
                                           left = cols[["left"]], right = cols[["right"]],
                                           centre = "#8A8580")) +
     ggplot2::scale_alpha_identity() +
-    ggplot2::scale_linewidth_identity() +
+    ggplot2::scale_continuous_identity(aesthetics = "linewidth") +
     ggplot2::scale_size_identity() +
     ggplot2::coord_fixed(xlim = xlim, ylim = ylim, expand = FALSE, clip = "on") +
     ggplot2::theme_void() +
@@ -457,6 +461,14 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
     list(x = cx + c(-0.5, 0.5) * w * 1.05,
          y = c(min(vapply(l, function(z) z$y[1], 0)), max(vapply(l, function(z) z$y[2], 0))))
   })
+  # Equal screen extents keep every camera tile the same size and scale.
+  # Per-view centres differ, but a frontal view must not become a narrow tile.
+  if (multi) {
+    span <- max(vapply(lims, function(l) diff(l$x), numeric(1)))
+    yrange <- range(unlist(lapply(lims, `[[`, "y")))
+    lims <- lapply(lims, function(l) list(
+      x = mean(l$x) + c(-0.5, 0.5) * span, y = yrange))
+  }
   pngs <- character(length(times))
   for (i in seq_along(times)) {
     sks <- lapply(seq_along(views), function(j) {
@@ -532,11 +544,13 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
 # pelvis markers exist.
 .scene_centre <- function(x) {
   pel <- tryCatch(.pelvis_centre(x), error = function(e) NULL)
-  if (!is.null(pel) && any(stats::complete.cases(pel))) return(pel)
+  if (!is.null(pel) && any(rowSums(is.finite(pel)) == 3L)) return(pel)
   mk <- x$point_info$type %in% c("marker", "keypoint")
   if (!any(mk)) cli::cli_abort("No marker or keypoint positions to draw.")
   m <- apply(x$points[, mk, , drop = FALSE], c(1L, 3L), mean, na.rm = TRUE)
   m[!is.finite(m)] <- NA_real_
+  if (!any(rowSums(is.finite(m)) == 3L))
+    cli::cli_abort("No finite marker or keypoint positions to draw.")
   m
 }
 
@@ -547,8 +561,8 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
 }
 
 .body_frame <- function(x) {
-  ax <- tryCatch(gait_axes(x), error = function(e) .axes_from_points(x))
   pel <- .scene_centre(x)
+  ax <- tryCatch(gait_axes(x), error = function(e) .axes_from_points(x))
   ok <- which(stats::complete.cases(pel))
   dirn <- if (length(ok) > 1L) sign(pel[ok[length(ok)], ax$progression] - pel[ok[1], ax$progression]) else 1
   if (!is.finite(dirn) || dirn == 0) dirn <- 1
@@ -561,7 +575,8 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
     nm <- gait_find_marker(x, r, s)
     if (is.na(nm)) NULL else gait_point(x, nm)[, ax$vertical] * ax$vertical_sign
   })))
-  floor <- if (length(feet)) stats::quantile(feet, 0.01, na.rm = TRUE) - 15 else 0
+  feet <- feet[is.finite(feet)]
+  floor <- if (length(feet)) stats::quantile(feet, 0.01) - 15 else 0
   list(R = cbind(f, l, u), floor = unname(floor))
 }
 
@@ -601,7 +616,7 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
     c <- c[has(c) | c %in% names(virt)]
     if (length(c)) c[1] else NA_character_
   }
-  role <- function(r, side) .first_present(x, .role_candidates(r, side))
+  role <- function(r, side) gait_find_marker(x, r, side)
   pts <- x$points
   virt <- list()
   mid <- function(name, parts) {
@@ -621,6 +636,17 @@ gait_animate <- function(x, file, from = NULL, to = NULL, fps = 20, speed = 0.5,
     }
   }
   hidden <- character(0)
+  # Measured rigid clusters from the documented Kuopio marker set. Connect
+  # only points within each cluster; do not infer a hip joint or bone axis.
+  clusters <- list(Pelvis = "centre", LFemur = "left", RFemur = "right",
+                   LTibia = "left", RTibia = "right")
+  for (prefix in if (.has_kuopio_cluster(x)) names(clusters) else character(0)) {
+    cn <- paste0(prefix, seq_len(4L))
+    cn <- cn[has(cn)]
+    if (length(cn) < 2L) next
+    pairs <- utils::combn(cn, 2L)
+    for (j in seq_len(ncol(pairs))) add(pairs[1L, j], pairs[2L, j], clusters[[prefix]])
+  }
   P <- list()
   for (sd in c("left", "right")) {
     s <- if (sd == "left") "L" else "R"

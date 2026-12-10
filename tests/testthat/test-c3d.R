@@ -21,6 +21,34 @@ test_that("C3D round trip keeps data, events and drops names", {
   expect_length(grepRaw("Jane", raw), 0L)
 })
 
+test_that("C3D writing rejects unsupported analog sampling ratios before writing", {
+  pts <- array(1, c(60, 1, 3), dimnames = list(NULL, "M1", c("x", "y", "z")))
+  for (analog_rate in c(1000, 30)) {
+    tr <- gait_trial(pts, rate = 60,
+      analogs = matrix(seq_len(analog_rate), ncol = 1,
+                       dimnames = list(NULL, "A1")), analog_rate = analog_rate)
+    f <- withr::local_tempfile(fileext = ".c3d")
+    expect_error(gait_write_c3d(tr, f), "positive integer multiple")
+    expect_false(file.exists(f))
+  }
+})
+
+test_that("integer analog sampling ratios preserve samples and recording duration", {
+  pts <- array(seq_len(60 * 3), c(60, 1, 3),
+               dimnames = list(NULL, "M1", c("x", "y", "z")))
+  an <- matrix(seq_len(1200), ncol = 1, dimnames = list(NULL, "A1"))
+  tr <- gait_trial(pts, rate = 60, analogs = an, analog_rate = 1200)
+  f <- withr::local_tempfile(fileext = ".c3d")
+  gait_write_c3d(tr, f)
+  back <- gait_read_c3d(f)
+  expect_equal(back$rate, 60)
+  expect_equal(back$analog_rate, 1200)
+  expect_equal(back$points, tr$points)
+  expect_equal(back$analogs, tr$analogs)
+  expect_equal(gait_n_frames(back) / back$rate, 1)
+  expect_equal(nrow(back$analogs) / back$analog_rate, 1)
+})
+
 test_that("DEC floats encode and decode", {
   v <- c(0, 1, -2.5, 1234.5678, 1e-3)
   expect_equal(gaitR:::.decode_floats(gaitR:::.encode_dec_floats(v), "dec"), v,

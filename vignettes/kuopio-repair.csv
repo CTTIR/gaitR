@@ -1,0 +1,5 @@
+"file","phase","frames","rate","first_time","last_time","events","foot_strikes","foot_offs","cycles","valid_cycles","events_finite","events_in_record","event_frames_present","event_frames_in_record"
+"10/mocap/r_fast_02.c3d","before",491,100,0,4.9,9,5,4,3,2,9,8,8,8
+"10/mocap/r_fast_02.c3d","after",491,100,0,4.9,9,5,4,3,3,9,9,9,9
+"10/mocap/r_fast_07.c3d","before",490,100,0,4.89,9,5,4,3,2,9,8,8,8
+"10/mocap/r_fast_07.c3d","after",490,100,0,4.89,9,5,4,3,3,9,9,9,9

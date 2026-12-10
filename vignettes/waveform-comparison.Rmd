@@ -1,0 +1,138 @@
+---
+title: "Waveform differences and bilateral symmetry"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Waveform differences and bilateral symmetry}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                     fig.height = 4.5, fig.retina = 2, out.width = "100%")
+library(gaitR)
+```
+
+A curve can preserve its shape while shifting by several degrees. A bilateral
+ratio can change simply because a measurement's zero was redefined. This article
+shows how to keep those distinctions visible. All examples are synthetic;
+none defines a clinical threshold or a normative population.
+
+## Compare the same quantity on the same phase grid
+
+`gait_compare_waveforms()` compares one explicitly aligned pair. Use the same
+variable, units, anatomical convention and regular 0--100% phase grid. It does
+not align peaks, warp the cycle, interpolate missing phases, or choose a side.
+
+```{r waveforms}
+phase <- seq(0, 100, length.out = 101)
+reference <- 20 + 15 * sin(2 * pi * phase / 100)
+examples <- list(
+  Offset = reference + 5,
+  Amplitude = reference * 1.15,
+  Phase = 20 + 15 * sin(2 * pi * (phase / 100 - 0.1)))
+comparisons <- lapply(examples, function(y) {
+  gait_compare_waveforms(y, reference, percent = phase, unit = "degrees")
+})
+metrics <- do.call(rbind, lapply(names(comparisons), function(name) {
+  cbind(example = name, comparisons[[name]]$summary)
+}))
+metrics[, c("example", "bias", "mae", "rmse", "max_absolute_error", "correlation")]
+```
+
+```{r waveform-figure, echo=FALSE, fig.height=5.8, fig.alt="Three synthetic comparisons show a fixed offset, an amplitude change and a phase shift. Upper panels overlay the reference and data curves; lower panels show data minus reference across the gait cycle.", fig.cap="Synthetic curves in degrees. Offset and amplitude changes can both retain a correlation of one. Error magnitude and the difference curve reveal what correlation alone does not."}
+panels <- do.call(rbind, lapply(names(comparisons), function(name) {
+  z <- comparisons[[name]]$curves
+  rbind(data.frame(percent = z$percent, value = z$data, series = "Data",
+                   panel = "Waveforms", example = name),
+        data.frame(percent = z$percent, value = z$reference, series = "Reference",
+                   panel = "Waveforms", example = name),
+        data.frame(percent = z$percent, value = z$difference, series = "Difference",
+                   panel = "Data minus reference", example = name))
+}))
+panels$example <- factor(panels$example, levels = names(examples))
+panels$panel <- factor(panels$panel, levels = c("Waveforms", "Data minus reference"))
+ggplot2::ggplot(panels, ggplot2::aes(percent, value, colour = series)) +
+  ggplot2::geom_line(linewidth = .8) +
+  ggplot2::facet_grid(panel ~ example, scales = "free_y") +
+  ggplot2::scale_colour_manual(values = c(Data = gait_colours()[["accent"]],
+    Reference = "#616d76", Difference = "#24699b"), name = NULL) +
+  ggplot2::labs(x = "Gait cycle (%)", y = "Degrees") + theme_gait()
+```
+
+Bias is the mean signed difference; MAE averages its absolute magnitude; RMSE
+gives larger errors more weight. Every supplied grid point has equal weight,
+including both endpoints. These discrete summaries depend on the chosen grid.
+The first maximum-error phase is reported when several phases tie.
+
+Pearson correlation measures association, not agreement. It is unavailable when
+either waveform is constant. Phase samples are correlated observations, so the
+function does not turn them into independent replicates or provide a p-value.
+For participant-level measurement agreement and uncertainty, see
+[Reliability and agreement](reliability.html).
+
+```{r missing-interval}
+incomplete <- examples$Offset
+incomplete[41:60] <- NA_real_
+partial <- gait_compare_waveforms(incomplete, reference,
+                                  unit = "degrees", allow_partial = TRUE)
+partial$summary[, c("n_points", "n_paired", "coverage_pct", "complete", "rmse")]
+```
+
+Without `allow_partial = TRUE`, that comparison stops. A partial RMSE describes
+only the finite pairs. Its coverage is a grid-point count, not the percentage
+of a continuous interval with reliable tracking. `plot_gait_waveforms(partial)`
+keeps the gap visible. Removing rows from the phase grid is not a substitute
+for recording missing samples: an irregular or truncated grid fails.
+
+## Direction, scale and zero matter for symmetry
+
+`gait_symmetry()` accepts already paired nonnegative ratio-scale quantities,
+such as step time or stride length in the same units. It never pairs unrelated
+cycles automatically. For a study, define whether each pair represents matched
+steps or participant-level averages before calculating an index.
+
+```{r symmetry}
+gait_symmetry(left = c(1, 1.2, 0), right = c(1, 1, 0), unit = "s")
+```
+
+The signed index is `200 * (left - right) / (left + right)`. Its absolute value
+is also returned. This is the explicitly oriented mean-normalised index
+associated with [Robinson, Herzog and Nigg (1987)](https://pubmed.ncbi.nlm.nih.gov/2958572/); implementations differ in
+which side is subtracted or whether the result is absolute. Here a positive
+signed index always means a larger left value. The left/right ratio has equality
+at one. The signed log ratio, `100 * (log(left) - log(right))`, has equality at
+zero and changes sign when the limbs are exchanged.
+
+```{r symmetry-figure, echo=FALSE, fig.alt="For synthetic positive left-to-right ratios, a signed symmetry index and a signed log ratio cross zero at equality. Swapping the limbs reverses the sign, while the two formulas have different ranges.", fig.cap="Mathematical examples only. Both signed measures retain direction, but their values are on different scales and are not interchangeable clinical cutoffs."}
+ratio <- exp(seq(log(.4), log(2.5), length.out = 101))
+s <- gait_symmetry(ratio, rep(1, length(ratio)))
+lines <- rbind(data.frame(ratio = ratio, value = s$symmetry_index,
+                          measure = "Signed symmetry index (%)"),
+               data.frame(ratio = ratio, value = s$log_ratio,
+                          measure = "Signed log ratio (100 x log L/R)"))
+ggplot2::ggplot(lines, ggplot2::aes(ratio, value, colour = measure)) +
+  ggplot2::geom_hline(yintercept = 0, colour = "#a8a39c", linewidth = .35) +
+  ggplot2::geom_vline(xintercept = 1, colour = "#a8a39c", linewidth = .35) +
+  ggplot2::geom_line(linewidth = 1) +
+  ggplot2::scale_colour_manual(values = c("#24699b", gait_colours()[["accent"]]), name = NULL) +
+  ggplot2::labs(x = "Left / right", y = "Signed measure") + theme_gait()
+```
+
+Changing metres to millimetres leaves these relative measures unchanged; adding
+an arbitrary constant does not. Signed angles that pass through zero therefore
+belong outside this API. A zero denominator or an all-zero pair produces
+explicitly unavailable relative measures. Missing pairs remain in the output
+with a status. Equality of two zero measurements is not presented as evidence
+of meaningful gait symmetry.
+
+## Numerical checks and scope
+
+Analytical fixtures check known sums, squared errors, orthogonal vectors,
+constant offsets, a known 10-versus-8 index, limb exchange, common scaling,
+zero limits, missing phases and large finite inputs. These tests establish the
+implemented arithmetic, not clinical validity. These descriptive waveform and
+symmetry measures are separate from composite clinical scores. The conditional
+[GDI implementation](gait-deviation-index.html) requires an externally supplied
+original feature basis, a documented control reference and independent numerical
+verification; it supplies no default basis.

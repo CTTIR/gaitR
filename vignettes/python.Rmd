@@ -8,6 +8,7 @@ vignette: >
 resource_files:
   - figures/logo.svg
   - figures/logo-dark.svg
+  - figure-recipes.R
 ---
 
 
@@ -34,7 +35,7 @@ resource_files:
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.5,
-                      dpi = 96)
+                      dpi = 110, out.width = "100%")
 ```
 
 gaitR is written in pure R, but many gait tools are written in Python: pose
@@ -43,14 +44,16 @@ library 'ezc3d'. gaitR exchanges data with them through **reticulate**.
 
 ```{r setup}
 library(gaitR)
+source("figure-recipes.R")
 ```
 
 ## Data layout
 
 `gait_to_python()` converts a trial to a dictionary with `points` (frames x
 points x 3), `names`, `rate`, `space`, `start_time`, `events` and optional
-`confidence` and `signals`. The same layout as an R list works without
-Python:
+`confidence`, scalar `signals`, higher-rate `analogs`, their names and units,
+axis orientation, metadata and processing provenance. The same layout as an
+R list works without Python:
 
 ```{r layout}
 trial <- gait_detect_events(gait_simulate(n_strides = 3))
@@ -60,9 +63,38 @@ back <- gait_from_python(d)
 all.equal(unname(back$points), unname(trial$points))
 ```
 
+## See the preservation boundary
+
+```{r bridge-fidelity, fig.alt = "Original and round-tripped left heel heights over time, plus their numerical difference. The bridge preserves the acquisition clock and millimetre units."}
+roundtrip <- gait_from_python(gait_to_python(trial, convert = TRUE))
+time <- gait_time(trial)
+d <- rbind(data.frame(time, value = gait_point(trial, "LHEE")[, "z"],
+                      series = "Original", panel = "Heel height (mm)"),
+           data.frame(time, value = gait_point(roundtrip, "LHEE")[, "z"],
+                      series = "Round trip", panel = "Heel height (mm)"),
+           data.frame(time, value = gait_point(roundtrip, "LHEE")[, "z"] -
+                                   gait_point(trial, "LHEE")[, "z"],
+                      series = "Difference", panel = "Difference (mm)"))
+library(ggplot2)
+ggplot(d, aes(time, value, colour = series, linetype = series)) +
+  geom_line(linewidth = 0.8) + facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_colour_manual(values = c(Original = "#A4583A", `Round trip` = "#0072B2",
+                                 Difference = "#424242")) +
+  labs(x = "Time (s)", y = NULL, colour = NULL, linetype = NULL) + .article_theme()
+```
+
+This always-executed example checks the dictionary layout in R. It is distinct
+from the optional **actual NumPy** transfer below. The package's Python test
+job executes that transfer and checks coordinate arrays, event timing,
+character missingness, signal/analog units, rates and processing history.
+Cycles and derived truth annotations are not transferred: recompute cycles
+from the retained events, and keep simulation truth with the source trial.
+A bridge transfers data; it does not automatically implement any Python
+analysis method.
+
 ## From R to Python and back
 
-```{r python, eval = FALSE}
+```{r python, eval = identical(Sys.getenv("GAITR_TEST_PYTHON"), "true") && requireNamespace("reticulate", quietly = TRUE)}
 library(reticulate)
 np <- import("numpy")
 
@@ -74,7 +106,14 @@ def heel_height(d):
     return np.asarray(d['points'])[:, i, 2]
 ")
 height <- py$heel_height(py_trial)
+back_numpy <- gait_from_python(py_trial)
+stopifnot(isTRUE(all.equal(unname(back_numpy$points), unname(trial$points))))
+max(abs(height - gait_point(trial, "LHEE")[, "z"]), na.rm = TRUE)
 ```
+
+Set `GAITR_TEST_PYTHON=true` and select an installed Python with NumPy using
+`RETICULATE_PYTHON` to execute this chunk when rendering the article. The
+package does not install a Python environment during normal analysis.
 
 Results computed in Python, for example keypoints from a video, are turned
 into a trial with `gait_from_python()`:

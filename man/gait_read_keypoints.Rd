@@ -23,7 +23,7 @@ gait_read_keypoints(
 \item{image_size}{Optional \code{c(width, height)} to convert normalised
 coordinates (as written by 'MediaPipe') to pixels.}
 
-\item{mirror}{Swap sides for mirrored videos.}
+\item{mirror}{Swap sides for mirrored videos; requires \code{image_size}.}
 
 \item{min_confidence}{Optional threshold below which samples are set to
 missing; see \code{\link[=gait_keypoints_from_table]{gait_keypoints_from_table()}}.}
@@ -45,7 +45,9 @@ format (\code{frame}, \verb{<landmark>_x}, \verb{<landmark>_y}, ...).
 }
 
 If several persons are detected in a frame, the one with the highest mean
-confidence is kept.
+finite confidence is kept (first in a tie or when none are available).
+Selection is independent in every frame; it does not track person identity.
+Empty frames remain missing samples, including at the recording boundaries.
 }
 \examples{
 f <- system.file("extdata", "walk_sim_keypoints.csv", package = "gaitR")

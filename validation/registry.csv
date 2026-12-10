@@ -1,0 +1,12 @@
+id,data_directory,doi,reference,run_default
+schreiber2019,schreiber2019,10.6084/m9.figshare.7734767,file_manual,TRUE
+vancriekinge2023,vancriekinge2023,10.6084/m9.figshare.c.6503791,file_checked,TRUE
+gaitrecvr2024,gaitrecvr2024,10.60522/o:5587,file_checked,TRUE
+vielemeyer2026,vielemeyer2026,10.6084/m9.figshare.29300888,file_plates_video,TRUE
+viglialoro2025,viglialoro2025,10.6084/m9.figshare.29371769,file_checked_and_forceplate,TRUE
+bertaux2022,bertaux2022,10.6084/m9.figshare.14420645;10.6084/m9.figshare.14420756;10.6084/m9.figshare.15022827,file_algorithmic_and_forceplate,TRUE
+samala2024,samala2024,10.6084/m9.figshare.25698006,forceplate,TRUE
+fukuchi2018,fukuchi2018,10.6084/m9.figshare.5722711,forceplate_and_visual3d,TRUE
+vanderzee2022,vanderzee2022,10.6084/m9.figshare.c.5897423,forceplate_and_belt_speed,TRUE
+gait120_2025,gait120,10.6084/m9.figshare.27677016,reader_only_selected_archives,TRUE
+baker2009_gps,baker2009,10.1016/j.gaitpost.2009.05.020,calculator_numeric_oracle,TRUE

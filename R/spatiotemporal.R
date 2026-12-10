@@ -45,6 +45,7 @@
 #' st <- gait_spatiotemporal(tr)
 #' gait_spatiotemporal_summary(st)
 gait_spatiotemporal <- function(x, treadmill_speed = NULL, markers = NULL) {
+  validate_gait_trial(x)
   cyc <- x$cycles
   if (!nrow(cyc)) cli::cli_abort("No cycles; run {.fn gait_cycles} first or check the events.")
   cyc <- cyc[cyc$valid, ]

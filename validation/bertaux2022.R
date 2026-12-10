@@ -13,8 +13,8 @@
 #   Rscript validation/bertaux2022.R
 devtools::load_all(".", quiet = TRUE)
 source(file.path("validation", "R", "helpers.R"))
-dir <- file.path("validation", "data", "bertaux2022")
-out <- file.path("validation", "output")
+dir <- validation_data_dir("bertaux2022")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (!length(list.files(dir, "[.]c3d$", recursive = TRUE))) {
   stop("Download the healthy and patient archives from figshare ",
@@ -22,12 +22,12 @@ if (!length(list.files(dir, "[.]c3d$", recursive = TRUE))) {
 }
 files <- list.files(dir, "^gait[0-9]+[.]c3d$", recursive = TRUE, full.names = TRUE)
 cat(length(files), "walking trials\n")
-cores <- max(1L, parallel::detectCores() - 2L)
+cores <- validation_workers()
 safe <- function(f, ref) {
   tryCatch(compare_trial(f, reference = ref), error = function(e) conditionMessage(e))
 }
 runs <- lapply(c("forceplate", "file"), function(ref) {
-  parallel::mclapply(files, safe, ref = ref, mc.cores = cores)
+  validation_lapply(files, safe, ref = ref, mc.cores = cores)
 })
 fail <- unlist(lapply(runs, function(r) vapply(r, is.character, logical(1))))
 if (any(fail)) {
@@ -45,3 +45,5 @@ summ <- summarise_events(res, c("method", "type", "reference", "group"))
 utils::write.csv(summ, file.path(out, "bertaux2022_summary.csv"), row.names = FALSE)
 cat("trials:", length(unique(res$file)), " subjects:", length(unique(res$subject)), "\n")
 writeLines(markdown_table(summ[summ$reference == "forceplate", ]))
+
+validation_finish()

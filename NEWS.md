@@ -1,6 +1,68 @@
 # gaitR (development version)
 
-## Fixes found by the validation on eleven open datasets
+
+* `gait_widget()` adds optional, offline-capable 3D inspection with linked
+  curves, event navigation, camera presets, keyboard playback controls,
+  static fallback and view/data export. The README uses four equal camera
+  tiles above aligned angle and force traces.
+* Event comparison uses maximum-cardinality one-to-one matching before
+  minimising timing error. Duplicate annotations cannot reuse detections;
+  reports distinguish missed events from timing accuracy among matches.
+* Velocity-event refinement interpolates only across a genuine threshold
+  bracket and requires observed heel coordinates. Nearly equal subthreshold
+  speeds no longer extrapolate event times outside the recording.
+* Standard GPS requires complete variables; opt-in partial profiles carry
+  explicit labels, counts and missing-variable columns.
+* The app resolves its actual processing configuration before exporting
+  scripts, includes keypoint frame rates, supports signal-only inputs and
+  permits marker attachment when needed. Python interchange retains stream
+  units/rates, missing character metadata and processing provenance.
+* Image projection shares one camera translation across landmarks and
+  preserves gaps and the recording clock. Stick figures retain recognised
+  keypoint hips and break edges at missing landmarks.
+* Mean gait curves retain phases missing from every cycle as visible gaps;
+  anatomical sides use line styles as well as colours.
+* Keypoint import preserves empty boundary frames, handles confidence aliases
+  when selecting a person, validates conversion settings and requires an
+  explicit image width for mirroring. Per-frame person selection does not
+  establish identity tracking.
+* Figures share reproducible recipes and accessible descriptions; the
+  unreleased documentation lives at the website root with development-link
+  redirects. Author names use initials consistently.
+* Explicit clock synchronisation, drift fitting, gap-aware resampling,
+  orientation-preserving landmark alignment and calibrated pinhole
+  projection support measurement-comparison workflows.
+* Reliability reports specify the ICC model, definition and unit, with
+  confidence intervals, SEM and MDC. Agreement supports independent pairs
+  and repeated paired measurements with participant-level resampling.
+* Study containers retain participant, visit and trial identity. Paired
+  changes use equal trial weighting; stratified references retain equal
+  participant weighting and explicit total/finite contributor counts.
+* Motion-BIDS import reads one tracking system with explicit sidecars,
+  preserves scalar units and device clocks, and inserts missing grid rows
+  without interpolation. Metric position triplets require explicit opt-in.
+* The release-specific Insole-GAITRite reader imports one foot's raw scalar
+  channels at an explicitly nominal clock. Reference contacts and auxiliary
+  synchronization metadata remain separate until clocks are established.
+* Aligned waveform comparisons report bias, MAE, RMSE, maximum error,
+  correlation and missingness without hidden temporal alignment. Scalar
+  symmetry reports fixed left-minus-right conventions and explicit zero or
+  missing-value statuses.
+* The original Gait Deviation Index calculation is available with a supplied,
+  independently verified original feature basis and control reference. Inputs
+  require the complete labelled 51-phase grid in degrees. No coefficients or
+  control data are bundled, and a fitted PCA basis is not substituted.
+* Lab-space constructors and point setters convert recognised metres and
+  centimetres to millimetres. Unsupported spatial units fail before metrics;
+  model angles and other non-spatial point units retain their meaning.
+* C3D writing rejects analog sampling rates that are not positive integer
+  multiples of the point rate, preventing silent changes to analog duration.
+* The documented Kuopio marker set has a gated role fallback and measured
+  cluster views. Its complete pelvis-cluster centroid tracks progression;
+  it is not presented as an anatomical hip centre. Recordings without usable
+  geometry now stop with a clear message instead of internal plotting errors.
+
+## Validation across open datasets and a published calculator
 
 * `gait_read_c3d()` typed all model outputs as markers (point type labels
   were read with length 0); angles, moments and powers now get their type and
@@ -37,14 +99,17 @@
   moment units are converted in any spelling (`"N.m"`, `"Nm"`, `"kN"`), and
   `zero` chooses how the unloaded offset is removed. Checked against
   'Visual3D' on 1,969 trials of Fukuchi et al. (2018): type 3 within 1.6 N
-  and 0.7 mm (median), type 4 identical.
+  and 0.7 mm (median). Type 4 has a zero median difference but a large
+  discrepancy in an affected subset; see the validation article for the
+  separate independent-reader investigation.
 * `gait_treadmill_to_overground()` adds the belt movement back to treadmill
-  trials (belt speed on 304 of 305 trials at most 2.5 % off the set speed,
+  trials (belt speed on 304 of 305 trials at most 2.52 % off the set speed,
   median 0.4 to 1.5 % high). The `"velocity"` event method and the stride and step lengths of
   `gait_spatiotemporal()` use it automatically on a treadmill;
   `gait_events_forceplate()` finds contacts on instrumented treadmills.
 * `gait_animate(views = "standard")` shows the same reconstruction from three
-  points of view at once (oblique, side, front); the README animation uses it.
+  points of view at once (oblique, side, front); custom views support the
+  README's four-view layout with common physical scale.
 * `plot_skeleton_3d()` and `plot_butterfly()` build the skeleton from marker
   roles, so ISB, Plug-in Gait, OpenCap and keypoint names all work, and cope
   with trials without a pelvis or heel marker.
@@ -116,7 +181,8 @@ First release.
   and pose estimation keypoints ('MediaPipe', 'OpenPose', COCO, Halpe; JSON,
   directories, long and wide tables). Further readers can be registered with
   `gait_register_reader()`.
-* C3D writer without personal identifiers (`gait_write_c3d()`).
+* C3D writer that omits person metadata (`gait_write_c3d()`); marker and
+  analog channel labels are retained and need review before sharing.
 * Gap filling, zero-lag Butterworth filtering with Winter's correction for
   dual-pass filtering, residual analysis, walking direction, pass and turn
   detection, treadmill recognition.

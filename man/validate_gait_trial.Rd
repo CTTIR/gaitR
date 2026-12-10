@@ -4,10 +4,15 @@
 \alias{validate_gait_trial}
 \title{Check a gait trial}
 \usage{
-validate_gait_trial(x)
+validate_gait_trial(x, event_bounds = c("allow", "error"))
 }
 \arguments{
 \item{x}{A \code{gait_trial}.}
+
+\item{event_bounds}{Whether to retain annotations outside the acquired
+recording (\code{"allow"}, the default for readers of cropped C3D trials), or
+reject them (\code{"error"}). Event times must always be finite and any supplied
+frame indices must agree with the trial clock.}
 }
 \value{
 \code{x}, invisibly.

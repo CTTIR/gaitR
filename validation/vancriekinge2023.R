@@ -12,8 +12,8 @@
 #   Rscript validation/vancriekinge2023.R
 devtools::load_all(".", quiet = TRUE)
 source(file.path("validation", "R", "helpers.R"))
-dir <- file.path("validation", "data", "vancriekinge2023")
-out <- file.path("validation", "output")
+dir <- validation_data_dir("vancriekinge2023")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 urls <- c(healthy = "https://ndownloader.figshare.com/files/42450060",
           stroke = "https://ndownloader.figshare.com/files/42450069")
@@ -29,8 +29,9 @@ for (g in names(urls)) {
 res <- list()
 for (g in names(urls)) {
   files <- list.files(file.path(dir, g), "[.]c3d$", recursive = TRUE, full.names = TRUE)
-  r <- do.call(rbind, parallel::mclapply(files, compare_trial,
-                                         mc.cores = max(1L, parallel::detectCores() - 2L)))
+  r <- do.call(rbind, validation_lapply(files, compare_trial,
+                                         mc.cores = validation_workers()))
+  if (is.null(r) || !nrow(r)) next
   r$group <- g
   r$subject <- basename(dirname(r$file))
   r$file <- basename(r$file)
@@ -43,3 +44,5 @@ utils::write.csv(summ, file.path(out, "vancriekinge2023_summary.csv"), row.names
 cat("trials:", length(unique(paste(res$group, res$subject, res$file))),
     " subjects:", length(unique(paste(res$group, res$subject))), "\n")
 writeLines(markdown_table(summ))
+
+validation_finish()

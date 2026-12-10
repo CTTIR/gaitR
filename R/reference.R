@@ -32,19 +32,29 @@ gait_reference <- function(..., pool_sides = TRUE, label = NULL, source = NULL) 
   if (length(args) == 1L && is.list(args[[1]]) && !is.data.frame(args[[1]])) {
     args <- args[[1]]
   }
+  if (!length(args)) cli::cli_abort("Supply at least one input curve table.")
   if (length(args) == 1L && "subject" %in% names(args[[1]])) {
     d <- as.data.frame(args[[1]])
   } else {
     ids <- names(args) %||% rep("", length(args))
+    if (anyDuplicated(ids[nzchar(ids)])) cli::cli_abort("Input names must identify distinct subjects.")
     ids[!nzchar(ids)] <- paste0("S", seq_along(args))[!nzchar(ids)]
+    ids <- make.unique(ids, sep = "_")
     d <- do.call(rbind, lapply(seq_along(args), function(i) {
       a <- as.data.frame(args[[i]])
-      if (!all(c("variable", "percent", "value") %in% names(a))) {
+      if (!all(c("variable", "component", "side", "percent", "value") %in% names(a))) {
         cli::cli_abort("Every input must be the output of {.fn gait_normalise}.")
       }
       a$subject <- ids[i]
       a[, c("subject", "variable", "component", "side", "percent", "value")]
     }))
+  }
+  if (!all(c("subject", "variable", "component", "side", "percent", "value") %in% names(d)) ||
+      anyNA(d$subject) || any(!nzchar(as.character(d$subject)))) {
+    cli::cli_abort("Each input needs subject, variable, component, side, percent and value columns.")
+  }
+  if (!is.numeric(d$percent) || any(!is.finite(d$percent)) || any(d$percent < 0 | d$percent > 100)) {
+    cli::cli_abort("Curve percent must be finite and between 0 and 100.")
   }
   d <- d[is.finite(d$value), ]
   if (!nrow(d)) cli::cli_abort("No finite values to build a reference from.")
@@ -91,8 +101,11 @@ print.gait_reference <- function(x, ...) {
 #' The standard set has nine variables per side: pelvic tilt, obliquity and
 #' rotation, hip flexion, abduction and rotation, knee flexion, ankle
 #' dorsiflexion and foot progression ('Plug-in Gait' names). Variables missing
-#' in the data or the reference are left out and reported in the attribute
-#' `missing`. The overall score (`side = "both"`) counts the pelvis once, as
+#' in the data or the reference cause an error by default. Set
+#' `allow_partial = TRUE` to obtain explicitly labelled partial scores; the
+#' ordinary columns `n_variables`, `n_expected`, `complete` and `missing`
+#' describe their completeness. Entirely absent sides are not scored. A
+#' unilateral standard profile still requires all nine variables. The overall score (`side = "both"`) counts the pelvis once, as
 #' in Baker's GDI-GPS calculator: the 9 variables of the left side and the 6
 #' hip, knee, ankle and foot variables of the right side. The values depend on the reference, so compare scores only
 #' when they come from the same reference.
@@ -101,8 +114,13 @@ print.gait_reference <- function(x, ...) {
 #' @param reference A [gait_reference()] with pooled sides.
 #' @param variables A data frame with columns `variable` (without side) and
 #'   `component`; default the nine standard variables.
-#' @return A tibble with one row per side and variable (`gvs`), plus rows
-#'   `variable = "GPS"` per side and for both sides together.
+#' @param allow_partial Allow an incomplete set of variables. Partial aggregate
+#'   rows are named `partial_GPS`, never `GPS`. Missing intervals or incomplete
+#'   cycle coverage exclude the affected variable; they are not extrapolated.
+#' @return A tibble with one row per side and variable (`gvs`), plus complete
+#'   `variable = "GPS"` or explicitly partial aggregate rows. A bilateral
+#'   profile also includes `side = "both"`. Custom variable sets are labelled
+#'   `custom_score` and are not a standard GPS.
 #' @export
 #' @examples
 #' people <- lapply(1:4, function(i) {
@@ -114,56 +132,112 @@ print.gait_reference <- function(x, ...) {
 #' tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 4, asymmetry = 0.2)))
 #' nd <- gait_normalise(tr, variables = c("LKneeAngles", "RKneeAngles",
 #'                                        "LHipAngles", "RHipAngles"))
-#' gait_profile_score(nd, ref)
-gait_profile_score <- function(data, reference, variables = NULL) {
-  if (is.null(variables)) {
+#' gait_profile_score(nd, ref, allow_partial = TRUE)
+gait_profile_score <- function(data, reference, variables = NULL, allow_partial = FALSE) {
+  standard <- is.null(variables)
+  if (standard) {
     variables <- data.frame(
       variable = c("PelvisAngles", "PelvisAngles", "PelvisAngles", "HipAngles", "HipAngles",
                    "HipAngles", "KneeAngles", "AnkleAngles", "FootProgressAngles"),
       component = c("x", "y", "z", "x", "y", "z", "x", "x", "z"))
   }
+  if (!is.data.frame(variables) || !all(c("variable", "component") %in% names(variables)) ||
+      !nrow(variables) || anyNA(variables[, c("variable", "component")]) ||
+      anyDuplicated(variables[, c("variable", "component")])) {
+    cli::cli_abort("{.arg variables} must specify unique variable/component pairs.")
+  }
+  if (!is.logical(allow_partial) || length(allow_partial) != 1L || is.na(allow_partial)) {
+    cli::cli_abort("{.arg allow_partial} must be TRUE or FALSE.")
+  }
   if ("side" %in% names(reference)) {
     cli::cli_abort("Use a reference with pooled sides ({.code pool_sides = TRUE}).")
   }
   d <- as.data.frame(data)
-  d <- d[is.finite(d$value), ]
-  d$key <- .panel_name(d$variable)
-  pm <- stats::aggregate(value ~ key + component + side + percent, data = d, FUN = mean)
   ref <- as.data.frame(reference)
+  if (!all(c("variable", "component", "side", "percent", "value") %in% names(d)) ||
+      !all(c("variable", "component", "percent", "mean") %in% names(ref))) {
+    cli::cli_abort("Data and reference must contain labelled normalised curves.")
+  }
+  if (!is.numeric(d$percent) || !is.numeric(ref$percent) || !is.numeric(d$value) ||
+      !is.numeric(ref$mean) || any(!is.finite(c(d$percent, ref$percent))) ||
+      any(c(d$percent, ref$percent) < 0 | c(d$percent, ref$percent) > 100)) {
+    cli::cli_abort("Curve percent must be finite and between 0 and 100; values must be numeric.")
+  }
+  d$key <- .panel_name(d$variable)
+  sides <- intersect(c("left", "right"), unique(d$side))
+  if (!length(sides)) cli::cli_abort("No anatomical left or right curves to score.")
   rows <- list()
-  missing <- character(0)
+  missing <- stats::setNames(vector("list", length(sides)), sides)
   for (i in seq_len(nrow(variables))) {
     v <- variables$variable[i]
     co <- variables$component[i]
     rv <- ref[ref$variable == v & ref$component == co, ]
-    for (sd in c("left", "right")) {
-      pv <- pm[pm$key == v & pm$component == co & pm$side == sd, ]
-      if (!nrow(pv) || !nrow(rv)) {
-        missing <- union(missing, paste0(v, " (", co, ")"))
+    rv <- rv[order(rv$percent), ]
+    reference_ok <- nrow(rv) >= 2L && !anyDuplicated(rv$percent) &&
+      all(is.finite(rv$mean)) && min(rv$percent) <= 1e-8 && max(rv$percent) >= 100 - 1e-8 &&
+      max(diff(rv$percent)) <= stats::median(diff(rv$percent)) * (1 + 1e-6)
+    for (sd in sides) {
+      pv <- d[d$key == v & d$component == co & d$side == sd, ]
+      # NA at a phase in every available cycle must remain missing. Do not
+      # silently bridge a missing phase or extend a truncated waveform.
+      if (nrow(pv)) {
+        pv <- stats::aggregate(pv$value, list(percent = pv$percent),
+                                FUN = function(z) if (any(is.finite(z))) mean(z[is.finite(z)]) else NA_real_)
+        names(pv)[2] <- "value"
+      }
+      gaps <- if (nrow(pv) > 1L) diff(sort(pv$percent)) else numeric(0)
+      data_ok <- nrow(pv) >= 2L && all(is.finite(pv$value)) &&
+        min(pv$percent) <= 1e-8 && max(pv$percent) >= 100 - 1e-8 &&
+        max(gaps) <= stats::median(gaps) * (1 + 1e-6)
+      if (!reference_ok || !data_ok) {
+        missing[[sd]] <- c(missing[[sd]], paste0(v, " (", co, ")"))
         next
       }
-      # compare on the reference's grid
-      yi <- stats::approx(pv$percent, pv$value, xout = rv$percent, rule = 2)$y
+      yi <- stats::approx(pv$percent, pv$value, xout = rv$percent, rule = 1)$y
       rows[[length(rows) + 1L]] <- data.frame(
-        side = sd, variable = v, component = co,
-        label = .panel_label(v, co), gvs = sqrt(mean((yi - rv$mean)^2)))
+        side = sd, variable = v, component = co, label = .panel_label(v, co),
+        gvs = sqrt(mean((yi - rv$mean)^2)), n_variables = 1L, n_expected = 1L,
+        complete = TRUE, missing = "")
     }
   }
-  if (!length(rows)) cli::cli_abort("No variable in common between data and reference.")
+  if (any(lengths(missing)) && !allow_partial) {
+    detail <- vapply(sides[lengths(missing) > 0L], function(sd)
+      paste0(sd, ": ", paste(missing[[sd]], collapse = ", ")), character(1))
+    cli::cli_abort(c("The profile is incomplete (missing variables or full-cycle coverage).",
+                     i = "{paste(detail, collapse = '; ')}",
+                     i = "Use {.code allow_partial = TRUE} only for an explicitly labelled partial score."))
+  }
+  if (!length(rows)) cli::cli_abort("No complete variable in common between data and reference.")
   out <- do.call(rbind, rows)
-  gps <- function(g) sqrt(mean(g^2))
-  # Overall GPS (Baker et al. 2009): the pelvis is one segment, so its
-  # variables count once (left side), giving 15 rather than 18 variables.
-  pelvis <- out$variable == "PelvisAngles"
-  has_left <- unique(out$component[pelvis & out$side == "left"])
-  overall <- !(pelvis & out$side == "right" & out$component %in% has_left)
-  add <- data.frame(
-    side = c("left", "right", "both"), variable = "GPS", component = NA_character_,
-    label = "Gait Profile Score",
-    gvs = c(gps(out$gvs[out$side == "left"]), gps(out$gvs[out$side == "right"]),
-            gps(out$gvs[overall])))
-  add <- add[is.finite(add$gvs), ]
-  out <- tibble::as_tibble(rbind(out, add))
-  attr(out, "missing") <- missing
-  out
+  groups <- sides
+  if (length(sides) == 2L) groups <- c(groups, "both")
+  add <- lapply(groups, function(sd) {
+    take <- if (sd == "both") rep(TRUE, nrow(out)) else out$side == sd
+    expected <- nrow(variables)
+    absent <- missing[[sd]]
+    if (sd == "both") {
+      # Both sides require their non-pelvic variables. Pelvis is one segment:
+      # prefer left, otherwise use the available right representation.
+      pelvis <- out$variable == "PelvisAngles"
+      left <- out$component[pelvis & out$side == "left"]
+      take <- !(pelvis & out$side == "right" & out$component %in% left)
+      expected <- 2L * nrow(variables) - sum(variables$variable == "PelvisAngles")
+      available_pelvis <- paste0(out$variable[pelvis], " (", out$component[pelvis], ")")
+      absent <- c(paste0("left: ", setdiff(missing$left, available_pelvis)),
+                  paste0("right: ", setdiff(missing$right, available_pelvis)))
+      absent <- absent[!absent %in% c("left: ", "right: ")]
+    }
+    count <- sum(take)
+    complete <- count == expected
+    kind <- if (!standard) "custom_score" else if (complete) "GPS" else "partial_GPS"
+    label <- if (!standard) "Custom profile score" else if (complete) "Gait Profile Score" else
+      sprintf("Partial profile (%d/%d variables)", count, expected)
+    data.frame(side = sd, variable = kind, component = NA_character_, label = label,
+                gvs = if (count) sqrt(mean(out$gvs[take]^2)) else NA_real_,
+                n_variables = count, n_expected = expected, complete = complete,
+                missing = paste(absent, collapse = "; "))
+  })
+  result <- tibble::as_tibble(rbind(out, do.call(rbind, add)))
+  attr(result, "missing") <- unique(unlist(missing, use.names = FALSE))
+  result
 }

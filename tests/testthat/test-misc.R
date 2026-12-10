@@ -81,3 +81,30 @@ test_that("the Python layout keeps event sources, the vertical axis and meta", {
   expect_equal(back$meta$subject_id, tr$meta$subject_id)
   expect_true(any(gait_cycles(back)$cycles$valid))
 })
+
+test_that("pseudonymisation redacts planted identifiers while preserving measurements", {
+  tr <- gait_simulate(n_strides = 2)
+  tr$meta$subject_id <- "Person_472"
+  tr$meta$subject_name <- "Example Person"
+  tr$meta$custom <- list(note = "Person_472 attended with Example Person",
+                         email = "person@example.test", value = 42,
+                         nested = list(birth_date = "1999-01-02", speed = 1.2),
+                         unlabelled = list("Person_472", "Example Person"))
+  tr$provenance$source <- "/records/Person_472, Example Person/walk.c3d"
+  tr$provenance$log$details[1] <- paste("source =", tr$provenance$source)
+  tr$provenance$export_path <- "/records/Person_472/walk.c3d"
+  nm <- paste0("Person_472:", gait_point_names(tr))
+  dimnames(tr$points)[[2]] <- nm
+  tr$point_info$name <- nm
+  original <- unname(tr$points)
+  out <- gait_deidentify(tr, id = "P01")
+  text <- paste(c(unlist(out$meta), unlist(out$provenance), gait_point_names(out)), collapse = " ")
+  expect_false(grepl("Person_472|Example Person|person@example|1999-01-02", text))
+  expect_equal(out$meta$custom$value, 42)
+  expect_equal(out$meta$custom$nested$speed, 1.2)
+  expect_equal(unname(out$points), original)
+  expect_equal(out$meta$subject_id, "P01")
+  expect_true("LHEE" %in% gait_point_names(out))
+  expect_silent(validate_gait_trial(out))
+  expect_error(gait_deidentify(tr, id = NA_character_), "id")
+})

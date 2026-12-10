@@ -209,8 +209,15 @@ gait_residual_cutoff <- function(x, points = NULL, cutoffs = seq(1, 20, by = 0.5
   hand = c("{S}FIN", "{S}_FIN", "{S}_HM2", "{S}HM2", "index_{side}", "{S}_HAND")
 )
 
-.role_candidates <- function(role, side) {
-  pats <- .marker_roles[[role]]
+.kuopio_marker_roles <- list(heel = "{S}Foot1", toe = c("{S}Foot2", "{S}Foot3"),
+                             ankle = "{S}Tibia6", knee = "{S}Femur6")
+
+.has_kuopio_cluster <- function(x) {
+  all(vapply(paste0("Pelvis", seq_len(4L)), function(p) .has_point(x, p), logical(1)))
+}
+
+.role_candidates <- function(role, side, kuopio = FALSE) {
+  pats <- if (kuopio) .kuopio_marker_roles[[role]] else .marker_roles[[role]]
   S <- if (side == "left") "L" else "R"
   s <- if (side == "left") "l" else "r"
   out <- gsub("{side}", side, gsub("{s}", s, gsub("{S}", S, pats, fixed = TRUE),
@@ -224,6 +231,16 @@ gait_residual_cutoff <- function(x, points = NULL, cutoffs = seq(1, 20, by = 0.5
 #' marker sets ('Vicon' Plug-in Gait and CGM, 'OpenCap', IOR/CAST style names)
 #' and keypoint skeletons. Use this function to check which points are used,
 #' and the `markers` arguments of processing functions to override them.
+#' Kuopio marker names are also recognised for the heel (`Foot1`), lateral
+#' ankle (`Tibia6`), lateral knee (`Femur6`) and forefoot (`Foot2`, then `Foot3`).
+#' This fallback requires all four `Pelvis1`--`Pelvis4` cluster labels, and
+#' existing conventional marker names take precedence.
+#' The dataset reports swapped forefoot labels in some recordings; these are
+#' forefoot proxies, not a guaranteed hallux location. Pelvis cluster markers
+#' are never relabelled as ASIS, PSIS or anatomical hip centres.
+#'
+#' @references Kuopio gait dataset, version 1.0.0, marker-location table and
+#'   labelling caveats. \doi{10.5281/zenodo.10559504}.
 #'
 #' @param x A `gait_trial`.
 #' @param role One of `"heel"`, `"toe"`, `"ankle"`, `"asis"`, `"psis"`,
@@ -237,7 +254,10 @@ gait_residual_cutoff <- function(x, points = NULL, cutoffs = seq(1, 20, by = 0.5
 gait_find_marker <- function(x, role, side = c("left", "right")) {
   side <- match.arg(side)
   if (!role %in% names(.marker_roles)) cli::cli_abort("Unknown role {.val {role}}.")
-  .first_present(x, .role_candidates(role, side))
+  point <- .first_present(x, .role_candidates(role, side))
+  if (is.na(point) && .has_kuopio_cluster(x))
+    point <- .first_present(x, .role_candidates(role, side, kuopio = TRUE))
+  point
 }
 
 .pelvis_centre <- function(x) {
@@ -285,8 +305,18 @@ gait_find_marker <- function(x, role, side = c("left", "right")) {
       return(Reduce(`+`, ms) / length(ms))
     }
   }
+  # The Kuopio Pelvis1--4 markers form a rigid posterior cluster. Its fixed
+  # centroid tracks progression but is not an anatomical pelvis/hip centre.
+  # Require the same four markers at every usable frame: averaging a changing
+  # subset would create artificial displacement when a marker disappears.
+  cluster <- paste0("Pelvis", seq_len(4L))
+  if (.has_kuopio_cluster(x)) {
+    out <- mid(lapply(cluster, function(p) gait_point(x, p)), need_all = TRUE)
+    attr(out, "source") <- "pelvis_cluster_centroid"
+    return(out)
+  }
   cli::cli_abort(c("Could not locate the pelvis.",
-                   i = "Expected ASIS/PSIS markers, SACR, mid_hip or hip keypoints."))
+                   i = "Expected ASIS/PSIS markers, SACR, mid_hip, hip keypoints or the complete Pelvis1-4 cluster."))
 }
 
 #' Laboratory axes of a trial
@@ -300,7 +330,9 @@ gait_find_marker <- function(x, role, side = c("left", "right")) {
 #' @param x A `gait_trial`.
 #' @return A list with `vertical`, `vertical_sign` (+1 if up is positive),
 #'   `progression`, `mediolateral` (axis names `"x"`, `"y"` or `"z"`) and
-#'   `treadmill` (logical).
+#'   `treadmill` (logical). `pelvis_source` identifies an explicitly recognised
+#'   cluster-centroid fallback when used. Missing usable pelvis observations or
+#'   an indeterminate upward direction cause an informative error.
 #' @export
 #' @examples
 #' gait_axes(gait_simulate(n_strides = 2))
@@ -311,13 +343,32 @@ gait_axes <- function(x) {
                 treadmill = FALSE))
   }
   pel <- .pelvis_centre(x)
-  heel <- gait_find_marker(x, "heel", "left")
-  if (is.na(heel)) heel <- gait_find_marker(x, "ankle", "left")
+  if (!any(stats::complete.cases(pel)))
+    cli::cli_abort("Cannot determine gait axes: no finite complete pelvis positions are available.")
+  # A recognised label can still contain no observations. Use a foot with
+  # overlapping complete positions, preserving the preferred left-side order.
+  candidates <- unique(c(gait_find_marker(x, "heel", "left"),
+                         gait_find_marker(x, "ankle", "left"),
+                         gait_find_marker(x, "heel", "right"),
+                         gait_find_marker(x, "ankle", "right")))
+  heel <- NA_character_
+  foot <- NULL
+  paired <- logical(0)
+  for (candidate in candidates[!is.na(candidates)]) {
+    positions <- gait_point(x, candidate)
+    ok <- stats::complete.cases(pel, positions)
+    if (any(ok)) {
+      heel <- candidate
+      foot <- positions
+      paired <- ok
+      break
+    }
+  }
   if (!is.na(x$vertical)) {
     v <- x$vertical
-    sgn <- if (!is.na(heel)) sign(mean(pel[, v] - gait_point(x, heel)[, v], na.rm = TRUE)) else 1
+    sgn <- if (!is.na(heel)) sign(mean(pel[paired, v] - foot[paired, v])) else 1
   } else if (!is.na(heel)) {
-    d <- colMeans(pel - gait_point(x, heel), na.rm = TRUE)
+    d <- colMeans(pel[paired, , drop = FALSE] - foot[paired, , drop = FALSE])
     v <- ax[which.max(abs(d))]
     sgn <- sign(d[v])
   } else {
@@ -325,6 +376,9 @@ gait_axes <- function(x) {
     v <- ax[which.min(rng)]
     sgn <- 1
   }
+  if (length(v) != 1L || !v %in% ax || length(sgn) != 1L ||
+      !is.finite(sgn) || sgn == 0)
+    cli::cli_abort("Cannot determine an upward axis from the available pelvis and foot positions.")
   hor <- setdiff(ax, v)
   rng <- apply(pel[, hor, drop = FALSE], 2, function(c) diff(range(c, na.rm = TRUE)))
   # Treadmill: the pelvis stays within 40 cm and moves slower than
@@ -332,12 +386,14 @@ gait_axes <- function(x) {
   dur <- gait_n_frames(x) / x$rate
   treadmill <- max(rng) < 400 && max(rng) / dur < 150
   if (treadmill && !is.na(heel)) {
-    rel <- gait_point(x, heel)[, hor, drop = FALSE] - pel[, hor, drop = FALSE]
+    rel <- foot[, hor, drop = FALSE] - pel[, hor, drop = FALSE]
     rng <- apply(rel, 2, function(c) diff(range(c, na.rm = TRUE)))
   }
   prog <- hor[which.max(rng)]
-  list(vertical = v, vertical_sign = unname(sgn), progression = prog,
-       mediolateral = setdiff(hor, prog), treadmill = treadmill)
+  out <- list(vertical = v, vertical_sign = unname(sgn), progression = prog,
+              mediolateral = setdiff(hor, prog), treadmill = treadmill)
+  if (!is.null(attr(pel, "source"))) out$pelvis_source <- attr(pel, "source")
+  out
 }
 
 #' Detect straight walking passes

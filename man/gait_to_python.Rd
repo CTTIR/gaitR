@@ -31,8 +31,14 @@ from such a dictionary (for example the output of a pose estimation or
 The dictionary layout is: \code{points} (array frames x points x 3), \code{names}
 (list of point names), \code{rate} (Hz), and optionally \code{types}, \code{units},
 \code{confidence} (frames x points), \code{signals} (frames x channels),
-\code{signal_names}, \code{events} (dictionary with lists \code{side}, \code{type}, \code{time}),
-\code{space} (\code{"lab"} or \code{"image"}) and \code{start_time}.
+\code{signal_names}, \code{signal_units}, \code{analogs}, \code{analog_names}, \code{analog_units},
+\code{analog_rate}, \code{events} (dictionary with lists \code{side}, \code{type}, \code{time},
+\code{source}, \code{method}), \code{space} (\code{"lab"} or \code{"image"}), \code{vertical},
+\code{start_time}, \code{meta} and \code{provenance}. Arrays use frames or samples as their
+first dimension. Units, clocks and processing history survive the round
+trip. Derived cycle tables are deliberately cleared: call \code{\link[=gait_cycles]{gait_cycles()}}
+after changes made in Python. Metadata and provenance may contain source
+identifiers; use \code{\link[=gait_deidentify]{gait_deidentify()}} before sharing a dictionary.
 
 The C3D reader can also use the Python package 'ezc3d'
 (\code{gait_read_c3d(path, engine = "ezc3d")}).

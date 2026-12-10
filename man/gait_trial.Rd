@@ -33,7 +33,10 @@ second dimension names, or \code{NULL}.}
 \code{"force"}, \code{"moment"}, \code{"power"}, \code{"scalar"}, \code{"keypoint"} or \code{"virtual"}.
 Recycled if of length one.}
 
-\item{point_unit}{Character vector of units, one per point (recycled).}
+\item{point_unit}{Character vector of units, one per point (recycled).
+Laboratory marker, keypoint and virtual-point coordinates supplied in
+metres or centimetres are converted to millimetres. Unknown spatial units
+are rejected. Image coordinates must use pixels (\code{"px"}).}
 
 \item{confidence}{Optional numeric matrix \verb{[frames, points]} with values in
 0 to 1 (keypoint confidence or visibility).}

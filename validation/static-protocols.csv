@@ -1,0 +1,5 @@
+dataset,pattern,source,meaning
+schreiber2019,_ST[.]c3d$,https://doi.org/10.1038/s41597-019-0124-4,Static standing reference
+vancriekinge2023,"\(0\)[.]c3d$|(^|[ _-])cal[ _]",https://doi.org/10.1038/s41597-023-02767-y,Anatomical calibration
+viglialoro2025,_(Pre|Post)_S_c3d[.]c3d$,https://doi.org/10.1038/s41597-025-06209-9,Static acquisition before or after training
+gaitrecvr2024,^Stand|^ZS[A-Z][.]c3d$,https://doi.org/10.1038/s41597-024-03939-0,Standing or head-pose calibration

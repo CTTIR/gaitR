@@ -52,7 +52,9 @@ Methods:
 \item \code{"velocity"} (default): foot strike is the first frame in which the
 sagittal speed of the heel falls below \code{threshold} times the walking
 speed (after Ghoussayni et al. 2004), searched around the Zeni estimate;
-foot off follows Zeni. On a treadmill (see \code{\link[=gait_axes]{gait_axes()}}) the heel
+sub-frame refinement requires adjacent finite heel observations that
+bracket the threshold. A search window already below threshold uses its
+first observed qualifying sample. Foot off follows Zeni. On a treadmill (see \code{\link[=gait_axes]{gait_axes()}}) the heel
 does not come to rest in the laboratory; the method then works on the
 trial with the belt movement added back
 (\code{\link[=gait_treadmill_to_overground]{gait_treadmill_to_overground()}}), with a message. On 50 adults walking overground at five speeds

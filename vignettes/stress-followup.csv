@@ -1,0 +1,5 @@
+"dataset","attempted_files","read_files","prior_event_files","current_event_files","prior_static_3d_files","current_static_3d_files","files_with_errors","files_with_warnings","files_with_flags"
+"fukuchi2018",4,4,0,0,4,4,4,0,0
+"kuopio2024",1153,1153,0,1069,0,1114,87,2,1
+"vancriekinge2023",1,1,0,0,1,1,1,0,0
+"vanderzee2022",9,9,0,0,8,8,9,0,0

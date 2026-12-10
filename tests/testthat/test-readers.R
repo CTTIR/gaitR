@@ -18,6 +18,18 @@ test_that("MOT files are read as signals in degrees", {
   expect_lt(max(abs(m$signals[, "knee_angle_l"])), 90)
 })
 
+test_that("TRC unknown spatial units cannot silently become millimetres", {
+  text <- readLines(ext("walk_sim.trc"))
+  header <- grep("^DataRate", text)[1]
+  keys <- strsplit(text[header], "\t")[[1]]
+  values <- strsplit(text[header + 1L], "\t")[[1]]
+  values[match("Units", keys)] <- "furlong"
+  text[header + 1L] <- paste(values, collapse = "\t")
+  path <- withr::local_tempfile(fileext = ".trc")
+  writeLines(text, path)
+  expect_error(gait_read_trc(path), "Unsupported TRC coordinate unit")
+})
+
 test_that("keypoint tables are read in image space", {
   k <- gait_read(ext("walk_sim_keypoints.csv"), rate = 30)
   expect_equal(k$space, "image")

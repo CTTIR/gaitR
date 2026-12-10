@@ -12,6 +12,13 @@
 #' identifier (C3D readers remove names by default), `id` must be given:
 #' otherwise different people would get the same pseudonym.
 #'
+#' Known identifiers are also redacted from custom text metadata, processing
+#' history and channel labels. Common contact and date fields are removed
+#' recursively. Numerical measurements and processing parameters are retained.
+#' This is pseudonymisation: arbitrary free text can still contain identifiers
+#' that were never recorded in an identifier field. Review such text before
+#' sharing, and do not treat a pseudonym as proof of anonymous data.
+#'
 #' @param x A `gait_trial`.
 #' @param id New subject identifier. If `NULL`, a pseudonym is derived from
 #'   the current identifier and `salt`.
@@ -24,25 +31,46 @@
 #' tr$meta$subject_id <- "Jane Doe"
 #' gait_deidentify(tr, salt = "keep-this-secret")$meta$subject_id
 gait_deidentify <- function(x, id = NULL, salt = NULL, keep_anthropometry = TRUE) {
+  orig <- c(x$meta$subject_id, x$meta$subject_name)
+  orig <- as.character(orig[!is.na(orig) & nzchar(orig)])
   if (is.null(id)) {
-    if (is.null(salt) || !nzchar(salt)) {
+    if (!is.character(salt) || length(salt) != 1L || is.na(salt) || !nzchar(salt)) {
       cli::cli_abort("Give a new {.arg id} or a secret {.arg salt} to derive one.")
     }
-    orig <- c(x$meta$subject_id, x$meta$subject_name)
-    orig <- orig[!is.na(orig) & nzchar(orig)]
     if (!length(orig)) {
       cli::cli_abort(c("The trial has no subject identifier to derive a pseudonym from.",
                        i = "Give the new identifier with {.arg id}."))
     }
     id <- paste0("S", substr(.hmac_sha256(salt, orig[1]), 1, 16))
   }
+  if (!is.character(id) || length(id) != 1L || is.na(id) || !nzchar(id)) {
+    cli::cli_abort("{.arg id} must be a single nonempty pseudonym.")
+  }
+  private_field <- function(nm) grepl(
+    "^(subject_name|patient(_.*)?|participant_name|name|email|address|phone|date|birth_date|date_of_birth|dob|source_path|file_path)$",
+    nm, ignore.case = TRUE)
+  collect <- function(z) {
+    if (!is.list(z)) return(character(0))
+    c(unlist(z[private_field(names(z))], use.names = FALSE),
+      unlist(lapply(z[vapply(z, is.list, logical(1))], collect), use.names = FALSE))
+  }
+  terms <- unique(c(orig, collect(x$meta), x$provenance$source, x$provenance$file_name))
+  terms <- as.character(terms[!is.na(terms) & nchar(terms) >= 3L])
+  terms <- terms[order(-nchar(terms))]
+  redact <- function(z) {
+    if (is.character(z)) for (term in terms) z <- gsub(term, "<removed>", z, fixed = TRUE)
+    if (is.list(z)) {
+      if (!is.null(names(z))) z <- z[!private_field(names(z))]
+      z[] <- lapply(z, redact)
+      if (!is.null(names(z))) names(z) <- redact(names(z))
+    }
+    z
+  }
+  x$meta <- redact(x$meta)
   x$meta$subject_id <- id
-  x$meta$subject_name <- NULL
-  x$meta$date <- NULL
-  x$meta$birth_date <- NULL
   if (!keep_anthropometry) x$meta$anthropometry <- NULL
   if (!is.null(x$provenance$c3d_parameters)) {
-    x$provenance$c3d_parameters <- .c3d_strip_identifiers(x$provenance$c3d_parameters)
+    x$provenance$c3d_parameters <- .c3d_strip_identifiers(x$provenance$c3d_parameters, orig)
     tr <- x$provenance$c3d_parameters$TRIAL
     if (!is.null(tr)) {
       tr$DATE <- NULL
@@ -51,10 +79,31 @@ gait_deidentify <- function(x, id = NULL, salt = NULL, keep_anthropometry = TRUE
     }
   }
   x$provenance$md5 <- NULL
+  x$provenance <- redact(x$provenance)
   x$provenance$source <- "<removed>"
   x$provenance$file_name <- "<removed>"
-  x$provenance$log$details <- gsub("source = [^,]*", "source = <removed>",
-                                   x$provenance$log$details)
+  # The create entry can contain commas in a source path. Replace its complete
+  # details; retain source=algorithm/file in scientific cycle log entries.
+  create <- x$provenance$log$step == "create"
+  x$provenance$log$details[create] <- "source = <removed>"
+  clean_labels <- function(nm) {
+    for (term in orig) nm <- sub(paste0(term, ":"), "", nm, fixed = TRUE)
+    make.unique(redact(nm), sep = "_")
+  }
+  if (length(gait_point_names(x))) {
+    nm <- clean_labels(gait_point_names(x))
+    dimnames(x$points)[[2]] <- nm
+    x$point_info$name <- nm
+    if (!is.null(x$confidence)) colnames(x$confidence) <- nm
+  }
+  for (stream in c("signals", "analogs")) {
+    if (is.null(x[[stream]])) next
+    nm <- clean_labels(colnames(x[[stream]]))
+    colnames(x[[stream]]) <- nm
+    info <- if (stream == "signals") "signal_info" else "analog_info"
+    x[[info]]$name <- nm
+  }
+  x$events$method <- redact(x$events$method)
   .log_step(x, "deidentify", paste0("subject_id = ", id))
 }
 

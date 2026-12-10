@@ -3,12 +3,12 @@ url: https://cttir.github.io/gaitR/
 template:
   includes:
     in_header: |
-      <meta name="theme-color" content="#1565c0">
+      <meta name="theme-color" content="#A4583A">
       <script defer data-domain="cttir.github.io/gaitr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
   package: themakR
 
 development:
-  mode: auto
+  mode: unreleased
 articles:
   - title: "Get started"
     navbar: "Get started"
@@ -21,6 +21,11 @@ articles:
       - showcase
       - reconstruction-3d
       - validation
+      - method-comparison
+      - reliability
+      - waveform-comparison
+      - gait-deviation-index
+      - studies
       - python
 
 navbar:
@@ -42,6 +47,8 @@ reference:
       - gait_read_vicon_csv
       - gait_read_trc
       - gait_read_keypoints
+      - gait_read_bids_motion
+      - gait_read_insole_gaitrite
       - gait_keypoints_from_table
       - gait_skeleton
       - gait_register_reader
@@ -78,10 +85,32 @@ reference:
       - gait_spatiotemporal
       - gait_spatiotemporal_summary
       - gait_angle_2d
+  - title: "Measurement comparison"
+    contents:
+      - gait_synchronise
+      - gait_resample
+      - gait_align_landmarks
+      - gait_project_calibrated
+      - gait_reliability
+      - gait_agreement
+      - plot_gait_reliability
+      - plot_gait_agreement
+      - gait_compare_waveforms
+      - plot_gait_waveforms
+      - gait_symmetry
   - title: "Normative data and scores"
     contents:
       - gait_reference
       - gait_profile_score
+      - gait_reference_stratified
+      - gait_gdi_layout
+      - gait_gdi_reference
+      - gait_deviation_index
+  - title: "Studies and visits"
+    contents:
+      - gait_study
+      - gait_study_parameters
+      - gait_longitudinal
   - title: "Example data"
     desc: "Open data (CC0) from Van Criekinge et al. (2023)"
     contents:
@@ -102,6 +131,8 @@ reference:
   - title: "Interactive app"
     contents:
       - gait_app
+      - gait_widget
+      - gait_widget_output
   - title: "Simulation"
     contents:
       - gait_simulate

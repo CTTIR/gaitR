@@ -8,8 +8,8 @@
 #   Rscript validation/vielemeyer2026.R
 devtools::load_all(".", quiet = TRUE)
 source(file.path("validation", "R", "helpers.R"))
-dir <- file.path("validation", "data", "vielemeyer2026")
-out <- file.path("validation", "output")
+dir <- validation_data_dir("vielemeyer2026")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (!dir.exists(dir)) {
   options(timeout = 7200)
@@ -25,8 +25,8 @@ if (!dir.exists(dir)) {
 }
 files <- list.files(dir, "[.]c3d$", recursive = TRUE, full.names = TRUE)
 files <- files[!grepl("static", files, ignore.case = TRUE)]
-res <- do.call(rbind, parallel::mclapply(files, compare_trial,
-                                         mc.cores = max(1L, parallel::detectCores() - 2L)))
+res <- do.call(rbind, validation_lapply(files, compare_trial,
+                                         mc.cores = validation_workers()))
 res$condition <- basename(dirname(res$file))
 res$surface <- ifelse(grepl("^level", res$condition), "level",
                       ifelse(grepl("up$", res$condition), "ramp up", "ramp down"))
@@ -36,3 +36,5 @@ summ <- summarise_events(res, c("method", "type", "surface"))
 utils::write.csv(summ, file.path(out, "vielemeyer2026_summary.csv"), row.names = FALSE)
 cat("trials:", length(unique(paste(res$condition, res$file))), "\n")
 writeLines(markdown_table(summ))
+
+validation_finish()

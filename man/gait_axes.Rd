@@ -12,7 +12,9 @@ gait_axes(x)
 \value{
 A list with \code{vertical}, \code{vertical_sign} (+1 if up is positive),
 \code{progression}, \code{mediolateral} (axis names \code{"x"}, \code{"y"} or \code{"z"}) and
-\code{treadmill} (logical).
+\code{treadmill} (logical). \code{pelvis_source} identifies an explicitly recognised
+cluster-centroid fallback when used. Missing usable pelvis observations or
+an indeterminate upward direction cause an informative error.
 }
 \description{
 Determines the vertical axis (from the position of the pelvis relative to

@@ -13,8 +13,8 @@
 #   Rscript validation/vanderzee2022.R
 devtools::load_all(".", quiet = TRUE)
 source(file.path("validation", "R", "helpers.R"))
-dir <- file.path("validation", "data", "vanderzee2022")
-out <- file.path("validation", "output")
+dir <- validation_data_dir("vanderzee2022")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (!dir.exists(dir)) {
   options(timeout = 7200)
@@ -29,8 +29,8 @@ if (!dir.exists(dir)) {
 files <- list.files(dir, "^p[0-9]+_trial[0-9]+[.]c3d$", recursive = TRUE, full.names = TRUE)
 look <- as.data.frame(readxl::read_excel(file.path(dir, "trial_look_up.xlsx")))
 names(look)[1:3] <- c("trial", "speed", "condition")
-res <- do.call(rbind, parallel::mclapply(files, compare_trial, reference = "forceplate",
-                                         mc.cores = max(1L, parallel::detectCores() - 2L)))
+res <- do.call(rbind, validation_lapply(files, compare_trial, reference = "forceplate",
+                                         mc.cores = validation_workers()))
 res$file <- basename(res$file)
 tn <- as.integer(sub("^p[0-9]+_trial([0-9]+)[.]c3d$", "\\1", res$file))
 res$speed <- paste(look$speed[match(tn, look$trial)], "m/s")
@@ -42,7 +42,7 @@ writeLines(markdown_table(summ))
 
 # Belt speed estimated by gait_treadmill_to_overground() against the set speed
 # of the treadmill, and walking speed from gait_spatiotemporal()
-bs <- do.call(rbind, parallel::mclapply(files, function(f) {
+bs <- do.call(rbind, validation_lapply(files, function(f) {
   x <- tryCatch(suppressMessages(gait_read_c3d(f)), error = function(e) NULL)
   if (is.null(x) || !isTRUE(gait_axes(x)$treadmill)) return(NULL)
   est <- tryCatch(gait_treadmill_to_overground(x)$meta$treadmill_speed, error = function(e) NA_real_)
@@ -51,7 +51,7 @@ bs <- do.call(rbind, parallel::mclapply(files, function(f) {
   tn <- as.integer(sub("^p[0-9]+_trial([0-9]+)[.]c3d$", "\\1", basename(f)))
   data.frame(file = basename(f), set = look$speed[match(tn, look$trial)], estimated = est,
              walking = if (is.null(st)) NA_real_ else stats::median(st$speed, na.rm = TRUE))
-}, mc.cores = max(1L, parallel::detectCores() - 2L)))
+}, mc.cores = validation_workers()))
 utils::write.csv(bs, file.path(out, "vanderzee2022_belt_speed.csv"), row.names = FALSE)
 bss <- do.call(rbind, lapply(split(bs, bs$set), function(d) data.frame(
   set_m_s = d$set[1], trials = nrow(d),
@@ -59,3 +59,5 @@ bss <- do.call(rbind, lapply(split(bs, bs$set), function(d) data.frame(
                           min(d$estimated, na.rm = TRUE), max(d$estimated, na.rm = TRUE)),
   walking_speed = sprintf("%.3f", stats::median(d$walking, na.rm = TRUE)))))
 print(bss, row.names = FALSE)
+
+validation_finish()

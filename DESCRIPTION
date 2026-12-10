@@ -2,7 +2,7 @@ Package: gaitR
 Title: Clinical Gait Analysis from Motion Capture, Markerless and Other Systems
 Version: 0.1.0.9000
 Authors@R: c(
-    person("Nils", "Kasselmann", role = "aut"),
+    person("N.", "Kasselmann", role = "aut"),
     person("R.", "Heller", email = "raban.heller@uni-ulm.de",
            role = c("aut", "cre", "cph"),
            comment = c(affiliation = "Ulm University"))
@@ -21,8 +21,13 @@ Description: Reads gait data from marker-based motion capture ('C3D' files
     segmentation and time normalisation), spatiotemporal gait parameters,
     normative references and the Gait Profile Score after Baker et al. (2009)
     <doi:10.1016/j.gaitpost.2009.05.020>, simulated gait trials with known
-    ground truth, removal of personal identifiers, 'ggplot2' graphics and a
-    local 'shiny' app. Includes example trials and a normative reference of
+    ground truth, keyed pseudonymisation, 'ggplot2' graphics and a
+    local 'shiny' app. Supports explicit clock alignment, resampling, rigid
+    landmark fitting, calibrated projection, reliability and agreement,
+    participant-level visit comparisons, the original Gait Deviation Index
+    with a supplied verified reference, and Motion-BIDS tracking-system
+    import. An optional interactive 3D viewer links geometry and curves.
+    Includes example trials and a normative reference of
     138 able-bodied adults from an open dataset (Van Criekinge et al. 2023,
     <doi:10.1038/s41597-023-02767-y>). Optional interfaces hand data to and
     from 'Python' gait tools through 'reticulate'.
@@ -45,8 +50,11 @@ Suggests:
     bslib (>= 0.6.0),
     c3dr,
     gifski,
+    htmltools,
+    htmlwidgets,
     knitr,
     patchwork,
+    plotly,
     reticulate,
     rmarkdown,
     shiny (>= 1.7.0),

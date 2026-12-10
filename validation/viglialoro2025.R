@@ -14,8 +14,8 @@
 #   Rscript validation/viglialoro2025.R
 devtools::load_all(".", quiet = TRUE)
 source(file.path("validation", "R", "helpers.R"))
-dir <- file.path("validation", "data", "viglialoro2025")
-out <- file.path("validation", "output")
+dir <- validation_data_dir("viglialoro2025")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (!length(list.files(dir, "[.]c3d$", recursive = TRUE))) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
@@ -27,9 +27,9 @@ if (!length(list.files(dir, "[.]c3d$", recursive = TRUE))) {
 }
 files <- list.files(dir, "_T[1-3]_c3d[.]c3d$", recursive = TRUE, full.names = TRUE)
 cat(length(files), "walking trials\n")
-cores <- max(1L, parallel::detectCores() - 2L)
+cores <- validation_workers()
 res <- do.call(rbind, lapply(c("file", "forceplate"), function(ref) {
-  do.call(rbind, parallel::mclapply(files, compare_trial, reference = ref, mc.cores = cores))
+  do.call(rbind, validation_lapply(files, compare_trial, reference = ref, mc.cores = cores))
 }))
 res$group <- ifelse(grepl("Group_Study", res$file), "Nordic walking", "traditional")
 res$phase <- ifelse(grepl("_Pre_", res$file), "pre", "post")
@@ -40,3 +40,5 @@ summ <- summarise_events(res, c("method", "type", "reference"))
 utils::write.csv(summ, file.path(out, "viglialoro2025_summary.csv"), row.names = FALSE)
 cat("trials:", length(unique(res$file)), " subjects:", length(unique(res$subject)), "\n")
 writeLines(markdown_table(summ))
+
+validation_finish()

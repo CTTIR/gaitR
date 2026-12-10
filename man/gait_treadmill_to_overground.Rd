@@ -29,7 +29,7 @@ The belt speed is estimated from the heel and toe markers: the most
 frequent speed along the direction of walking while they are within 30 mm
 of their lowest level (stance), over both sides. On 304 of 305 treadmill
 trials of van der Zee et al. (2022) at 0.7 to 2.0 m/s the median estimate
-was 0.4 to 1.5 percent above the set speed, never more than 2.5 percent off
+was 0.4 to 1.5 percent above the set speed, with a maximum error of 2.52 percent
 (one trial gave no estimate; see the
 validation folder of the package source). Joint angles, forces and moments
 are not changed. A changing belt speed is not followed; give \code{speed} when

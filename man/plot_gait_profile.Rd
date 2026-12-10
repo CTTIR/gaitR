@@ -32,5 +32,5 @@ ref <- gait_reference(people)
 tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 4, asymmetry = 0.2)))
 nd <- gait_normalise(tr, variables = c("LKneeAngles", "RKneeAngles",
                                        "LHipAngles", "RHipAngles"))
-plot_gait_profile(gait_profile_score(nd, ref))
+plot_gait_profile(gait_profile_score(nd, ref, allow_partial = TRUE))
 }

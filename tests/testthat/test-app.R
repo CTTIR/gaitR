@@ -40,3 +40,56 @@ test_that("the spatiotemporal table is parameter by side", {
   expect_named(tab, c("Parameter", "Left", "Right", "Both"))
   expect_true("Speed (m/s)" %in% tab$Parameter)
 })
+
+test_that("export uses the resolved source and only applied processing", {
+  settings <- list(source = "given", filter_mode = "fixed", variables = character(0))
+  raw <- gait_simulate(n_strides = 5, seed = 41)
+  raw$events <- .empty_events()
+  actual <- .app_process(raw, max_gap = 0, cutoff = 100, use_fp = TRUE,
+                         method = "velocity", cycle_source = "file")
+  config <- actual$provenance$app_config
+  expect_equal(config$cycle_source, "algorithm")
+  expect_true(is.na(config$cutoff))
+  expect_false(config$forceplate)
+  code <- .app_code(settings, config)
+  expect_match(code, 'source = "algorithm"', fixed = TRUE)
+  expect_false(grepl("gait_events_forceplate|gait_filter", code))
+  env <- new.env(parent = asNamespace("gaitR"))
+  env$my_trial <- raw
+  suppressMessages(invisible(capture.output(eval(parse(text = code), env))))
+  expect_equal(env$x$events, actual$events)
+  expect_equal(env$x$cycles, actual$cycles)
+  expect_equal(env$st, gait_spatiotemporal(actual))
+})
+
+test_that("keypoint export keeps the rate needed by its reader", {
+  raw <- .app_read_upload(ext("walk_sim_keypoints.csv"), rate = 30)
+  actual <- .app_process(raw, max_gap = 0, cutoff = NA_real_, use_fp = FALSE,
+                         method = "velocity", cycle_source = "file")
+  settings <- list(source = "upload", upload = list(name = ext("walk_sim_keypoints.csv")),
+                    filter_mode = "none", variables = character(0))
+  code <- .app_code(settings, actual$provenance$app_config)
+  expect_match(code, "rate = 30", fixed = TRUE)
+  env <- new.env(parent = asNamespace("gaitR"))
+  suppressMessages(invisible(capture.output(eval(parse(text = code), env))))
+  expect_equal(env$x$rate, actual$rate)
+  expect_equal(env$x$events, actual$events)
+  expect_equal(env$x$cycles, actual$cycles)
+})
+
+test_that("signal-only MOT imports remain inspectable and exportable", {
+  raw <- gait_read_mot(ext("walk_sim_ik.mot"))
+  actual <- .app_process(raw, max_gap = 10, cutoff = 6, use_fp = TRUE,
+                         method = "velocity", cycle_source = "algorithm")
+  expect_s3_class(actual, "gait_trial")
+  expect_equal(actual$signals, raw$signals)
+  expect_false(actual$provenance$app_config$detect)
+  settings <- list(source = "given", filter_mode = "auto", variables = character(0))
+  code <- .app_code(settings, actual$provenance$app_config)
+  expect_false(grepl("gait_detect_events|gait_cycles|gait_spatiotemporal", code))
+  env <- new.env(parent = asNamespace("gaitR"))
+  env$my_trial <- raw
+  suppressMessages(eval(parse(text = code), env))
+  expect_equal(env$signals, actual$signals)
+  expect_equal(env$time, gait_time(actual))
+})

@@ -45,6 +45,8 @@ over cycles as a thick line, the cycle-to-cycle variability as a band
 reference can be shown as a grey band, and mean foot off per side as a
 dashed line. 'Plug-in Gait' variables get clinical panel titles (for
 example "Knee flexion/extension") and units.
+Left mean curves are solid and right mean curves dashed. Phases unavailable
+in every cycle remain gaps; available cycles alone contribute at other phases.
 }
 \examples{
 tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 6)))

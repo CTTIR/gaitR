@@ -4,7 +4,7 @@
 \alias{gait_profile_score}
 \title{Gait Profile Score and Gait Variable Scores}
 \usage{
-gait_profile_score(data, reference, variables = NULL)
+gait_profile_score(data, reference, variables = NULL, allow_partial = FALSE)
 }
 \arguments{
 \item{data}{Output of \code{\link[=gait_normalise]{gait_normalise()}} for one person.}
@@ -13,10 +13,16 @@ gait_profile_score(data, reference, variables = NULL)
 
 \item{variables}{A data frame with columns \code{variable} (without side) and
 \code{component}; default the nine standard variables.}
+
+\item{allow_partial}{Allow an incomplete set of variables. Partial aggregate
+rows are named \code{partial_GPS}, never \code{GPS}. Missing intervals or incomplete
+cycle coverage exclude the affected variable; they are not extrapolated.}
 }
 \value{
-A tibble with one row per side and variable (\code{gvs}), plus rows
-\code{variable = "GPS"} per side and for both sides together.
+A tibble with one row per side and variable (\code{gvs}), plus complete
+\code{variable = "GPS"} or explicitly partial aggregate rows. A bilateral
+profile also includes \code{side = "both"}. Custom variable sets are labelled
+\code{custom_score} and are not a standard GPS.
 }
 \description{
 Summarises how far a person's kinematics are from a normative reference.
@@ -30,8 +36,11 @@ GVS over the kinematic variables (Baker et al. 2009,
 The standard set has nine variables per side: pelvic tilt, obliquity and
 rotation, hip flexion, abduction and rotation, knee flexion, ankle
 dorsiflexion and foot progression ('Plug-in Gait' names). Variables missing
-in the data or the reference are left out and reported in the attribute
-\code{missing}. The overall score (\code{side = "both"}) counts the pelvis once, as
+in the data or the reference cause an error by default. Set
+\code{allow_partial = TRUE} to obtain explicitly labelled partial scores; the
+ordinary columns \code{n_variables}, \code{n_expected}, \code{complete} and \code{missing}
+describe their completeness. Entirely absent sides are not scored. A
+unilateral standard profile still requires all nine variables. The overall score (\code{side = "both"}) counts the pelvis once, as
 in Baker's GDI-GPS calculator: the 9 variables of the left side and the 6
 hip, knee, ankle and foot variables of the right side. The values depend on the reference, so compare scores only
 when they come from the same reference.
@@ -46,5 +55,5 @@ ref <- gait_reference(people)
 tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 4, asymmetry = 0.2)))
 nd <- gait_normalise(tr, variables = c("LKneeAngles", "RKneeAngles",
                                        "LHipAngles", "RHipAngles"))
-gait_profile_score(nd, ref)
+gait_profile_score(nd, ref, allow_partial = TRUE)
 }

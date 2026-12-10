@@ -8,6 +8,7 @@ vignette: >
 resource_files:
   - figures/logo.svg
   - figures/logo-dark.svg
+  - figure-recipes.R
   - figures/walk.gif
 ---
 
@@ -47,6 +48,7 @@ Nexus', the full-body 'Plug-in Gait' model and force plates.
 
 ```{r setup}
 library(gaitR)
+source("figure-recipes.R")
 healthy <- gait_events_forceplate(vancriekinge_trials$healthy_1)
 stroke <- gait_events_forceplate(vancriekinge_trials$stroke_2)
 ```
@@ -66,7 +68,7 @@ floor with the force plates (shaded while loaded), shadows, the recent path
 of the heels and the ground reaction force as an arrow from the centre of
 pressure.
 
-```{r one}
+```{r one, fig.alt = "Full-body geometry from measured markers and supplied joint centres, with force vectors at 3.30 seconds."}
 plot_skeleton_3d(healthy, time = 3.3)
 ```
 
@@ -81,11 +83,9 @@ same instant from the side shows the sagittal plane (flexion and extension),
 from the front the frontal plane (pelvic obliquity, knee varus or valgus,
 step width):
 
-```{r views, fig.height = 3.4, eval = has_patchwork}
-library(patchwork)
-plot_skeleton_3d(healthy, time = 3.3, azimuth = -30, elevation = 12) +
-  plot_skeleton_3d(healthy, time = 3.3, azimuth = 0, elevation = 4) +
-  plot_skeleton_3d(healthy, time = 3.3, azimuth = 90, elevation = 6)
+```{r views, fig.height = 7.5, fig.width = 12, eval = has_patchwork, fig.alt = "Four equal-sized views of the same recorded pose: side, front, left oblique and right oblique. Anatomical sides retain their colours."}
+# The same four-camera layout used in the README, with linked curves below.
+.article_hero()
 ```
 
 ## Stage 3: a gait cycle at a glance
@@ -95,7 +95,7 @@ Between two foot strikes of the right foot, the able-bodied adult covers more
 ground than the person after stroke, and in the stroke trial the right arm
 swings much less than the left:
 
-```{r strobe, fig.height = 2.8}
+```{r strobe, fig.alt = "Successive measured poses across one stride in each of two individual recordings.", fig.height = 2.8}
 plot_skeleton_3d(healthy, time = seq(2.76, 3.75, length.out = 6), azimuth = -10)
 plot_skeleton_3d(stroke, time = seq(3.64, 4.88, length.out = 6), azimuth = -10)
 ```
@@ -124,7 +124,7 @@ types (1 to 4; see `vignette("validation", package = "gaitR")` for the check
 against 'Visual3D'). The path of the centre of pressure runs under the foot, from the heel at the
 start of the contact to the forefoot at its end:
 
-```{r cop, fig.height = 3.2}
+```{r cop, fig.alt = "Centre-of-pressure path across a force plate, coloured by vertical force, with heel and toe landmarks.", fig.height = 3.2}
 plates <- gait_forceplates(healthy)
 p <- plates[[which.max(vapply(plates, function(p) max(p$fz), numeric(1)))]]
 ax <- gait_axes(healthy)
@@ -158,47 +158,83 @@ ggplot(cop, aes(walk, side)) +
 
 The butterfly diagram (Pedotti 1977) draws the force vectors in the sagittal
 plane every 10 ms. Each fan starts leaning backwards (braking) and ends
-leaning forwards (push-off). The able-bodied adult repeats the same shape at
-every step; after stroke the fans differ from step to step:
+leaning forwards (push-off). These two individual recordings illustrate the direction and magnitude of
+the forces. Differences between them are not estimates of a group effect:
 
-```{r butterfly, fig.height = 2.4}
+```{r butterfly, fig.alt = "Ground-reaction force vectors along progression for the two individual recordings.", fig.height = 2.4}
 plot_butterfly(healthy)
 plot_butterfly(stroke)
 ```
 
 ## Stage 5: animation
 
-`gait_animate()` writes the reconstruction as an animated GIF. With
-`views = "standard"` it shows the same movement from three points of view at
-once (oblique, side and front) above the knee angles and the vertical force,
+`gait_animate()` writes the reconstruction as an animated GIF. With a named `views` list it shows the same movement from several points of
+view at once. Here side, front, left oblique and right oblique occupy four
+equal-sized tiles above the knee angles and the vertical force,
 with a cursor that follows the movement. One stride of the able-bodied adult,
 slowed down to 40 % (made with `tools/animation.R` in the source repository):
 
 ```{r gif, eval = FALSE}
 gait_animate(healthy, "walk.gif", from = 2.76, to = 3.74, fps = 12, speed = 0.4,
-             views = "standard", width = 960, height = 600)
+             views = list(Side = c(0, 4), Front = c(90, 6),
+                          `Oblique left` = c(135, 12), `Oblique right` = c(45, 12)),
+             width = 1280, height = 760)
 ```
 
 ```{r gif-show, echo = FALSE, results = "asis"}
-# The animation (about 1 MB) is shown on the package website; the installed
-# vignette links to it to keep the package small.
+# Keep animation out of the installed vignette; the static plots above remain.
 if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
-  cat('<img src="figures/walk.gif" alt="Animated three-dimensional skeleton of an',
-      'able-bodied adult walking over force plates, shown at the same time from an',
-      'oblique, a side and a front view, with the ground reaction force vector; below,',
-      'the knee angles of both sides and the vertical force with a moving time cursor"',
-      'width="100%" />')
+  cat('<div class="gait-media">',
+      '<button type="button" data-gait-animation="figures/walk.gif"',
+      ' data-poster="../reference/figures/showcase-hero.png"',
+      ' aria-controls="gait-animation" aria-pressed="false">Play animation</button>',
+      '<img id="gait-animation" src="../reference/figures/showcase-hero.png"',
+      ' alt="Four camera views of the same measured walk, above aligned knee-angle',
+      ' and vertical-force traces. Playback is slowed to 40 percent." />',
+      '</div>')
 } else {
-  dev <- length(unlist(packageVersion("gaitR"))) > 3
-  cat("The animation is shown on the package website:",
-      paste0("<https://cttir.github.io/gaitR/", if (dev) "dev/",
-             "articles/reconstruction-3d.html>."))
+  cat("Animation and interactive inspection are available on the package website:",
+      "<https://cttir.github.io/gaitR/articles/reconstruction-3d.html>.")
 }
 ```
 
 Other views are named pairs of azimuth and elevation, for example
 `views = list(Behind = c(-90, 8), Above = c(-30, 60))`. The `variables`
 argument chooses the curves below the figure.
+
+## Interactive inspection
+
+Open the viewer, rotate the person, or choose a camera preset. The slider,
+event selector and curves share the trial clock. Use the arrow keys to step
+through time and the play/pause button to control movement. Playback never
+starts automatically. Missing segments remain missing, and render-only
+subsampling does not change the analysis.
+
+```{r interactive-player, eval = identical(Sys.getenv("IN_PKGDOWN"), "true") && requireNamespace("plotly", quietly = TRUE) && requireNamespace("htmlwidgets", quietly = TRUE)}
+gait_widget(healthy, from = 2.76, to = 3.74)
+```
+
+```{r interactive-export, eval = FALSE}
+viewer <- gait_widget(healthy, from = 2.76, to = 3.74)
+htmlwidgets::saveWidget(viewer, "walk.html", selfcontained = TRUE)
+```
+
+The standalone HTML includes the displayed open recording and its JavaScript
+dependencies. The viewer can export a picture, displayed data and view
+settings. Its static poster and event table remain available without WebGL.
+For a private recording, inspect and save it locally and share the resulting
+file only with its intended recipients.
+
+## Treadmill coordinates
+
+```{r treadmill, fig.height = 5, fig.alt = "The same simulated heel trajectory in laboratory and belt-compensated coordinates, with identical vertical scales. Known belt speed is 1.20 metres per second."}
+.article_treadmill()
+```
+
+This teaching example uses a **known** belt speed of 1.20 m/s. In a real
+recording `gait_treadmill_to_overground(x)` estimates it from stance-foot
+motion; `speed = ...` supplies an independently measured speed. The estimate
+and the coordinate transform belong in the processing record.
 
 ## Other data
 
@@ -207,7 +243,7 @@ on pose estimation keypoints in 3D and on treadmill trials, where
 `gait_treadmill_to_overground()` adds the belt movement back so the figure
 walks forwards:
 
-```{r sim, fig.height = 2.8}
+```{r sim, fig.alt = "Successive simulated lower-body poses with known geometry.", fig.height = 2.8}
 plot_skeleton_3d(gait_simulate(n_strides = 4, seed = 3), time = seq(1, 2, length.out = 6),
                  azimuth = -10)
 ```

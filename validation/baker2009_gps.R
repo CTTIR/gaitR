@@ -12,8 +12,9 @@
 # and GPS are compared with the values the workbook computes.
 # Run from the package root: Rscript validation/baker2009_gps.R
 devtools::load_all(".", quiet = TRUE)
+source(file.path("validation", "R", "helpers.R"))
 rlang::check_installed("readxl")
-dir <- file.path("validation", "data", "baker2009")
+dir <- validation_data_dir("baker2009")
 dir.create(dir, recursive = TRUE, showWarnings = FALSE)
 f <- file.path(dir, "gdi-gps-calculator-v-3-2.xlsx")
 if (!file.exists(f)) {
@@ -68,5 +69,7 @@ d <- abs(c(out$gps_left - out$baker_left, out$gps_right - out$baker_right,
            out$gps_overall - out$baker_overall))
 cat(sprintf("\nmaximum absolute difference over %d scores: %.2g degrees\n", sum(is.finite(d)),
             max(d, na.rm = TRUE)))
-dir.create(file.path("validation", "output"), showWarnings = FALSE)
-utils::write.csv(out, file.path("validation", "output", "baker2009_gps.csv"), row.names = FALSE)
+dir.create(validation_output(), showWarnings = FALSE)
+utils::write.csv(out, file.path(validation_output(), "baker2009_gps.csv"), row.names = FALSE)
+
+validation_finish()

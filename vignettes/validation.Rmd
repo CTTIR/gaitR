@@ -8,6 +8,15 @@ vignette: >
 resource_files:
   - figures/logo.svg
   - figures/logo-dark.svg
+  - validation-data.csv
+  - validation-subgroups.csv
+  - validation-provenance.json
+  - force-validation.csv
+  - stress-validation.csv
+  - stress-issues.csv
+  - stress-followup.csv
+  - treadmill-override.csv
+  - kuopio-repair.csv
 ---
 
 <!-- cttir-vignette-logo: start -->
@@ -39,9 +48,12 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.heig
 Every number that gaitR reports per gait cycle depends on two things: when
 the foot strikes the ground and leaves it, and, for kinetics, the force under
 the foot. This article explains how gaitR finds both and how well that agrees
-with reference data. The checks use eleven open datasets; the scripts and the
-full tables are in the `validation/` folder of the source repository, and
-nothing in them is shipped with the package.
+with reference data. The checks cover nine open event datasets, an OpenSim
+reader dataset and a published GPS calculator example. Reproducible scripts
+are in the `validation/` folder of the source repository. The
+aggregate summary and its provenance are shipped with this article; external
+validation recordings and event-level benchmark outputs remain outside the
+package.
 
 ```{r setup}
 library(gaitR)
@@ -62,7 +74,8 @@ markers:
 * `"oconnor"`: the vertical velocity of the midpoint between heel and toe
   (O'Connor et al. 2007).
 * `"frontal"`: for video seen from the front or back, where the walking
-  direction is not visible.
+  direction is not visible. This method is not evaluated by the three-method
+  benchmark below.
 
 `gait_events_forceplate()` adds events from the force plates: the force
 crosses 20 N, and only contacts where exactly one foot is on the plate count.
@@ -86,59 +99,199 @@ late.
 
 ## Agreement with reference events
 
-The table pools all conditions of each dataset for the default `"velocity"`
-method. Bias is detected minus reference time (negative: too early), MAE the
-mean absolute error. "Checked" events were set or corrected by people;
-"algorithmic" events come from the software of the authors and are only a
-comparison, not a truth.
+Events are matched **one to one** within 150 ms, separately for each side
+and event type. The assignment maximises the number of matches, then minimises
+total absolute timing error. A detection cannot satisfy two annotations.
+Duplicate references are retained and counted; they are not silently removed.
+Reference events within 0.1 s of the recording edges are excluded.
 
-| Dataset | Population | Reference | Event | n | Detected % | Bias ms | SD ms | MAE ms | Within 20 ms % |
-|---|---|---|---|---|---|---|---|---|---|
-| Schreiber 2019 | healthy, 5 speeds (test subjects) | file (manual) | foot strike | 982 | 98.3 | -4.8 | 22.8 | 16.4 | 69.9 |
-| Schreiber 2019 | | | foot off | 1473 | 98.7 | -23.6 | 24.2 | 25.1 | 54.5 |
-| Van Criekinge 2023 | healthy and stroke | file (checked) | foot strike | 3533 | 96.3 | -0.1 | 27.0 | 17.6 | 72.0 |
-| Van Criekinge 2023 | | | foot off | 3520 | 96.0 | -5.1 | 22.1 | 15.8 | 73.5 |
-| GaitRec-VR 2024 | healthy, real and VR | file (manual) | foot strike | 5333 | 99.6 | -0.7 | 9.5 | 7.4 | 96.2 |
-| GaitRec-VR 2024 | | | foot off | 5308 | 99.9 | +5.9 | 6.0 | 6.8 | 97.9 |
-| Vielemeyer 2026 | healthy, level and ramps | file (plates and video) | foot strike | 2109 | 97.7 | +22.8 | 16.9 | 23.8 | 46.2 |
-| Vielemeyer 2026 | | | foot off | 2265 | 100.0 | -12.2 | 10.3 | 13.0 | 77.2 |
-| Viglialoro 2025 | Parkinson's disease | file (checked) | foot strike | 1126 | 94.9 | +8.0 | 25.3 | 20.2 | 58.8 |
-| Viglialoro 2025 | | | foot off | 1042 | 97.9 | +1.2 | 23.0 | 17.7 | 67.0 |
-| Viglialoro 2025 | | force plates | foot strike | 88 | 100.0 | -1.5 | 15.1 | 10.2 | 89.8 |
-| Viglialoro 2025 | | | foot off | 88 | 100.0 | -12.5 | 10.6 | 14.0 | 76.1 |
-| Bertaux 2022 | hip osteoarthritis | force plates | foot strike | 4093 | 99.8 | +4.7 | 19.4 | 13.3 | 80.3 |
-| Bertaux 2022 | | | foot off | 4081 | 99.6 | +1.0 | 14.6 | 9.7 | 90.9 |
-| Bertaux 2022 | | file (algorithmic) | foot strike | 36663 | 98.8 | +30.5 | 12.0 | 30.5 | 13.9 |
-| Bertaux 2022 | | | foot off | 28466 | 99.7 | +18.3 | 14.3 | 19.6 | 56.5 |
-| Samala 2024 | transtibial prosthesis | force plates | foot strike | 141 | 98.6 | +21.6 | 14.3 | 22.4 | 51.1 |
-| Samala 2024 | | | foot off | 141 | 99.3 | +5.4 | 13.7 | 11.7 | 79.3 |
-| Fukuchi 2018 | healthy, overground and treadmill | force plates | foot strike | 16528 | 99.6 | +15.0 | 11.1 | 16.4 | 65.5 |
-| Fukuchi 2018 | | | foot off | 16513 | 99.4 | +12.3 | 11.4 | 14.0 | 81.3 |
-| van der Zee 2022 | healthy, treadmill | force plates | foot strike | 28091 | 96.4 | +20.7 | 20.1 | 22.9 | 50.6 |
-| van der Zee 2022 | | | foot off | 28101 | 96.2 | -12.6 | 16.6 | 15.4 | 73.2 |
+Bias is detected minus reference time: a negative value means early detection.
+Mean absolute error (MAE) and the original "within 20 ms" percentage describe
+**matched events only**. The all-reference percentage also counts misses as
+failures. A method can have accurate matches while missing many events, so
+both denominators matter. Assessed extras cover reference-annotated side/type
+groups in the labelled time window; in-window detections in unlabelled groups
+are returned as `unassessed` by `gait_compare_events()`. Neither count is a
+false-positive rate for partially labelled force-plate contacts.
 
-In total 9,400 trials with about 190,000 reference events. Three things
-stand out:
+```{r evidence-data, include=FALSE}
+evidence <- read.csv("validation-data.csv", stringsAsFactors = FALSE)
+primary <- evidence[evidence$method == "velocity" &
+                       evidence$reference != "file (algorithmic)", ]
+primary$label <- paste(primary$dataset, primary$reference, sep = "\n")
+primary$label <- factor(primary$label, levels = rev(unique(primary$label)))
+primary$event <- factor(primary$event, levels = c("foot strike", "foot off"))
+```
 
-* Against events set or corrected by hand (Schreiber, Van Criekinge,
-  GaitRec-VR, Viglialoro) foot strike is found with a bias of -5 to +8 ms. On GaitRec-VR, whose events
-  were corrected by two experts, 96 % of foot strikes and 98 % of foot offs
-  lie within 20 ms.
-* Against force plates, foot strike is found 15 to 22 ms late in three
-  laboratories (Fukuchi, van der Zee, Samala) and within 5 ms in two
-  (Bertaux, Viglialoro): the plate registers the first touch, while the heel
-  marker sits above the sole and comes to rest a little later, depending on
-  marker placement and shoe. The offset is systematic within a laboratory
-  (SD 10 to 20 ms) and can be corrected there if plate timing is needed.
-* The algorithmic events shipped with the Bertaux data are 30 ms later than
-  gaitR's, while gaitR agrees with the plates of the same trials within 5 ms:
-  file events that no one checked are a weak reference.
-* Walking down a ramp delays foot strike (bias +38 ms in Vielemeyer et al.):
-  the foot lands flatter and the heel slows later.
+### Bias and participant uncertainty
 
-The methods of Zeni et al. are the better choice when the walking speed is
-unknown or changes within a trial; `"oconnor"` misses foot strikes in
-shuffling, sloped, prosthetic and treadmill gait (detection 39 to 82 %).
+Each point below is the mean of the participant-specific biases; participants
+with at least one successful match have equal weight. People with no matches
+remain in the coverage denominator but have no defined timing bias. Bars are 95% percentile bootstrap intervals from 2,000
+resamples of participants (seed 20261210). They describe between-participant
+uncertainty in these recordings, rather than treating every repeated stride
+as an independent person. The table below also retains the event-pooled
+statistics for comparison with the earlier validation.
+
+```{r validation-bias-atlas, fig.height=7.3, fig.width=8, fig.alt="Participant-weighted event timing bias by dataset and reference, with separate foot strike and foot off panels. Horizontal bars are participant bootstrap intervals; zero means no average timing offset."}
+library(ggplot2)
+ggplot(primary, aes(y = label, x = participant_bias_ms)) +
+  geom_vline(xintercept = 0, colour = "grey65", linetype = 2) +
+  geom_segment(aes(x = participant_bias_low_ms, xend = participant_bias_high_ms,
+                   yend = label), linewidth = 0.8, colour = "#376C75") +
+  geom_point(size = 2.8, colour = "#376C75") +
+  facet_wrap(~event, nrow = 1) +
+  labs(x = "Detected − reference time (ms): early ← 0 → late", y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.y = element_line(colour = "grey92"),
+        strip.text = element_text(face = "bold"), plot.margin = margin(8, 12, 8, 8))
+```
+
+### Explore methods and references
+
+On the website, the controls below switch event type and method while keeping
+the dataset identities fixed. Hover a point for the reference count, missed
+events and all-reference accuracy. The static figures and downloadable table
+carry the same information when JavaScript is unavailable.
+
+```{r interactive-evidence, echo=FALSE, eval=identical(Sys.getenv("IN_PKGDOWN"), "true")}
+if (requireNamespace("plotly", quietly = TRUE)) {
+  explore <- evidence
+  explore$label <- paste(explore$dataset, explore$reference, sep = " · ")
+  short_reference <- sub("^file \\((.*)\\)$", "\\1", explore$reference)
+  short_reference[short_reference == "force plates"] <- "plates"
+  short_reference[short_reference == "plates and video"] <- "plates/video"
+  explore$plot_label <- paste(sub(" [0-9]{4}$", "", explore$dataset), short_reference, sep = " · ")
+  choices <- unique(paste(explore$method, explore$event, sep = " · "))
+  initial <- explore[paste(explore$method, explore$event, sep = " · ") == choices[1], ]
+  hover <- function(d) paste0(d$label, "<br>People: ", d$participants,
+    "; with timing matches: ", d$participants_with_matches,
+    "; trials: ", d$trials, "<br>Reference events: ", d$n,
+    "; missed: ", d$n_missed, "<br>All within 20 ms: ",
+    d$all_reference_within_20ms_pct, "%")
+  p <- plotly::plot_ly(initial, x = ~participant_bias_ms, y = ~plot_label,
+    type = "scatter", mode = "markers", text = hover(initial), hoverinfo = "text",
+    height = 560,
+    marker = list(color = "#376C75", size = 9),
+    error_x = list(type = "data", symmetric = FALSE,
+      array = initial$participant_bias_high_ms - initial$participant_bias_ms,
+      arrayminus = initial$participant_bias_ms - initial$participant_bias_low_ms))
+  p <- plotly::layout(p, xaxis = list(title = "Participant-weighted bias (ms)", zeroline = TRUE),
+    yaxis = list(title = "", automargin = TRUE, tickfont = list(size = 11)), margin = list(l = 12, r = 18, t = 20, b = 55),
+    showlegend = FALSE)
+  payload <- lapply(choices, function(choice) {
+    d <- explore[paste(explore$method, explore$event, sep = " · ") == choice, ]
+    list(label = choice, x = d$participant_bias_ms, y = d$plot_label, text = hover(d),
+      plus = d$participant_bias_high_ms - d$participant_bias_ms,
+      minus = d$participant_bias_ms - d$participant_bias_low_ms)
+  })
+  htmlwidgets::onRender(p, 'function(el, x, choices) {
+    var label = document.createElement("label"), select = document.createElement("select");
+    label.textContent = "Method and event "; label.style.display = "block";
+    select.setAttribute("aria-label", "Validation method and event");
+    choices.forEach(function(d, i) { var option = document.createElement("option");
+      option.value = i; option.textContent = d.label; select.appendChild(option); });
+    label.appendChild(select); el.parentNode.insertBefore(label, el);
+    select.addEventListener("change", function() { var d = choices[Number(this.value)];
+      Plotly.restyle(el, {x: [d.x], y: [d.y], text: [d.text],
+        "error_x.array": [d.plus], "error_x.arrayminus": [d.minus]}, [0]); });
+  }', data = payload)
+}
+```
+
+### Timing accuracy with missed events included
+
+The solid point is the percentage of **all eligible reference events** matched
+within 20 ms. The open point is the percentage among successful matches only;
+the gap between them shows the effect of missed events. Twenty milliseconds
+is a descriptive reporting threshold, not a universal clinical acceptance
+limit. Slow, pathological and sloped walking should be examined separately.
+
+```{r validation-coverage-atlas, fig.height=7.3, fig.width=8, fig.alt="For each study and event type, a filled point shows all-reference accuracy within 20 milliseconds and an open point shows matched-only accuracy. Their separation reveals accuracy lost to missed detections."}
+ggplot(primary, aes(y = label)) +
+  geom_segment(aes(x = all_reference_within_20ms_pct, xend = within_20ms_pct,
+                   yend = label), colour = "grey55", linewidth = 0.7) +
+  geom_point(aes(x = within_20ms_pct), shape = 21, size = 2.7, fill = "white", colour = "#376C75") +
+  geom_point(aes(x = all_reference_within_20ms_pct), shape = 16, size = 2.5, colour = "#376C75") +
+  facet_wrap(~event, nrow = 1) +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 25)) +
+  labs(x = "Reference events within 20 ms (%)", y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(), strip.text = element_text(face = "bold"))
+```
+
+### Conditions hidden by a pooled average
+
+Slow walking, stroke and downhill ramps do not have interchangeable timing
+errors. These prespecified subgroups use the same fixed detector settings as
+the pooled analysis. Bias and uncertainty are calculated within each subgroup;
+no threshold is retuned to improve the figure.
+
+```{r validation-subgroups, fig.height=7.3, fig.width=8, fig.alt="Participant-weighted timing bias for five walking speeds, healthy versus stroke participants, and level/uphill/downhill walking. Foot strike and foot off are shown separately, exposing subgroup differences hidden by pooled results."}
+subgroups <- read.csv("validation-subgroups.csv", stringsAsFactors = FALSE)
+special <- subgroups[subgroups$method == "velocity" & subgroups$reference_source == "file" &
+  subgroups$dataset_id %in% c("schreiber2019", "vancriekinge2023", "vielemeyer2026"), ]
+special$label <- paste(sub(" [0-9]{4}$", "", special$dataset), special$condition, sep = " · ")
+special$label <- factor(special$label, levels = rev(unique(special$label)))
+special$event <- factor(special$event, levels = c("foot strike", "foot off"))
+ggplot(special, aes(y = label, x = participant_bias_ms)) +
+  geom_vline(xintercept = 0, linetype = 2, colour = "grey65") +
+  geom_segment(aes(x = participant_bias_low_ms, xend = participant_bias_high_ms,
+                   yend = label), linewidth = 0.8, colour = "#376C75") +
+  geom_point(size = 2.8, colour = "#376C75") + facet_wrap(~event, nrow = 1) +
+  labs(x = "Detected − reference time (ms)", y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(), strip.text = element_text(face = "bold"))
+```
+
+Schreiber C1 is the slowest walking condition (0–0.4 m/s); C2 and C3 are
+0.4–0.8 and 0.8–1.2 m/s, C4 self-selected and C5 fast. These are condition
+labels, not individual-speed measurements. [Download all subgroup results](validation-subgroups.csv),
+including matched and missed counts, all-reference accuracy, hip osteoarthritis,
+prosthetic versus intact limbs, real versus virtual environments and treadmill
+speeds. The pooled table must not substitute for the applicable subgroup.
+
+### Complete results
+
+These tables are generated from the same machine-readable summary as the
+figures. "Checked" events were set or corrected by people; algorithmic file
+events are a comparison with another algorithm. They are not ground truth.
+The Schreiber rows contain held-out subjects 2014026–2014050 only; threshold
+tuning used subjects 2014001–2014025. Trial identities include participant,
+condition and relative path: repeated basenames on different ramps are
+separate recordings.
+
+```{r evidence-table, results='asis'}
+for (m in c("velocity", "zeni", "oconnor")) {
+  cat("\n\n#### ", m, "\n\n", sep = "")
+  d <- evidence[evidence$method == m, ]
+  tab <- d[c("dataset", "reference", "event", "trials", "participants", "n", "n_matched",
+             "n_missed", "bias_ms", "mae_ms", "all_reference_within_20ms_pct")]
+  names(tab) <- c("Dataset", "Reference", "Event", "Trials", "People", "Reference n",
+                  "Matched", "Missed", "Bias ms", "MAE ms", "All within 20 ms %")
+  print(knitr::kable(tab, digits = 1))
+}
+```
+
+[Download the aggregate results](validation-data.csv) and
+[the source and output provenance](validation-provenance.json). Detailed trial
+accounting, exclusions, warnings and participant-level summaries are produced
+by the repository's `validation/run.R`, `validation/accounting.R` and
+`validation/summary.R` scripts. The input registry records dataset DOIs, and
+input inventories and run manifests record SHA-256 checksums, source-file hashes, versions and
+parameters. Every failed attempt remains in the accounting.
+
+The observations support three practical distinctions:
+
+* A small average bias does not imply small individual errors or complete
+  detection. Inspect both timing spread and missed-event counts, especially
+  for slow walking and pathological gait.
+* Force-plate contact and heel-marker motion identify related but different
+  instants. Any laboratory correction requires its own reference recordings;
+  the pooled offset is not a transferable calibration constant.
+* In the Bertaux comparison, positive detected-minus-file bias means the file
+  annotations are **earlier** than gaitR's events. Agreement against those
+  algorithmic annotations should be interpreted separately from plate timing.
 
 ## Treadmill walking
 
@@ -156,13 +309,62 @@ gait_axes(tm)$treadmill
 round(gait_treadmill_to_overground(tm)$meta$treadmill_speed, 3)
 ```
 
+```{r treadmill-transformation, fig.height=4.5, fig.width=8, fig.alt="A simulated left heel trajectory in fixed laboratory coordinates and after restoring belt travel. The dotted curve is the known overground simulation, allowing the estimated transformation to be inspected directly."}
+restored <- gait_treadmill_to_overground(tm)
+trajectory <- rbind(
+  data.frame(time = gait_time(tm), position = tm$points[, "LHEE", "x"],
+             coordinates = "Fixed laboratory", series = "Observed"),
+  data.frame(time = gait_time(restored), position = restored$points[, "LHEE", "x"],
+             coordinates = "Belt travel restored", series = "Estimated transform"),
+  data.frame(time = gait_time(sim), position = sim$points[, "LHEE", "x"],
+             coordinates = "Belt travel restored", series = "Known simulation"))
+ggplot(trajectory, aes(time, position / 1000, linetype = series)) +
+  geom_line(linewidth = 0.55, colour = "#376C75") +
+  facet_wrap(~coordinates, scales = "free_y", ncol = 1) +
+  labs(x = "Time (s)", y = "Forward heel position (m)", linetype = NULL) +
+  theme_minimal(base_size = 12) + theme(legend.position = "bottom")
+```
+
+This is an educational simulation with known belt speed 1.3 m/s. It checks
+the transformation, not accuracy on a new human recording.
+
 On 305 trials of van der Zee et al. (2022) at set speeds of 0.7 to 2.0 m/s
 the belt speed was estimated in 304; the median estimate was 0.4 to 1.5 %
-above the set speed, the largest error 2.5 %. The `"velocity"` method and the stride lengths of
+above the set speed, the largest error 2.52 %. The `"velocity"` method and the stride lengths of
 `gait_spatiotemporal()` use this automatically; on the treadmill trials of
 Fukuchi et al. (2018) the velocity method then had a mean absolute error of
 16.5 ms for foot strike against the belt force plates, as overground in the
 same laboratory, against 25 ms for the method of Zeni et al.
+
+Automatic classification has a specific limitation: the pelvis must remain
+within a 400 mm horizontal range. In the stress run, four Fukuchi and eight
+van der Zee treadmill recordings exceeded this limit (400.3–761.2 mm), were
+treated as overground and produced no default events. The default threshold
+was kept fixed throughout the validation.
+
+For a recording **independently known to be a treadmill trial**, explicit
+conversion provides a reproducible override:
+
+```{r treadmill-override-recipe, eval=FALSE}
+lab <- gait_read_c3d("known-treadmill-trial.c3d") |>
+  gait_fill_gaps() |>
+  gait_filter(cutoff = 6)
+gait_axes(lab) # Inspect the progression axis against the laboratory convention.
+restored <- gait_treadmill_to_overground(lab)
+restored$meta$treadmill_speed # Check against the recorded belt setting.
+kinematic <- restored |> gait_detect_events() |> gait_cycles()
+force_contacts <- gait_events_forceplate(lab) # Use original laboratory coordinates.
+```
+
+This recovered events and valid cycles in all twelve recordings, with
+14–137 valid cycles per recording. The inferred progression axis agreed with
+the dominant horizontal foot motion and the published laboratory conventions
+(Fukuchi: x; van der Zee: y). See the
+[Fukuchi coordinate documentation](https://wiki.has-motion.com/doku.php?id=other:inspect3d:tutorials:treadmill_walking_in_healthy_individuals)
+and the [van der Zee plotting code](https://github.com/timvanderzee/human-walking-biomechanics/blob/main/2.%20Visualization/GRFplot.m).
+The analog streams were unchanged. This demonstrates processing recovery;
+it is **not** a new event-accuracy validation or evidence that automatic
+classification succeeded. [Download the twelve-recording results](treadmill-override.csv).
 
 ## Force plates
 
@@ -173,13 +375,136 @@ directly (type 1), forces and moments (type 2, for example AMTI and Bertec),
 eight Kistler channels (type 3) and six channels with a calibration matrix
 (type 4, for example instrumented treadmills).
 
-Fukuchi et al. (2018) exported the forces and centres of pressure that
-'Visual3D' computed from the same C3D files. On 1,641 overground trials with
-Kistler plates, gaitR agreed within 1.6 N (median) and 0.7 mm; on 328
-treadmill trials (type 4) the values were identical once the offset handling
-was matched (`zero = "none"`). For four participants the 'Visual3D' export
-reports twice the body weight, while gaitR's forces average to body weight:
-an error in the published export, not in the plates.
+Fukuchi et al. (2018) exported the forces and centres of pressure computed
+by Visual3D from the same C3D files. The overground comparison uses type-3
+plates and unloaded-baseline correction; the treadmill comparison uses type-4
+plates and `zero = "none"`. A zero median difference does not establish
+agreement across every recording.
+
+An independent audit with **ezc3d 1.7.2** read and calibrated all 328 available
+treadmill trials. At 101 uniformly spaced frames per plate, gaitR agreed with
+ezc3d to a maximum of 5.7 × 10^-14^ N over 66,256 force vectors, and
+2.9 × 10^-11^ mm over 44,198 loaded COP samples. These numerical comparisons
+check two implementations of the C3D calibration and transforms; they do not
+validate the physical calibration of the laboratory hardware.
+
+The published text exports have three distinct outcomes. Their error summaries
+use samples with absolute published vertical force above 200 N and finite COP;
+the independent R/ezc3d comparison above samples the full recording uniformly.
+
+```{r force-comparison-data, include=FALSE}
+force_evidence <- read.csv("force-validation.csv", stringsAsFactors = FALSE)
+force_evidence$classification <- factor(force_evidence$classification,
+  levels = c("Text rounding", "Twofold scaling", "Other discrepancy"))
+```
+
+```{r force-comparison-atlas, fig.width=8, fig.height=3.5, fig.alt="All 328 treadmill trials grouped by agreement with the published force export: 297 agree within text rounding, 29 have twofold scaling, and two have other discrepancies. The horizontal axis is maximum plate median force difference on a log-like scale."}
+ggplot(force_evidence, aes(x = log10(1 + max_plate_median_error_N), y = classification)) +
+  geom_point(position = position_jitter(width = 0, height = 0.12, seed = 12),
+             alpha = 0.65, size = 2, colour = "#376C75") +
+  scale_y_discrete(labels = function(x) paste0(x, " (n=", table(force_evidence$classification)[x], ")")) +
+  scale_x_continuous(breaks = log10(1 + c(0, 1, 10, 100, 1000)),
+                     labels = c("0", "1", "10", "100", "1000")) +
+  labs(x = "Maximum plate median force difference per trial (N; log-like scale)", y = NULL) +
+  theme_minimal(base_size = 12) + theme(panel.grid.minor = element_blank())
+```
+
+* **297 trials:** median force differences are below 0.02 N, consistent with
+  text-export rounding.
+* **29 trials:** both plates show twofold scaling in the published export,
+  involving participants 39–42.
+* **Two further trials:** `WBDS17walkT03` and `WBDS41walkT01` have large,
+  nonuniform discrepancies. Their cause remains unresolved; they are not
+  described as simple doubling or included in an unqualified agreement claim.
+
+[Download the per-trial audit](force-validation.csv). The scripts
+`validation/fukuchi_independent.py` and `validation/fukuchi_independent.R`
+retain the exact affected subset, independent-reader version, source hashes,
+body mass, handrail condition and sampled comparisons. Mean vertical force
+relative to recorded body weight is a plausibility check, not proof of an
+export-processing error. Both the discrepancy and the unresolved cases remain
+visible in the results.
+
+## Readability and processing robustness
+
+Timing agreement does not establish that every recording supports every
+operation. The separate, preserved stress run reads every locally available C3D in ten
+datasets, including 1,153 Kuopio recordings extracted from the `m1_17` archive.
+It also attempts filtering, event detection, cycles, force plates and static
+3D plotting. The TRC/MOT reader and GPS workbook have their own protocols;
+they do not enter this C3D denominator.
+
+```{r stress-accounting, echo=FALSE}
+stress <- read.csv("stress-validation.csv", stringsAsFactors = FALSE)
+tab <- stress[c("dataset", "attempted_files", "read_files", "unresolved_failure_files",
+                "files_with_flags", "unverified_force_unit_files")]
+names(tab) <- c("Dataset", "Attempted", "Read", "Failures before follow-up", "Numerical flags", "Unverified force units")
+knitr::kable(tab)
+```
+
+Counts describe **affected files**, rather than repeated messages from
+different stages. Original error and warning severities are retained. A cycle
+request on an explicitly named static/calibration recording and a force plot
+with no loaded plate are classified as expected task limitations. The same
+failure in a walking recording remains unresolved; a successful read does
+not make the rest of the pipeline valid. Numerical flags identify recordings
+whose outputs need inspection, not automatically proven software defects.
+
+### Targeted follow-up after the marker and geometry fixes
+
+The original stress receipt exposed unrecognised Kuopio rigid-cluster marker
+names and unhelpful errors for recordings whose marker coordinates were all
+missing. After adding explicitly scoped marker roles and clear geometry
+checks, all 1,153 available Kuopio recordings and fourteen individually
+reviewed failures from the other datasets were processed again.
+
+```{r stress-followup, echo=FALSE}
+followup <- read.csv("stress-followup.csv", stringsAsFactors = FALSE)
+tab <- followup[c("dataset", "attempted_files", "current_event_files",
+                  "current_static_3d_files", "files_with_errors", "files_with_warnings")]
+names(tab) <- c("Dataset", "Retested", "With computed events", "Static 3D rendered",
+                "With task errors", "With warnings")
+knitr::kable(tab)
+```
+
+The Kuopio follow-up produced default events in 1,069 recordings and static
+3D views in 1,114. These are execution counts, including calibration tasks,
+and do not establish clinical accuracy. A complete Pelvis1–4 cluster provides
+a fixed cluster centroid for progression; it does not supply anatomical hip
+centres. Incomplete clusters and empty geometry remain explicit limitations.
+Six participant-14 walking files contain only unlabelled marker tracks, with
+no usable pelvis or foot-role labels; another seven contain only one to three
+observed samples for the named pelvis and foot markers. Their movement cannot
+be reconstructed from those named samples.
+The two participant-10 warning cases exposed interpolation outside a genuine
+heel-speed threshold crossing. The corrected detector requires a bracket and
+observed heel coordinates. A separate replay of those two files retained nine
+events per file, brought every event back within the recording, removed the
+warnings and increased valid cycles from two to three per file. The warning
+counts in the preserved follow-up table above describe the earlier source.
+[Download the two-file repair accounting](kuopio-repair.csv).
+The twelve treadmill cases above still require the manual override. One
+van der Zee recording has no finite marker coordinates; one unlabelled
+Van Criekinge recording lasts only 0.78 s, with 9.7 mm pelvis excursion and
+no file or force-plate events, and yields no default cycles.
+
+[Download the follow-up accounting](stress-followup.csv). The full original
+run and the targeted follow-up have separate source hashes and denominators;
+the latter does not replace the original ten-dataset receipt.
+
+The GaitRec-VR force and moment unit labels are empty in the affected files.
+The current reader warns and retains their numerical values without unit
+conversion. Their dimensional force scaling therefore remains unverified,
+including newton-based contact thresholds. GaitRec-VR's timing comparison above
+uses the expert-corrected **file events**, not these force-derived contacts.
+The independent force audit of Fukuchi recordings is a separate result and
+does not validate the missing GaitRec-VR calibration metadata.
+
+[Download per-dataset accounting](stress-validation.csv) and
+[the complete aggregate issue classifications](stress-issues.csv). Full file
+receipts, warnings and checkpoints remain outside the package. The provenance
+records the tested source, frozen execution environment and recovered run
+interruption; completed checkpoint results were retained during recovery.
 
 ## Gait Profile Score
 
@@ -190,12 +515,14 @@ counted once in the overall score.
 ## What this means in practice
 
 * For overground walking with a marker set that has heel and toe markers,
-  the default method needs no tuning: it agrees with checked events within
-  about one frame at 100 Hz.
+  start with the default method and inspect its output. Mean bias, individual
+  error and detection coverage vary with population, speed and reference.
 * If events must match force plate timing (for example to cut kinetic
   cycles), use `gait_events_forceplate()` where plates exist, or shift the
   kinematic events by the offset of the own laboratory.
-* On a treadmill nothing has to be set: the belt is found and added back.
+* Automatic treadmill handling needs sufficient valid stance-marker motion.
+  Check the estimated belt speed and the trial's QC before interpreting stride
+  lengths; an unavailable estimate is not a zero belt speed.
 * Check `gait_cycles()` reasons (`x$cycles$reason`): cycles with missing or
   merged events are marked invalid rather than silently used.
 

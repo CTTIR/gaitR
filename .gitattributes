@@ -1,0 +1,7 @@
+# Preserve numerical fixture bytes, including their CRLF endings.
+inst/extdata/bids-motion/*.tsv -text whitespace=cr-at-eol
+inst/extdata/insole-gaitrite/*.csv -text whitespace=cr-at-eol
+# The source walkway export also contains a tab at the end of a quoted field.
+inst/extdata/insole-gaitrite/gaitrite_test.csv -text whitespace=-blank-at-eol,cr-at-eol
+inst/extdata/insole-gaitrite/sync_auto.json -text whitespace=cr-at-eol
+tests/testthat/fixtures/statistics/bland-altman-2007.csv -text whitespace=cr-at-eol

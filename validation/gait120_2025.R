@@ -10,8 +10,9 @@
 # are found in the single-step windows.
 #   Rscript validation/gait120_2025.R
 devtools::load_all(".", quiet = TRUE)
-dir <- file.path("validation", "data", "gait120")
-out <- file.path("validation", "output")
+source(file.path("validation", "R", "helpers.R"))
+dir <- validation_data_dir("gait120")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (!dir.exists(dir)) {
   options(timeout = 7200)
@@ -27,7 +28,7 @@ files <- list.files(dir, "[.](trc|mot)$", recursive = TRUE, full.names = TRUE)
 one <- function(f) {
   rel <- sub(paste0("^", dir, "/"), "", f)
   parts <- strsplit(rel, "/")[[1]]
-  row <- data.frame(subject = parts[1], kind = parts[2], task = tolower(gsub("([a-z])([A-Z])", "\\1 \\2", parts[3])),
+  row <- data.frame(trial_id = validation_trial_id(f), subject = parts[1], kind = parts[2], task = tolower(gsub("([a-z])([A-Z])", "\\1 \\2", parts[3])),
                     format = tolower(tools::file_ext(f)), ok = FALSE, frames = NA_integer_,
                     vertical = NA_character_, foot_strikes = NA_integer_, error = "")
   x <- tryCatch(suppressMessages(gait_read(f)), error = function(e) e)
@@ -47,8 +48,8 @@ one <- function(f) {
   }
   row
 }
-res <- do.call(rbind, parallel::mclapply(files, one,
-                                         mc.cores = max(1L, parallel::detectCores() - 2L)))
+res <- do.call(rbind, validation_lapply(files, one,
+                                         mc.cores = validation_workers()))
 utils::write.csv(res, file.path(out, "gait120_2025_files.csv"), row.names = FALSE)
 summ <- do.call(rbind, lapply(split(res, list(res$format, res$task), drop = TRUE), function(d) {
   data.frame(format = d$format[1], task = d$task[1], files = nrow(d), read = sum(d$ok),
@@ -60,3 +61,5 @@ summ <- do.call(rbind, lapply(split(res, list(res$format, res$task), drop = TRUE
 utils::write.csv(summ, file.path(out, "gait120_2025_summary.csv"), row.names = FALSE)
 print(summ, row.names = FALSE)
 if (any(!res$ok)) print(utils::head(res[!res$ok, c("subject", "task", "error")], 10))
+
+validation_finish()

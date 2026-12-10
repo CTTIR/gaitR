@@ -18,8 +18,8 @@
 #   Rscript validation/fukuchi2018.R
 devtools::load_all(".", quiet = TRUE)
 source(file.path("validation", "R", "helpers.R"))
-dir <- file.path("validation", "data", "fukuchi2018")
-out <- file.path("validation", "output")
+dir <- validation_data_dir("fukuchi2018")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (!dir.exists(dir)) {
   options(timeout = 7200)
@@ -31,7 +31,7 @@ if (!dir.exists(dir)) {
     unlink(zip)
   }
 }
-cores <- max(1L, parallel::detectCores() - 2L)
+cores <- validation_workers()
 c3d <- list.files(file.path(dir, "c3d_with_events"), "walk.*[.]c3d$", full.names = TRUE)
 grf_dir <- dirname(list.files(file.path(dir, "ascii"), "grf[.]txt$", recursive = TRUE,
                               full.names = TRUE)[1])
@@ -61,7 +61,7 @@ plate_cmp <- function(f) {
                cop_p95 = stats::quantile(dc, 0.95))
   }))
 }
-pl <- do.call(rbind, parallel::mclapply(c3d, plate_cmp, mc.cores = cores))
+pl <- do.call(rbind, validation_lapply(c3d, plate_cmp, mc.cores = cores))
 utils::write.csv(pl, file.path(out, "fukuchi2018_plates.csv"), row.names = FALSE)
 ps <- do.call(rbind, lapply(split(pl, pl$setting), function(d) data.frame(
   setting = d$setting[1], type = paste(unique(d$type), collapse = ","), trials = length(unique(d$file)),
@@ -73,7 +73,7 @@ print(ps, row.names = FALSE)
 
 # 2. gait events: once against all reference events, once without those that
 # cannot be right (swing or stance shorter than 250 ms, see plausible_reference())
-ref_check <- do.call(rbind, parallel::mclapply(c3d, function(f) {
+ref_check <- do.call(rbind, validation_lapply(c3d, function(f) {
   x <- tryCatch(suppressMessages(gait_read_c3d(f)), error = function(e) NULL)
   if (is.null(x)) return(NULL)
   r <- x$events[x$events$type %in% c("foot_strike", "foot_off"), ]
@@ -86,7 +86,7 @@ cat(sprintf("reference events: %d, implausible: %d (%.1f%%) in %d of %d trials\n
             sum(ref_check$implausible > 0), nrow(ref_check)))
 utils::write.csv(ref_check, file.path(out, "fukuchi2018_reference_check.csv"), row.names = FALSE)
 for (clean in c(FALSE, TRUE)) {
-  res <- do.call(rbind, parallel::mclapply(c3d, compare_trial, plausible_only = clean,
+  res <- do.call(rbind, validation_lapply(c3d, compare_trial, plausible_only = clean,
                                            mc.cores = cores))
   res$setting <- ifelse(grepl("walkT", res$file), "treadmill", "overground")
   res$file <- basename(res$file)
@@ -101,7 +101,7 @@ for (clean in c(FALSE, TRUE)) {
 
 # 3. gait events against the contacts on the force plates (gait_events_forceplate(),
 # 20 N; the plate signals are checked against Visual3D in part 1)
-res <- do.call(rbind, parallel::mclapply(c3d, compare_trial, reference = "forceplate",
+res <- do.call(rbind, validation_lapply(c3d, compare_trial, reference = "forceplate",
                                          mc.cores = cores))
 res$setting <- ifelse(grepl("walkT", res$file), "treadmill", "overground")
 res$file <- basename(res$file)
@@ -110,3 +110,5 @@ summ <- summarise_events(res, c("method", "type", "setting"))
 utils::write.csv(summ, file.path(out, "fukuchi2018_summary_forceplate.csv"), row.names = FALSE)
 cat("\nforce plate reference - trials:", length(unique(res$file)), "\n")
 writeLines(markdown_table(summ))
+
+validation_finish()

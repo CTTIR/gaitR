@@ -27,6 +27,7 @@ test_that("step parameters use the events the cycles were built from", {
   ev <- tr$events
   ev$source <- "file"
   ev$time <- ev$time + 0.02
+  ev$frame <- as.integer(round((ev$time - tr$start_time) * tr$rate)) + 1L
   tr$events <- rbind(tr$events, ev)
   a <- gait_spatiotemporal(gait_cycles(tr, source = "file"))
   expect_true(all(abs(a$start_time - round(a$start_time, 6)) >= 0))

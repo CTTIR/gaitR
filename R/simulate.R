@@ -269,7 +269,18 @@ gait_simulate <- function(n_strides = 6, speed = 1.3, cadence = 110, rate = 100,
 #' kp
 gait_to_image <- function(x, view = c("sagittal", "frontal"), px_per_mm = 0.3,
                           image_size = c(1920, 1080), rate = 30, noise = 0) {
+  validate_gait_trial(x)
   view <- match.arg(view)
+  positive <- function(v) is.numeric(v) && length(v) == 1L && is.finite(v) && v > 0
+  if (!positive(rate)) cli::cli_abort("{.arg rate} must be finite and positive.")
+  if (!positive(px_per_mm)) cli::cli_abort("{.arg px_per_mm} must be finite and positive.")
+  if (!is.numeric(image_size) || length(image_size) != 2L ||
+      any(!is.finite(image_size)) || any(image_size <= 0)) {
+    cli::cli_abort("{.arg image_size} must contain positive finite width and height.")
+  }
+  if (!is.numeric(noise) || length(noise) != 1L || !is.finite(noise) || noise < 0) {
+    cli::cli_abort("{.arg noise} must be finite and non-negative.")
+  }
   if (x$space != "lab") cli::cli_abort("{.arg x} must be in lab space.")
   ax <- gait_axes(x)
   map <- c(hip_left = "asis_left", hip_right = "asis_right", knee_left = "knee_left",
@@ -278,6 +289,25 @@ gait_to_image <- function(x, view = c("sagittal", "frontal"), px_per_mm = 0.3,
            foot_index_right = "toe_right")
   t_old <- gait_time(x)
   t_new <- seq(t_old[1], t_old[length(t_old)], by = 1 / rate)
+  # A single camera translation preserves relative positions of all landmarks.
+  horizontal <- if (view == "sagittal") ax$progression else ax$mediolateral
+  pos <- x$point_info$type %in% c("marker", "keypoint", "virtual")
+  centre <- mean(x$points[, pos, horizontal, drop = FALSE], na.rm = TRUE)
+  if (!is.finite(centre)) cli::cli_abort("No finite positions to project.")
+  cx <- image_size[1] / 2 - px_per_mm * centre
+  resample <- function(v) {
+    out <- rep(NA_real_, length(t_new))
+    runs <- split(seq_along(v), cumsum(c(TRUE, diff(is.finite(v)) != 0)))
+    for (idx in runs) {
+      if (!all(is.finite(v[idx]))) next
+      keep <- which(t_new >= t_old[idx[1]] - 1e-10 &
+                      t_new <= t_old[idx[length(idx)]] + 1e-10)
+      if (!length(keep)) next
+      if (length(idx) == 1L) out[keep] <- v[idx] else
+        out[keep] <- stats::approx(t_old[idx], v[idx], xout = t_new[keep], rule = 2)$y
+    }
+    out
+  }
   rows <- list()
   for (kp in names(map)) {
     role <- sub("_(left|right)$", "", map[[kp]])
@@ -287,13 +317,12 @@ gait_to_image <- function(x, view = c("sagittal", "frontal"), px_per_mm = 0.3,
     m <- gait_point(x, nm)
     h <- if (view == "sagittal") m[, ax$progression] else m[, ax$mediolateral]
     v <- m[, ax$vertical] * ax$vertical_sign
-    hx <- stats::approx(t_old, h, xout = t_new)$y
-    vy <- stats::approx(t_old, v, xout = t_new)$y
-    cx <- image_size[1] / 2 - px_per_mm * mean(hx, na.rm = TRUE)
+    hx <- resample(h)
+    vy <- resample(v)
     rows[[kp]] <- data.frame(frame = seq_along(t_new), landmark = kp,
                              x = cx + px_per_mm * hx,
                              y = image_size[2] - 50 - px_per_mm * vy,
-                             confidence = 1)
+                             confidence = as.numeric(is.finite(hx) & is.finite(vy)))
   }
   df <- do.call(rbind, rows)
   if (noise > 0) {
@@ -304,6 +333,7 @@ gait_to_image <- function(x, view = c("sagittal", "frontal"), px_per_mm = 0.3,
                                    meta = list(system = paste("projection", view)),
                                    source = "projection")
   out$meta$view <- view
+  out$start_time <- x$start_time
   out$truth <- x$truth
   out
 }

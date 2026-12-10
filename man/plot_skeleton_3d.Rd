@@ -70,6 +70,10 @@ The skeleton is built from the point names: 'Plug-in Gait' markers (full
 body or lower body), joint centres named \code{LHJC}, \code{LKJC}, \code{LAJC}, \code{LSJC},
 \code{LEJC}, \code{LWJC} (and right side), and pose estimation keypoints
 (\code{hip_left}, \code{knee_left}, ...). Missing points are skipped.
+Documented Kuopio rigid marker clusters are shown as connections between
+their measured points, without estimating anatomical hip or joint centres.
+A complete \code{Pelvis1}--\code{Pelvis4} cluster can centre the scene and determine
+progression; that centroid is a tracking proxy, not an anatomical landmark.
 }
 \examples{
 tr <- gait_simulate(n_strides = 3)

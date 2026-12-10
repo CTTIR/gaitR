@@ -556,10 +556,13 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
 #'
 #' Writes points, analog channels and events to an Intel floating point C3D
 #' file that common software (for example 'Vicon Nexus', 'Mokka', 'ezc3d',
-#' 'c3dr') can open. Person names are never written. Marker coordinates in
+#' 'c3dr') can open. Person metadata is omitted; marker and analog channel
+#' labels are retained and should be reviewed before sharing. Marker coordinates in
 #' metres or centimetres are converted to millimetres; lists of more than 255
 #' labels, channels or events continue in `LABELS2`, `LABELS3`, ... as usual
-#' in C3D.
+#' in C3D. With analog channels, `analog_rate` must be a positive integer
+#' multiple of the point rate (allowing floating-point roundoff). Unsupported
+#' rate ratios are rejected; the writer does not resample either stream.
 #'
 #' @param x A `gait_trial` in `"lab"` space.
 #' @param path Output file path.
@@ -571,6 +574,7 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
 #' gait_write_c3d(tr, f)
 #' gait_read_c3d(f)
 gait_write_c3d <- function(x, path) {
+  x <- .normalise_spatial_units(x)
   validate_gait_trial(x)
   if (x$space != "lab") cli::cli_abort("Only {.val lab} space trials can be written to C3D.")
   pts <- x$points
@@ -584,7 +588,18 @@ gait_write_c3d <- function(x, path) {
   labels <- dimnames(pts)[[2]]
   an <- x$analogs
   n_ch <- if (is.null(an)) 0L else ncol(an)
-  per_frame_analog <- if (n_ch) as.integer(round(x$analog_rate / x$rate)) else 0L
+  per_frame_analog <- 0L
+  if (n_ch) {
+    ratio <- x$analog_rate / x$rate
+    nearest <- round(ratio)
+    # C3D rate parameters use single-precision floats, so imported rates may
+    # differ slightly from their exact integer ratio.
+    if (!is.finite(ratio) || nearest < 1 || nearest > .Machine$integer.max ||
+        abs(ratio - nearest) > 1e-7 * max(1, abs(ratio))) {
+      cli::cli_abort("C3D requires {.field analog_rate} to be a positive integer multiple of the point rate; resample explicitly before writing.")
+    }
+    per_frame_analog <- as.integer(nearest)
+  }
   if (n_ch && nrow(an) < n_frames * per_frame_analog) {
     an <- rbind(an, matrix(0, n_frames * per_frame_analog - nrow(an), n_ch))
   }

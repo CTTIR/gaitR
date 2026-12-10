@@ -15,7 +15,8 @@ gait_set_point(x, name, value, type = "virtual", unit = NULL)
 
 \item{type}{Point type (see \code{\link[=gait_trial]{gait_trial()}}).}
 
-\item{unit}{Unit of the point.}
+\item{unit}{Unit of the point. Spatial units follow \code{\link[=gait_trial]{gait_trial()}}; laboratory
+coordinates in metres or centimetres are converted to millimetres.}
 }
 \value{
 The modified \code{gait_trial}.

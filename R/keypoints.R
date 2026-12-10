@@ -61,7 +61,8 @@ gait_skeleton <- function(skeleton = c("mediapipe33", "body25", "coco17", "halpe
 #' @param min_confidence Optional threshold: samples with a lower confidence
 #'   are set to missing, so that gap filling and filtering bridge them.
 #' @param mirror Set to `TRUE` for mirrored (selfie) videos: left and right
-#'   labels are swapped and x is flipped.
+#'   labels are swapped and x is flipped about the supplied image width.
+#'   Requires `image_size`; a landmark maximum is not an image boundary.
 #' @param meta,source See [gait_trial()].
 #' @return A `gait_trial` in `"image"` space with `"keypoint"` points.
 #' @export
@@ -79,9 +80,24 @@ gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FA
   data <- as.data.frame(data)
   need <- c("frame", "landmark", "x", "y")
   if (!all(need %in% names(data))) cli::cli_abort("{.arg data} needs columns {.field {need}}.")
+  if (!nrow(data)) cli::cli_abort("The keypoint table has no rows.")
+  if (!is.logical(mirror) || length(mirror) != 1L || is.na(mirror))
+    cli::cli_abort("mirror must be TRUE or FALSE.")
+  if (!is.null(image_size) && (!is.numeric(image_size) || length(image_size) != 2L ||
+      any(!is.finite(image_size)) || any(image_size <= 0) || any(image_size != round(image_size))))
+    cli::cli_abort("image_size must contain positive whole-number width and height in pixels.")
+  if (mirror && is.null(image_size)) cli::cli_abort("Mirroring requires image_size so the image boundary is known.")
+  if (!is.null(min_confidence) && (!.finite_scalar(min_confidence) || min_confidence < 0 || min_confidence > 1))
+    cli::cli_abort("min_confidence must be between zero and one.")
+  if (anyNA(data$landmark) || any(!nzchar(trimws(as.character(data$landmark)))))
+    cli::cli_abort("Landmark names must be non-missing and non-empty.")
   if (!"z" %in% names(data)) data$z <- NA_real_
-  fr <- suppressWarnings(as.numeric(data$frame))
-  if (anyNA(fr) || any(fr != round(fr)) || any(fr < 0)) {
+  for (nm in intersect(c("x", "y", "z", "confidence"), names(data))) {
+    if (!is.numeric(data[[nm]]) || is.complex(data[[nm]]) || any(is.infinite(data[[nm]])))
+      cli::cli_abort("Column {.val {nm}} must contain real numeric values, with NA for unavailable samples.")
+  }
+  fr <- suppressWarnings(as.numeric(as.character(data$frame)))
+  if (any(!is.finite(fr)) || any(fr != round(fr)) || any(fr < 0) || any(fr >= .Machine$integer.max)) {
     cli::cli_abort("{.field frame} must hold whole frame numbers counted from 0 or 1.")
   }
   if (anyDuplicated(data.frame(fr, data$landmark))) {
@@ -106,15 +122,16 @@ gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FA
   }
   if (!is.null(image_size)) {
     xy <- arr[, , 1:2]
-    inside <- mean(xy >= 0 & xy <= 1, na.rm = TRUE)
-    if (all(xy > -0.5 & xy < 1.5, na.rm = TRUE) && inside > 0.9) {
+    xy <- xy[is.finite(xy)]
+    inside <- mean(xy >= 0 & xy <= 1)
+    if (length(xy) && all(xy > -0.5 & xy < 1.5) && inside > 0.9) {
       arr[, , 1] <- arr[, , 1] * image_size[1]
       arr[, , 2] <- arr[, , 2] * image_size[2]
       arr[, , 3] <- arr[, , 3] * image_size[1]
     }
   }
   if (mirror) {
-    w <- if (is.null(image_size)) max(arr[, , 1], na.rm = TRUE) else image_size[1]
+    w <- image_size[1]
     arr[, , 1] <- w - arr[, , 1]
     lm2 <- .swap_side_names(lm)
     dimnames(arr)[[2]] <- lm2
@@ -141,14 +158,16 @@ gait_keypoints_from_table <- function(data, rate, image_size = NULL, mirror = FA
 #'   format (`frame`, `<landmark>_x`, `<landmark>_y`, ...).
 #'
 #' If several persons are detected in a frame, the one with the highest mean
-#' confidence is kept.
+#' finite confidence is kept (first in a tie or when none are available).
+#' Selection is independent in every frame; it does not track person identity.
+#' Empty frames remain missing samples, including at the recording boundaries.
 #'
 #' @param path File or folder.
 #' @param rate Video frame rate in Hz.
 #' @param skeleton Skeleton for index-based formats; see [gait_skeleton()].
 #' @param image_size Optional `c(width, height)` to convert normalised
 #'   coordinates (as written by 'MediaPipe') to pixels.
-#' @param mirror Swap sides for mirrored videos.
+#' @param mirror Swap sides for mirrored videos; requires `image_size`.
 #' @param min_confidence Optional threshold below which samples are set to
 #'   missing; see [gait_keypoints_from_table()].
 #' @return A `gait_trial` in `"image"` space.
@@ -215,14 +234,18 @@ gait_read_keypoints <- function(path, rate, skeleton = c("mediapipe33", "body25"
         is.list(lms[[1]][[1]])) {
       lms <- lms[[.best_person(lms)]]
     }
-    if (!length(lms) || !is.list(lms[[1]])) next
+    frame <- if (!is.null(fr$frame)) fr$frame else i
+    if (!length(lms) || !is.list(lms[[1]])) {
+      rows[[i]] <- .empty_keypoint_frame(frame, names_sk)
+      next
+    }
     get <- function(k, keys) vapply(lms, function(p) {
       for (kk in keys) if (!is.null(p[[kk]])) return(as.numeric(p[[kk]]))
       NA_real_
     }, numeric(1))
     nl <- length(lms)
     rows[[i]] <- data.frame(
-      frame = if (!is.null(fr$frame)) as.integer(fr$frame) else i,
+      frame = frame,
       landmark = if (nl <= length(names_sk)) names_sk[seq_len(nl)] else
         paste0("kp", seq_len(nl) - 1L),
       x = get(1, "x"), y = get(1, "y"), z = get(1, "z"),
@@ -235,9 +258,17 @@ gait_read_keypoints <- function(path, rate, skeleton = c("mediapipe33", "body25"
 }
 
 .best_person <- function(persons) {
-  sc <- vapply(persons, function(p) mean(vapply(p, function(k)
-    as.numeric(k$visibility %||% k$score %||% 1), numeric(1))), numeric(1))
+  sc <- vapply(persons, function(p) {
+    scores <- vapply(p, function(k) as.numeric(k$visibility %||% k$score %||%
+      k$confidence %||% k$presence %||% NA_real_), numeric(1))
+    if (any(is.finite(scores))) mean(scores[is.finite(scores)]) else -Inf
+  }, numeric(1))
   which.max(sc)
+}
+
+.empty_keypoint_frame <- function(frame, names) {
+  data.frame(frame = frame, landmark = names, x = NA_real_, y = NA_real_,
+             z = NA_real_, confidence = NA_real_)
 }
 
 .read_openpose_dir <- function(path, skeleton = "body25") {
@@ -247,12 +278,19 @@ gait_read_keypoints <- function(path, rate, skeleton = c("mediapipe33", "body25"
   rows <- lapply(seq_along(files), function(i) {
     j <- jsonlite::fromJSON(files[i], simplifyVector = FALSE)
     ppl <- j$people
-    if (!length(ppl)) return(NULL)
-    kp <- lapply(ppl, function(p) matrix(as.numeric(unlist(p$pose_keypoints_2d)), ncol = 3,
-                                         byrow = TRUE))
-    best <- which.max(vapply(kp, function(m) mean(m[, 3]), numeric(1)))
+    if (!length(ppl)) return(.empty_keypoint_frame(i, names_sk))
+    kp <- lapply(ppl, function(p) {
+      values <- as.numeric(unlist(p$pose_keypoints_2d))
+      if (length(values) != 3L * length(names_sk))
+        cli::cli_abort("OpenPose landmark count does not match the selected skeleton in {.file {basename(files[i])}}.")
+      matrix(values, ncol = 3, byrow = TRUE)
+    })
+    best <- which.max(vapply(kp, function(m) {
+      scores <- m[, 3]
+      if (any(is.finite(scores))) mean(scores[is.finite(scores)]) else -Inf
+    }, numeric(1)))
     m <- kp[[best]]
-    m[m[, 3] == 0, 1:2] <- NA_real_
+    m[is.na(m[, 3]) | m[, 3] == 0, 1:2] <- NA_real_
     data.frame(frame = i, landmark = names_sk[seq_len(nrow(m))], x = m[, 1], y = m[, 2],
                z = NA_real_, confidence = m[, 3])
   })

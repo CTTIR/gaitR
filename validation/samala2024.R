@@ -11,8 +11,8 @@
 #   Rscript validation/samala2024.R
 devtools::load_all(".", quiet = TRUE)
 source(file.path("validation", "R", "helpers.R"))
-dir <- file.path("validation", "data", "samala2024")
-out <- file.path("validation", "output")
+dir <- validation_data_dir("samala2024")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (!dir.exists(dir)) {
   options(timeout = 7200)
@@ -30,8 +30,8 @@ if (!dir.exists(dir)) {
 files <- list.files(dir, "Walking[0-9][.]c3d$", recursive = TRUE, full.names = TRUE)
 info <- as.data.frame(readxl::read_excel(file.path(dir, "Participant_information.xlsx"), skip = 2))
 amp <- stats::setNames(tolower(trimws(info[[7]])), trimws(info[[1]]))
-res <- do.call(rbind, parallel::mclapply(files, compare_trial, reference = "forceplate",
-                                         mc.cores = max(1L, parallel::detectCores() - 2L)))
+res <- do.call(rbind, validation_lapply(files, compare_trial, reference = "forceplate",
+                                         mc.cores = validation_workers()))
 res$subject <- basename(dirname(res$file))
 res$limb <- ifelse(res$side == amp[res$subject], "prosthetic", "intact")
 res$file <- basename(res$file)
@@ -40,3 +40,5 @@ summ <- summarise_events(res, c("method", "type", "limb"))
 utils::write.csv(summ, file.path(out, "samala2024_summary.csv"), row.names = FALSE)
 cat("trials:", length(unique(res$file)), " subjects:", length(unique(res$subject)), "\n")
 writeLines(markdown_table(summ))
+
+validation_finish()

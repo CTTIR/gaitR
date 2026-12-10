@@ -9,8 +9,8 @@
 #   Rscript validation/gaitrecvr2024.R
 devtools::load_all(".", quiet = TRUE)
 source(file.path("validation", "R", "helpers.R"))
-dir <- file.path("validation", "data", "gaitrecvr2024")
-out <- file.path("validation", "output")
+dir <- validation_data_dir("gaitrecvr2024")
+out <- validation_output()
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 if (!dir.exists(dir)) {
   options(timeout = 7200)
@@ -21,8 +21,8 @@ if (!dir.exists(dir)) {
   unlink(zip)
 }
 files <- list.files(dir, "^Dynamic.*[.]c3d$", recursive = TRUE, full.names = TRUE)
-res <- do.call(rbind, parallel::mclapply(files, compare_trial,
-                                         mc.cores = max(1L, parallel::detectCores() - 2L)))
+res <- do.call(rbind, validation_lapply(files, compare_trial,
+                                         mc.cores = validation_workers()))
 res$subject <- basename(dirname(res$file))
 res$condition <- ifelse(substr(basename(res$file), 8, 8) == "A", "real", "VR")
 res$file <- basename(res$file)
@@ -32,3 +32,5 @@ utils::write.csv(summ, file.path(out, "gaitrecvr2024_summary.csv"), row.names = 
 cat("trials:", length(unique(paste(res$subject, res$file))),
     " subjects:", length(unique(res$subject)), "\n")
 writeLines(markdown_table(summ))
+
+validation_finish()

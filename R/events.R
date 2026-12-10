@@ -10,7 +10,9 @@
 #' * `"velocity"` (default): foot strike is the first frame in which the
 #'   sagittal speed of the heel falls below `threshold` times the walking
 #'   speed (after Ghoussayni et al. 2004), searched around the Zeni estimate;
-#'   foot off follows Zeni. On a treadmill (see [gait_axes()]) the heel
+#'   sub-frame refinement requires adjacent finite heel observations that
+#'   bracket the threshold. A search window already below threshold uses its
+#'   first observed qualifying sample. Foot off follows Zeni. On a treadmill (see [gait_axes()]) the heel
 #'   does not come to rest in the laboratory; the method then works on the
 #'   trial with the belt movement added back
 #'   ([gait_treadmill_to_overground()]), with a message. On 50 adults walking overground at five speeds
@@ -190,6 +192,7 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
     sqrt(vx^2 + vz^2)
   }
   hs <- sp(h)
+  hs[!is.finite(h[, pa]) | !is.finite(h[, va])] <- NA_real_
   pv <- abs(.deriv(.smooth(pel[, pa], k), 1 / rate))
   mask <- .pass_mask(passes)
   walk <- stats::median(pv[mask], na.rm = TRUE)
@@ -205,10 +208,10 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
   refine <- function(i) {
     i0 <- floor(i)
     idx <- max(1L, i0 - w_before):min(n, i0 + w_after)
-    hit <- idx[which(hs[idx] < thr)]
+    hit <- idx[which(is.finite(hs[idx]) & hs[idx] < thr)]
     if (!length(hit)) return(NA_real_)
     j <- hit[1]
-    if (j > 1L && is.finite(hs[j - 1L]) && hs[j - 1L] != hs[j]) {
+    if (j > 1L && is.finite(hs[j - 1L]) && hs[j - 1L] >= thr) {
       j <- j - 1 + (hs[j - 1L] - thr) / (hs[j - 1L] - hs[j])
     }
     max(1, j)

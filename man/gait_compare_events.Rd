@@ -26,18 +26,25 @@ gait_compare_events(
 end of the recording, where detectors cannot see the whole step.}
 }
 \value{
-A tibble with one row per reference event (\code{side}, \code{type},
-\code{reference_time}, \code{detected_time}, \code{error} in s; \code{NA} when unmatched) and
-attributes \code{summary} (per type: n, detected \%, bias, SD, mean absolute
-error in ms, \% within 20 ms) and \code{extra} (detected events without a
-reference partner).
+A tibble with one row per eligible reference event (\code{side}, \code{type},
+\code{reference_time}, \code{detected_time}, \code{error} in s; \code{NA} when unmatched),
+plus \code{reference_index} and \code{detected_index} identifying the original rows
+in \code{x$events}. Attributes: \code{summary} gives reference, matched and missed
+counts, detection percentage, bias, SD and mean absolute error in ms,
+the percentage of matched events within 20 ms, and the percentage of
+all reference events within 20 ms. \code{extra} contains unused detections in
+reference-annotated side/type groups within the labelled interval (first
+to last eligible reference, extended by \code{tolerance}). In-window detections
+from groups with no references are returned separately as \code{unassessed};
+neither is a false-positive rate for partially labelled data.
+\code{duplicate_references} counts repeated side/type/time annotations.
 }
 \description{
-Matches every reference event (for example from force plates or from the
-file) to the nearest detected event of the same side and type within a
-tolerance, one to one, and reports the timing error. Use it to check event
-detection on your own data, as was done for the published validation of
-gaitR (see the \verb{validation/} folder of the source repository).
+Matches events of the same side and type one to one within a tolerance.
+The assignment first maximises the number of matches, then minimises the
+total absolute timing error. Events are ordered by time; exact ties retain
+their input order. Duplicate reference annotations remain in the denominator
+and cannot reuse a detection. Use this to check detection on your own data.
 }
 \examples{
 tr <- vancriekinge_trials$healthy_1

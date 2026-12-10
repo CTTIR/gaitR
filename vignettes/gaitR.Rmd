@@ -8,6 +8,7 @@ vignette: >
 resource_files:
   - figures/logo.svg
   - figures/logo-dark.svg
+  - figure-recipes.R
 ---
 
 
@@ -34,7 +35,7 @@ resource_files:
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.5,
-                      dpi = 96)
+                      dpi = 110, out.width = "100%")
 ```
 
 gaitR takes gait data from a file to gait events, gait cycles,
@@ -43,6 +44,7 @@ through the whole chain.
 
 ```{r setup}
 library(gaitR)
+source("figure-recipes.R")
 ```
 
 ## Read a trial
@@ -80,18 +82,28 @@ gait_residual_cutoff(trial, points = c("LHEE", "RHEE", "LTOE", "RTOE"))
 trial <- gait_filter(trial, cutoff = 6)
 ```
 
+## See what processing changes
+
+```{r processing-qc, fig.height = 6, fig.alt = "Three aligned heel-height traces: raw noisy data with short and long gaps, short-gap filling, and zero-lag filtering. The long gap remains missing."}
+.article_qc()
+```
+
+The 6-frame gap is filled; the 21-frame gap stays missing. Filtering operates
+on contiguous valid runs. A smooth-looking curve is not evidence that a long
+gap was observed, and rejected cycles remain visible in `trial$cycles`.
+
 ## Detect gait events
 
 `gait_detect_events()` finds walking passes, removes turns and detects foot
 strike and foot off. The default method finds foot strike when the heel
 slows below a fraction of the walking speed and foot off with the method of
 Zeni et al. (2008), which uses the position of the toe relative to the
-pelvis. Both work for marker-based and markerless data. On labelled events of
-50 adults the default method timed foot strike within about 10 ms at
-self-selected speed; `method = "zeni"` and `method = "oconnor"` are available
+pelvis. Both accept marker-based and suitably mapped keypoint data. Agreement depends
+on the event definition, population and recording system; the validation
+article reports the dataset-specific results. `method = "zeni"` and `method = "oconnor"` are available
 for comparison.
 
-```{r events}
+```{r events, fig.alt = "Detected events and file reference annotations on the heel trajectories of a simulated walk."}
 trial <- gait_detect_events(trial)
 plot_gait_events(trial)
 ```
@@ -106,6 +118,14 @@ ev[ev$type == "foot_strike", c("side", "time", "source")]
 
 ## Gait cycles and parameters
 
+For a real recorded contact, compare heel slowing with a force-plate event.
+The two definitions need not coincide exactly. Positive timing error means
+the detected event is later than the reference:
+
+```{r event-anatomy, fig.height = 5, fig.alt = "Aligned heel-velocity and single-plate force traces around one recorded foot strike. Solid and dashed vertical lines distinguish detection and plate reference, and the 20-newton contact threshold is shown."}
+.article_event_anatomy()
+```
+
 ```{r cycles}
 trial <- gait_cycles(trial)
 trial$cycles
@@ -113,7 +133,7 @@ st <- gait_spatiotemporal(trial)
 gait_spatiotemporal_summary(st)
 ```
 
-```{r st-plot}
+```{r st-plot, fig.alt = "Per-cycle spatiotemporal measurements for the simulated walk, separated by anatomical side."}
 plot_spatiotemporal(st)
 ```
 
@@ -121,7 +141,7 @@ plot_spatiotemporal(st)
 
 `gait_normalise()` resamples each cycle to 101 points (0 to 100 %).
 
-```{r curves}
+```{r curves, fig.alt = "Hip, knee and ankle curves over the gait cycle, with left and right cycle variability."}
 curves <- gait_normalise(trial, variables = c("LHipAngles", "RHipAngles",
                                               "LKneeAngles", "RKneeAngles",
                                               "LAnkleAngles", "RAnkleAngles"))
@@ -142,7 +162,7 @@ gait_history(trial)
 With full-body markers and force plates, the walk can be drawn in three
 dimensions, with the ground reaction force under the feet:
 
-```{r skeleton, fig.height = 3}
+```{r skeleton, fig.alt = "Recorded full-body markers and model joint centres with a force vector at 3.30 seconds.", fig.height = 3}
 healthy <- gait_events_forceplate(vancriekinge_trials$healthy_1)
 plot_skeleton_3d(healthy, time = 3.3)
 ```
@@ -156,8 +176,7 @@ The *Deep dive* articles take each part further:
 * `vignette("reconstruction-3d")`: the three-dimensional reconstruction in
   stages, from one instant to an animation seen from three sides.
 * `vignette("validation")`: how the event methods and the force plate
-  processing work and how they compare with reference data of more than
-  10,000 trials.
+  processing work and how they compare with open reference datasets and explicit trial accounting.
 * `vignette("python")`: using gaitR from Python.
 
 ## Simulated gait
@@ -176,12 +195,12 @@ mean(gait_spatiotemporal(sim)$speed, na.rm = TRUE)
 ## References
 
 Winter DA (2009). *Biomechanics and Motor Control of Human Movement*, 4th ed.
-Wiley. <doi:10.1002/9780470549148>
+Wiley. <https://doi.org/10.1002/9780470549148>
 
 Zeni JA, Richards JG, Higginson JS (2008). Two simple methods for determining
 gait events during treadmill and overground walking using kinematic data.
-*Gait & Posture* 27(4):710-714. <doi:10.1016/j.gaitpost.2007.07.007>
+*Gait & Posture* 27(4):710-714. <https://doi.org/10.1016/j.gaitpost.2007.07.007>
 
 O'Connor CM, Thorpe SK, O'Malley MJ, Vaughan CL (2007). Automatic detection of
 gait events using kinematic data. *Gait & Posture* 25(3):469-474.
-<doi:10.1016/j.gaitpost.2006.05.016>
+<https://doi.org/10.1016/j.gaitpost.2006.05.016>

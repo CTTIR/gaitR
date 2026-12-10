@@ -17,3 +17,5 @@
 ^tools$
 ^man/figures/README-walk\.gif$
 ^vignettes/figures/walk\.gif$
+^man/figures/showcase-.*$
+^man/figures/logo-.*$

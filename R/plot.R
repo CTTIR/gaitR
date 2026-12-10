@@ -61,6 +61,8 @@ theme_gait <- function(base_size = 11) {
 #' reference can be shown as a grey band, and mean foot off per side as a
 #' dashed line. 'Plug-in Gait' variables get clinical panel titles (for
 #' example "Knee flexion/extension") and units.
+#' Left mean curves are solid and right mean curves dashed. Phases unavailable
+#' in every cycle remain gaps; available cycles alone contribute at other phases.
 #'
 #' @param data Output of [gait_normalise()].
 #' @param variables Variables to show (default: all in `data`), in panel order.
@@ -94,7 +96,11 @@ plot_gait_curves <- function(data, variables = NULL, component = "x", reference 
   labs <- vapply(keys, .panel_label, character(1), component = component)
   d$panel <- factor(labs[.panel_name(d$variable)], levels = unique(labs))
   d$id <- paste(d$variable, d$side, d$cycle)
-  agg <- function(f) stats::aggregate(value ~ panel + side + percent, data = d, FUN = f)
+  agg <- function(f) stats::aggregate(value ~ panel + side + percent, data = d,
+    na.action = stats::na.pass, FUN = function(v) {
+      v <- v[is.finite(v)]
+      if (length(v)) f(v) else NA_real_
+    })
   mean_d <- agg(mean)
   sd_d <- agg(function(v) if (length(v) > 1L) stats::sd(v) else NA_real_)
   mean_d$sd <- sd_d$value[match(paste(mean_d$panel, mean_d$side, mean_d$percent),
@@ -148,8 +154,8 @@ plot_gait_curves <- function(data, variables = NULL, component = "x", reference 
   }
   p <- p + ggplot2::geom_hline(yintercept = 0, colour = "#BDBDBD", linewidth = 0.3) +
     ggplot2::geom_line(data = mean_d, ggplot2::aes(x = .data$percent, y = .data$value,
-                                                   colour = .data$side),
-                       linewidth = 1.05)
+                                                   colour = .data$side, linetype = .data$side),
+                       linewidth = 1.05, na.rm = TRUE)
   unit <- unique(vapply(vars, .var_unit, character(1)))
   ylab <- if (length(unit) == 1L && nzchar(unit)) unit else NULL
   p + ggplot2::facet_wrap(~panel, scales = "free_y", ncol = ncol) +
@@ -157,6 +163,9 @@ plot_gait_curves <- function(data, variables = NULL, component = "x", reference 
                                  breaks = c("left", "right"), name = NULL,
                                  labels = c("Left", "Right")) +
     ggplot2::scale_fill_manual(values = cols[c("left", "right", "both")], guide = "none") +
+    ggplot2::scale_linetype_manual(values = c(left = "solid", right = "22", both = "solid"),
+                                   breaks = c("left", "right"), name = NULL,
+                                   labels = c("Left", "Right")) +
     ggplot2::scale_x_continuous(breaks = seq(0, 100, 25), expand = c(0, 0)) +
     ggplot2::labs(x = "Gait cycle (%)", y = ylab) +
     theme_gait()
@@ -406,20 +415,21 @@ plot_spatiotemporal <- function(st, parameters = c("speed", "cadence", "stride_l
 #' tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 4, asymmetry = 0.2)))
 #' nd <- gait_normalise(tr, variables = c("LKneeAngles", "RKneeAngles",
 #'                                        "LHipAngles", "RHipAngles"))
-#' plot_gait_profile(gait_profile_score(nd, ref))
+#' plot_gait_profile(gait_profile_score(nd, ref, allow_partial = TRUE))
 plot_gait_profile <- function(gps, typical = 5) {
   d <- as.data.frame(gps)
   d <- d[d$side %in% c("left", "right"), ]
   if (!nrow(d)) cli::cli_abort("{.arg gps} must be the output of {.fn gait_profile_score}.")
   grouped <- "group" %in% names(d) && length(unique(d$group)) > 1L
-  lev <- unique(c("Gait Profile Score", d$label[d$variable != "GPS"]))
+  lev <- unique(c(d$label[d$variable %in% c("GPS", "partial_GPS")],
+                  d$label[!d$variable %in% c("GPS", "partial_GPS")]))
   d$label <- factor(d$label, levels = lev)
   d$side <- factor(d$side, levels = c("left", "right"), labels = c("Left", "Right"))
   cols <- gait_colours()
   p <- ggplot2::ggplot(d, ggplot2::aes(x = if (grouped) .data$group else .data$side,
                                        y = .data$gvs, fill = .data$side)) +
     ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.8), width = 0.75)
-  if (!is.null(typical)) {
+  if (!is.null(typical) && any(d$variable == "GPS")) {
     p <- p + ggplot2::geom_hline(
       data = data.frame(label = factor("Gait Profile Score", levels = lev), y = typical),
       ggplot2::aes(yintercept = .data$y), linetype = "22", colour = "#616161",
@@ -492,14 +502,18 @@ plot_stick <- function(x, time = x$start_time, plane = c("sagittal", "frontal"),
     tm <- time[k]
     f <- min(max(1L, .time_to_frame(x, tm)), gait_n_frames(x))
     for (side in c("left", "right")) {
-      for (ch in chains) {
-        nm <- vapply(ch, function(r) {
+      candidates <- lapply(chains, function(ch) {
+        vapply(ch, function(r) {
           if (r == "foot_index") return(.first_present(x, paste0("foot_index_", side)))
           gait_find_marker(x, r, side)
         }, character(1))
-        nm <- nm[!is.na(nm)]
-        if (length(nm) < 2L) next
+      })
+      # Use the most complete naming scheme; a shorter marker chain must not
+      # hide recognised keypoint hips. Missing landmarks break adjacent edges.
+      nm <- candidates[[which.max(vapply(candidates, function(z) sum(!is.na(z)), integer(1)))]]
+      if (sum(!is.na(nm)) >= 2L) {
         xy <- t(vapply(nm, function(p) {
+          if (is.na(p)) return(c(NA_real_, NA_real_))
           m <- gait_point(x, p)[f, ]
           c(m[[h]] * flip, m[[v]] * sg)
         }, numeric(2)))
@@ -508,7 +522,6 @@ plot_stick <- function(x, time = x$start_time, plane = c("sagittal", "frontal"),
                                                k = k)
         rows[[length(rows) + 1L]] <- data.frame(h = xy[, 1], v = xy[, 2], side = side,
                                                k = k)
-        break
       }
     }
   }
@@ -537,10 +550,10 @@ plot_stick <- function(x, time = x$start_time, plane = c("sagittal", "frontal"),
     ggplot2::geom_segment(data = s, ggplot2::aes(x = .data$h, y = .data$v, xend = .data$h2,
                                                  yend = .data$v2, colour = .data$side,
                                                  alpha = .data$alpha),
-                          linewidth = 1, lineend = "round") +
+                          linewidth = 1, lineend = "round", na.rm = TRUE) +
     ggplot2::geom_point(data = pts, ggplot2::aes(x = .data$h, y = .data$v,
                                                  colour = .data$side, alpha = .data$alpha),
-                        size = 1.5) +
+                        size = 1.5, na.rm = TRUE) +
     ggplot2::scale_colour_manual(values = cols[c("left", "right")], name = NULL,
                                  labels = c("Left", "Right")) +
     ggplot2::scale_alpha_identity() +
