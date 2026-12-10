@@ -264,6 +264,7 @@ Compiled 10 December 2026. Every entry was checked against its repository record
 
 **30. Kuopio gait dataset: Lavikainen J, Vartiainen P, Stenroth L, Karjalainen PA, Korhonen RK, Liukkonen MK, Mononen ME (2024). Gait data from 51 healthy participants with motion capture, inertial measurement units, and computer vision. *Data in Brief* 56:110841. doi:10.1016/j.dib.2024.110841**
 - Data: Zenodo doi:10.5281/zenodo.10559504. **CC BY 4.0**. 23.3 GB (3 zips).
+- Checked 2026-12-10: the OpenPose videos cover only about 100–130 frames around the middle-plate stance, and frame rate and Vicon synchronisation are undocumented. Not usable for markerless event or spatiotemporal validation (see validation/README.md).
 - 51 healthy, about 60 walking trials each. Vicon Nexus, 42 markers at 100 Hz; FP at 1000 Hz; 7 Xsens MTw Awinda IMUs; sagittal video at 100 Hz processed with **OpenPose (JSON)**, with a MATLAB converter.
 - C3D and Vicon-compatible files.
 - Caveats: subjects 11, 14, 37, 49 lack keypoints and IMU data; the authors warn of auto-labelling errors in some trials.

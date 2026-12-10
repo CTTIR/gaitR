@@ -244,3 +244,22 @@ the plates), which is why they were not used as the reference.
 Two defects found on these data were fixed: events without a time (NaN) in
 C3D files are dropped, and the default method no longer fails on a trial in
 which no foot strike can be refined.
+
+## Markerless vs Vicon: Kuopio gait dataset (2024), not usable for events
+
+Lavikainen J, et al. (2024). *Data in Brief* 56:110841.
+<https://doi.org/10.1016/j.dib.2024.110841>. Data:
+<https://doi.org/10.5281/zenodo.10559504> (CC BY 4.0).
+
+Part 1 (subjects 01–17, 1,064 walking trials) was examined. The OpenPose
+keypoints (BODY_25) are read by `gait_read_keypoints()` without problems, but
+each sagittal video holds only about 100–130 frames around the stance on the
+middle force plate. The video frame rate and its synchronisation with Vicon
+are not documented in the data record. Fitting both heel trajectories of the
+video to the Vicon heel markers over frame rate and offset gave inconsistent
+results across trials (best fits near 240 fps, R² up to 0.97, but others
+between 30 and 120 fps with R² below 0.6). At 240 fps a video covers about
+0.4 s, less than one stance phase, so the video can neither time foot
+strike and foot off nor give spatiotemporal parameters. The comparison was
+therefore not carried out; the marker and force-plate data of this dataset
+(Vicon Nexus 2.14, cluster marker set) remain usable for other checks.
