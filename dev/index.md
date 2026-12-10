@@ -88,7 +88,10 @@ can be used as alternative engines for cross-checks:
   Validated against labelled events of 50 adults at five walking speeds
   (Schreiber and Moissenet 2019): at self-selected speed, foot strike
   bias +4 ms (mean absolute error 10 ms) and foot off bias -11 ms (13
-  ms) in subjects not used for tuning; see
+  ms) in subjects not used for tuning. On an independent Vicon Plug-in
+  Gait dataset (Van Criekinge et al. 2023; 138 able-bodied adults, 50
+  after stroke) foot strike bias was -0.4 ms (MAE 13 ms) and +0.9 ms (27
+  ms) after stroke; see
   [`validation/README.md`](https://cttir.github.io/gaitR/dev/validation/README.md).
 - **Cycles:**
   [`gait_cycles()`](https://cttir.github.io/gaitR/dev/reference/gait_cycles.md)

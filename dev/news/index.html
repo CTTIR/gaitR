@@ -50,6 +50,8 @@
 <ul><li>New default event method <code>"velocity"</code>: foot strike from heel speed below 0.35 times the walking speed (after Ghoussayni et al. 2004), foot off after Zeni et al. (2008). Validated on Schreiber and Moissenet (2019), 50 adults at five speeds; the scripts and results are in <code>validation/</code>.</li>
 <li>ISB and CAST marker names (<code>FCC</code>, <code>FM1</code>, <code>FM2</code>, <code>FAL</code>, <code>FLE</code>, <code>IAS</code>, <code>IPS</code>) are recognised.</li>
 <li>Event names from different systems (<code>Foot Strike1</code>, <code>Heel Strike</code>, <code>Initial Contact</code>, <code>Toe Off</code>) are harmonised to <code>foot_strike</code> and <code>foot_off</code>.</li>
+<li>C3D labels with several subject prefixes: the prefix of the measured subject is removed, further subjects or props get <code>S2:</code>, <code>S3:</code> (found on the Van Criekinge et al. 2023 data).</li>
+<li>Validation on Van Criekinge et al. (2023), Vicon ‘Plug-in Gait’, 138 able-bodied adults and 50 people after stroke, as an independent test.</li>
 <li>Reading C3D with <code>engine = "c3dr"</code> uses the frame rate and residuals stored by ‘c3dr’.</li>
 </ul></div>
     <div class="section level2">
