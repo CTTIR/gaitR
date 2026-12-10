@@ -19,7 +19,8 @@ Data: <https://doi.org/10.6084/m9.figshare.7734767> (CC BY 4.0).
 C2 0.4 to 0.8 m/s, C3 0.8 to 1.2 m/s, C4 self-selected and C5 fast. Qualisys
 C3D at 100 Hz with the ISB marker set (heel: calcaneus `FCC`, toe: second
 metatarsal head `FM2`) and labelled foot strike and foot off events in the
-files, which serve as reference.
+files, set manually by one operator (force plate threshold 5 N or markers),
+which serve as reference.
 
 **Procedure.** 1,143 trials were read with `gait_read_c3d()`, gaps were filled,
 trajectories were filtered at 6 Hz and events were detected with each method.
@@ -91,8 +92,7 @@ trials: 1143  subjects: 50
   need visual checks (`plot_gait_events()`).
 
 Results depend on the marker set: the calcaneus and second metatarsal markers
-used here sit differently from 'Plug-in Gait' `HEE` and `TOE`. Further datasets
-(Vicon/Plug-in Gait, clinical populations, markerless) follow.
+used here sit differently from 'Plug-in Gait' `HEE` and `TOE`. Further datasets are catalogued in [`DATASETS.md`](DATASETS.md).
 
 ## Gait events: Van Criekinge et al. (2023), Vicon 'Plug-in Gait'
 
@@ -103,7 +103,9 @@ life span and 50 stroke survivors. *Scientific Data* 10:852.
 <https://doi.org/10.6084/m9.figshare.c.6503791> (C3D files CC0).
 
 Vicon Nexus, full-body 'Plug-in Gait' (`HEE`, `TOE`), 100 Hz, overground
-walking at self-selected speed; gait events stored in the files. 601 trials
+walking at self-selected speed; gait events stored in the files, set from force
+plates (10 N) together with heel and ankle markers and all checked visually
+by the authors. 601 trials
 of 188 people (138 able-bodied adults aged 21 to 86, 50 people after stroke)
 contained reference events. The procedure was the same as above. **Nothing was
 tuned on these data:** the velocity threshold had been fixed on Schreiber and
