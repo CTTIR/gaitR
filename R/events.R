@@ -256,7 +256,7 @@ gait_detect_events <- function(x, method = c("velocity", "zeni", "oconnor", "fro
 #' tr <- gait_cycles(tr)
 #' tr$cycles
 gait_cycles <- function(x, stride_time = c(0.6, 2.5),
-                        source = c("auto", "algorithm", "file", "user"), ...) {
+                        source = c("auto", "algorithm", "file", "forceplate", "user"), ...) {
   source <- match.arg(source)
   ev <- x$events
   if (source == "auto") {

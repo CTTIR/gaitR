@@ -134,22 +134,23 @@ gait_read_vicon_csv <- function(path) {
 #' gait_read_trc(f)
 gait_read_trc <- function(path) {
   lines <- sub("\r$", "", readLines(path, warn = FALSE))
-  if (length(lines) < 6L) cli::cli_abort("{.file {path}} is too short to be a TRC file.")
-  keys <- strsplit(lines[2], "\t")[[1]]
-  vals <- strsplit(lines[3], "\t")[[1]]
+  # The header line with DataRate is followed by its values, the marker names
+  # and the X/Y/Z line; some exports omit the PathFileType line.
+  hk <- grep("^DataRate", lines)[1]
+  if (is.na(hk) || length(lines) < hk + 3L) {
+    cli::cli_abort("{.file {path}} is not a TRC file (no DataRate header).")
+  }
+  keys <- strsplit(lines[hk], "\t")[[1]]
+  vals <- strsplit(lines[hk + 1L], "\t")[[1]]
   info <- stats::setNames(as.list(vals[seq_along(keys)]), trimws(keys))
   rate <- as.numeric(info$DataRate %||% info$CameraRate)
   units <- tolower(trimws(info$Units %||% "mm"))
   f_units <- switch(units, mm = 1, m = 1000, cm = 10, 1)
-  hdr <- strsplit(lines[4], "\t")[[1]]
+  hdr <- strsplit(lines[hk + 2L], "\t")[[1]]
   marker_names <- trimws(hdr[-(1:2)])
   marker_names <- marker_names[nzchar(marker_names)]
-  first_data <- 6L
-  while (first_data <= length(lines) && !nzchar(trimws(lines[first_data]))) {
-    first_data <- first_data + 1L
-  }
-  dat <- lines[first_data:length(lines)]
-  dat <- dat[nzchar(trimws(dat))]
+  dat <- lines[(hk + 4L):length(lines)]
+  dat <- dat[grepl("^\\s*[0-9.-]", dat)]
   m <- do.call(rbind, lapply(strsplit(dat, "\t"), function(v) {
     v <- suppressWarnings(as.numeric(v))
     length(v) <- 2L + 3L * length(marker_names)
@@ -160,7 +161,7 @@ gait_read_trc <- function(path) {
                dimnames = list(NULL, marker_names, c("x", "y", "z")))
   for (k in seq_len(nm)) arr[, k, ] <- m[, 2L + 3L * (k - 1L) + 1:3] * f_units
   tr <- gait_trial(points = arr, rate = rate, point_type = "marker", point_unit = "mm",
-                   space = "lab", vertical = "y", start_time = m[1, 2],
+                   space = "lab", start_time = m[1, 2],
                    meta = list(system = "OpenSim TRC"), source = path)
   .log_step(tr, "read_trc", sprintf("markers = %d, units = %s", nm, units))
 }

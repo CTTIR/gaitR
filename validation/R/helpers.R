@@ -24,10 +24,15 @@ match_events <- function(ref, det, tol = 0.15) {
 
 # Reads one trial, keeps the reference events away from the trial edges,
 # filters, and compares each method with the reference.
-compare_trial <- function(f, methods = c("velocity", "zeni", "oconnor"), edge = 0.1) {
+compare_trial <- function(f, methods = c("velocity", "zeni", "oconnor"), edge = 0.1,
+                          reference = "file") {
   tr <- tryCatch(suppressMessages(gait_read_c3d(f)), error = function(e) NULL)
   if (is.null(tr)) return(NULL)
-  ref <- tr$events[tr$events$source == "file" & tr$events$type %in% c("foot_strike", "foot_off"), ]
+  if (reference == "forceplate") {
+    tr <- tryCatch(gait_events_forceplate(tr), error = function(e) tr)
+  }
+  ref <- tr$events[tr$events$source == reference &
+                     tr$events$type %in% c("foot_strike", "foot_off"), ]
   tt <- gait_time(tr)
   ref <- ref[ref$time > min(tt) + edge & ref$time < max(tt) - edge, ]
   if (!nrow(ref)) return(NULL)
@@ -40,7 +45,8 @@ compare_trial <- function(f, methods = c("velocity", "zeni", "oconnor"), edge = 
     }, error = function(e) NULL)
     if (is.null(det)) det <- tr$events[0, ]
     mm <- match_events(ref, det)
-    res[[m]] <- cbind(file = f, method = m, mm$matched, extra = mm$extra)
+    res[[m]] <- cbind(file = f, method = m, reference = reference, mm$matched,
+                      extra = mm$extra)
   }
   do.call(rbind, res)
 }

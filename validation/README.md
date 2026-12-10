@@ -149,3 +149,48 @@ Rscript validation/vancriekinge2023.R
 * The data revealed a reader problem, now fixed: C3D files with labels of two
   subject prefixes kept the prefixes, so heel and pelvis markers were not
   found.
+
+## Gait events: Parkinson's disease, Viglialoro et al. (2025)
+
+Viglialoro RM, et al. (2025). Dataset on gait analysis of Parkinsonian
+subjects: effect of Nordic walking. *Scientific Data* 12:1937.
+<https://doi.org/10.1038/s41597-025-06209-9>. Data:
+<https://doi.org/10.6084/m9.figshare.29371769> (CC BY 4.0).
+
+24 people with Parkinson's disease, three walking trials each before and after
+training (144 trials); Vicon Nexus 2.16 at 100 Hz, two AMTI force plates at
+1000 Hz. Two references: the events in the C3D files (detected by Nexus and
+refined by experts against video and force plates) and events derived from
+the force plates with `gait_events_forceplate()` (88 clean single-foot
+contacts). Nothing was tuned on these data. "Extra" is not meaningful for the
+force-plate reference, which covers only the plate contacts.
+
+```sh
+Rscript validation/viglialoro2025.R
+```
+
+| Method | Event | Reference | n | Detected % | Bias ms | SD ms | MAE ms | Within 20 ms % | Extra |
+|---|---|---|---|---|---|---|---|---|---|
+| velocity | foot off | file | 1042 | 97.9 | +1.2 | 23.0 | 17.7 | 67.0 | 25 |
+| velocity | foot off | forceplate | 88 | 100.0 | -12.5 | 10.6 | 14.0 | 76.1 | 102 |
+| zeni | foot off | file | 1042 | 97.9 | +1.2 | 23.0 | 17.7 | 67.0 | 26 |
+| zeni | foot off | forceplate | 88 | 100.0 | -12.5 | 10.6 | 14.0 | 76.1 | 102 |
+| oconnor | foot off | file | 1042 | 99.0 | -9.0 | 24.3 | 20.7 | 54.8 | 355 |
+| oconnor | foot off | forceplate | 88 | 100.0 | -21.1 | 13.4 | 22.0 | 45.5 | 127 |
+| velocity | foot strike | file | 1126 | 94.9 | +8.0 | 25.3 | 20.2 | 58.8 | 25 |
+| velocity | foot strike | forceplate | 88 | 100.0 | -1.5 | 15.1 | 10.2 | 89.8 | 102 |
+| zeni | foot strike | file | 1126 | 94.8 | -27.7 | 25.7 | 31.3 | 35.1 | 26 |
+| zeni | foot strike | forceplate | 88 | 100.0 | -43.0 | 17.0 | 44.5 | 0.0 | 102 |
+| oconnor | foot strike | file | 1126 | 36.5 | -0.4 | 29.3 | 20.4 | 61.8 | 355 |
+| oconnor | foot strike | forceplate | 88 | 65.9 | -9.6 | 11.4 | 12.0 | 84.5 | 127 |
+
+**Findings.** Against the force plates, the default method timed foot strike
+with -1.5 ms bias (MAE 10 ms, 90 % within 20 ms) in Parkinson's gait; Zeni
+was 43 ms early. Foot off was 12.5 ms early. Against the curated events of the
+files, which partly come from Nexus' own detection, agreement was lower
+(foot strike +8 ms, MAE 20 ms). O'Connor missed two thirds of foot strikes
+against the file events.
+
+The data also showed that TRC exports from Vicon Nexus may lack the
+`PathFileType` line and use Z as the vertical axis; the TRC reader now
+handles both.

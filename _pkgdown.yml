@@ -54,6 +54,7 @@ reference:
   - title: "Events and cycles"
     contents:
       - gait_detect_events
+      - gait_forceplates
       - gait_cycles
       - gait_normalise
   - title: "Parameters"

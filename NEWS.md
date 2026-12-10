@@ -4,6 +4,12 @@
   0.35 times the walking speed (after Ghoussayni et al. 2004), foot off after
   Zeni et al. (2008). Validated on Schreiber and Moissenet (2019), 50 adults
   at five speeds; the scripts and results are in `validation/`.
+* `gait_forceplates()` and `gait_events_forceplate()` derive reference foot
+  strike and foot off from force plates in C3D files, using only clean
+  single-foot contacts.
+* TRC files without a `PathFileType` line (Vicon Nexus exports) are read,
+  and the vertical axis of TRC files is detected instead of assumed.
+* Validation in Parkinson's disease (Viglialoro et al. 2025).
 * ISB and CAST marker names (`FCC`, `FM1`, `FM2`, `FAL`, `FLE`, `IAS`, `IPS`)
   are recognised.
 * Event names from different systems (`Foot Strike1`, `Heel Strike`,
