@@ -440,3 +440,17 @@ gait_history <- function(x) {
   for (c in candidates) if (.has_point(x, c)) return(gait_point_names(x)[.point_index(x, c)])
   NA_character_
 }
+
+# Harmonise event names from different systems ("Foot Strike1", "Heel Strike",
+# "Initial Contact", "Toe Off", ...) to foot_strike and foot_off.
+.norm_event_type <- function(x) {
+  t <- tolower(gsub("[^A-Za-z0-9]+", "_", trimws(x)))
+  t <- sub("_?[0-9]+$", "", t)
+  t <- gsub("^_+|_+$", "", t)
+  strike <- c("foot_strike", "heel_strike", "initial_contact", "foot_contact", "heel_contact",
+              "hs", "fs", "ic", "contact")
+  off <- c("foot_off", "toe_off", "final_contact", "terminal_contact", "to", "fo", "tc")
+  t[t %in% strike] <- "foot_strike"
+  t[t %in% off] <- "foot_off"
+  t
+}

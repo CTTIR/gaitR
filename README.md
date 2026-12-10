@@ -32,7 +32,7 @@ library(gaitR)
 trial <- gait_read(system.file("extdata", "walk_sim.c3d", package = "gaitR"))
 trial <- trial |>
   gait_filter(cutoff = 6) |>
-  gait_detect_events(method = "zeni") |>
+  gait_detect_events() |>
   gait_cycles()
 
 gait_spatiotemporal(trial) |> gait_spatiotemporal_summary()
@@ -73,10 +73,15 @@ used as alternative engines for cross-checks: `gait_read_c3d(path, engine = "c3d
 * **Walking direction and passes:** `gait_axes()` finds the vertical and
   progression axes; `gait_passes()` separates walking passes and removes turns;
   treadmill trials are recognised.
-* **Gait events:** `gait_detect_events()` with the coordinate method of Zeni et
-  al. (2008) or the foot velocity algorithm of O'Connor et al. (2007). Events
+* **Gait events:** `gait_detect_events()`. The default method times foot
+  strike from the heel velocity (after Ghoussayni et al. 2004) and foot off
+  with the coordinate method of Zeni et al. (2008); Zeni and the foot velocity
+  algorithm of O'Connor et al. (2007) are available as alternatives. Events
   stored in files are kept alongside, so detected and reference events can be
-  compared.
+  compared. Validated against labelled events of 50 adults at five walking
+  speeds (Schreiber and Moissenet 2019): at self-selected speed, foot strike
+  bias +4 ms (mean absolute error 10 ms) and foot off bias -11 ms (13 ms) in
+  subjects not used for tuning; see [`validation/README.md`](validation/README.md).
 * **Cycles:** `gait_cycles()` segments strides and records why a cycle is
   rejected; `gait_normalise()` resamples to 0 to 100 % of the cycle.
 * **Parameters:** `gait_spatiotemporal()` (speed, cadence, stride and step

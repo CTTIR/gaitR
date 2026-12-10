@@ -1,6 +1,6 @@
 Package: gaitR
 Title: Clinical Gait Analysis from Motion Capture, Markerless and Other Systems
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: c(
     person("Nils", "Kasselmann", role = "aut"),
     person("R.", "Heller", email = "raban.heller@uni-ulm.de",

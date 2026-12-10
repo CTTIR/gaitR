@@ -111,7 +111,7 @@ gait_read_vicon_csv <- function(path) {
   hdr <- tolower(trimws(strsplit(block[1], ",")[[1]]))
   names(df) <- hdr[seq_len(ncol(df))]
   if (!all(c("context", "name", "time (s)") %in% names(df))) return(NULL)
-  data.frame(side = df$context, type = tolower(gsub("[^A-Za-z]+", "_", trimws(df$name))),
+  data.frame(side = df$context, type = .norm_event_type(df$name),
              time = as.numeric(df[["time (s)"]]), source = "file", method = "nexus")
 }
 

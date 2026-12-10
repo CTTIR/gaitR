@@ -6,11 +6,12 @@
 \usage{
 gait_detect_events(
   x,
-  method = c("zeni", "oconnor", "frontal"),
+  method = c("velocity", "zeni", "oconnor", "frontal"),
   sides = c("left", "right"),
   markers = NULL,
   min_stride_time = 0.7,
   replace = FALSE,
+  threshold = 0.35,
   ...
 )
 }
@@ -30,6 +31,9 @@ same type on the same side are at least 0.5 times this far apart.}
 \item{replace}{Remove all existing events (including those from the file)
 first.}
 
+\item{threshold}{For \code{method = "velocity"}: heel speed at foot strike as a
+fraction of the walking speed.}
+
 \item{...}{Passed to \code{\link[=gait_passes]{gait_passes()}}.}
 }
 \value{
@@ -44,10 +48,20 @@ events.
 \details{
 Methods:
 \itemize{
-\item \code{"zeni"} (default; Zeni et al. 2008): foot strike at the most anterior
+\item \code{"velocity"} (default): foot strike is the first frame in which the
+sagittal speed of the heel falls below \code{threshold} times the walking
+speed (after Ghoussayni et al. 2004), searched around the Zeni estimate;
+foot off follows Zeni. On 50 adults walking overground at five speeds
+(Schreiber and Moissenet 2019; threshold chosen on 25, tested on the other
+25) foot strike had a bias of +4 ms and a mean absolute error of 10 ms at
+self-selected speed, against -37 ms and 37 ms for Zeni. See
+\code{validation/README.md} in the source repository.
+\item \code{"zeni"} (Zeni et al. 2008): foot strike at the most anterior
 position of the heel relative to the pelvis, foot off at the most
 posterior position of the toe, along the walking direction. Works for 3D
-data, treadmill walking and sagittal-view video.
+data, treadmill walking and sagittal-view video. Detects foot strike
+systematically early in overground walking (about 30 to 40 ms at normal
+speed, more when walking slowly).
 \item \code{"oconnor"} (foot velocity algorithm, O'Connor et al. 2007): foot strike
 at the trough of the vertical velocity of the foot centre (midpoint of
 heel and toe) before it comes to rest, foot off at the peak vertical
@@ -57,6 +71,8 @@ into the camera. Foot strike is the end of the downward movement of the
 heel in the image, foot off the start of the upward movement of the toe.
 Experimental; validate against a reference system before use.
 }
+
+All methods lose accuracy at very slow walking (below about 0.4 m/s).
 
 Events detected by an earlier call with the same method are replaced; events
 read from the file are kept unless \code{replace = TRUE}.
@@ -71,6 +87,15 @@ Zeni JA, Richards JG, Higginson JS (2008). Two simple methods for
 determining gait events during treadmill and overground walking using
 kinematic data. \emph{Gait & Posture} 27(4):710-714.
 \doi{10.1016/j.gaitpost.2007.07.007}
+
+Ghoussayni S, Stevens C, Durham S, Ewins D (2004). Assessment and
+validation of a simple automated method for the detection of gait events
+and intervals. \emph{Gait & Posture} 20(3):266-272.
+\doi{10.1016/j.gaitpost.2003.10.001}
+
+Schreiber C, Moissenet F (2019). A multimodal dataset of human gait at
+different walking speeds established on injury-free adult participants.
+\emph{Scientific Data} 6:111. \doi{10.1038/s41597-019-0124-4}
 
 O'Connor CM, Thorpe SK, O'Malley MJ, Vaughan CL (2007). Automatic
 detection of gait events using kinematic data. \emph{Gait & Posture}

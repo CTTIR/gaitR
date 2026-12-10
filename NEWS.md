@@ -1,3 +1,16 @@
+# gaitR (development version)
+
+* New default event method `"velocity"`: foot strike from heel speed below
+  0.35 times the walking speed (after Ghoussayni et al. 2004), foot off after
+  Zeni et al. (2008). Validated on Schreiber and Moissenet (2019), 50 adults
+  at five speeds; the scripts and results are in `validation/`.
+* ISB and CAST marker names (`FCC`, `FM1`, `FM2`, `FAL`, `FLE`, `IAS`, `IPS`)
+  are recognised.
+* Event names from different systems (`Foot Strike1`, `Heel Strike`,
+  `Initial Contact`, `Toe Off`) are harmonised to `foot_strike` and `foot_off`.
+* Reading C3D with `engine = "c3dr"` uses the frame rate and residuals stored
+  by 'c3dr'.
+
 # gaitR 0.1.0
 
 First release.

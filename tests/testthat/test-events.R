@@ -1,11 +1,29 @@
 test_that("Zeni events agree with the simulated truth", {
   tr <- gait_simulate(n_strides = 6, passes = 2, noise = 0.5, seed = 11)
-  tr <- gait_detect_events(gait_filter(tr, 6))
+  tr <- gait_detect_events(gait_filter(tr, 6), method = "zeni")
   fs <- event_errors(tr$events, tr$truth$events, "foot_strike")
   fo <- event_errors(tr$events, tr$truth$events, "foot_off")
   # Events at the very start of a pass may be missed; all others within 20 ms.
   expect_gte(mean(abs(fs) < 0.02, na.rm = TRUE), 0.9)
   expect_gte(mean(abs(fo) < 0.02, na.rm = TRUE), 0.9)
+})
+
+test_that("velocity events agree with the simulated truth", {
+  tr <- gait_simulate(n_strides = 6, passes = 2, noise = 0.5, seed = 11)
+  tr <- gait_detect_events(gait_filter(tr, 6), method = "velocity")
+  fs <- event_errors(tr$events, tr$truth$events, "foot_strike")
+  fo <- event_errors(tr$events, tr$truth$events, "foot_off")
+  # The simulated landing has no terminal deceleration, which delays the
+  # velocity criterion by about one frame.
+  expect_gte(mean(abs(fs) < 0.03, na.rm = TRUE), 0.9)
+  expect_gte(mean(abs(fo) < 0.02, na.rm = TRUE), 0.9)
+})
+
+test_that("event names from different systems are harmonised", {
+  expect_equal(gaitR:::.norm_event_type(c("Foot Strike1", "Foot Off", "Heel Strike",
+                                          "Initial Contact", "Toe Off2", "General")),
+               c("foot_strike", "foot_off", "foot_strike", "foot_strike", "foot_off",
+                 "general"))
 })
 
 test_that("O'Connor events are found for every stride", {

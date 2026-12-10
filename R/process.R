@@ -184,18 +184,22 @@ gait_residual_cutoff <- function(x, points = NULL, cutoffs = seq(1, 20, by = 0.5
 
 .marker_roles <- list(
   heel = c("{S}HEE", "{S}_HEE", "{S}HEEL", "{s}_calc_study", "{s}_calc", "{S}.Heel",
-           "heel_{side}", "{s}heel", "{S}_Heel", "{s}_heel"),
+           "heel_{side}", "{s}heel", "{S}_Heel", "{s}_heel", "{S}_FCC", "{S}FCC", "{S}_CAL",
+           "{S}CAL"),
   toe = c("{S}TOE", "{S}_TOE", "{s}_toe_study", "{s}_toe", "{S}MT2", "{S}FM2", "{S}.Toe",
-          "foot_index_{side}", "big_toe_{side}", "{S}_Toe", "{s}_toe"),
+          "foot_index_{side}", "big_toe_{side}", "{S}_Toe", "{s}_toe", "{S}_FM2", "{S}_MT2",
+          "{S}_FM1", "{S}FM1"),
   ankle = c("{S}ANK", "{S}_ANK", "{s}_ankle_study", "{s}_ankle", "ankle_{side}",
-            "{S}LMAL", "{S}_LMAL"),
+            "{S}LMAL", "{S}_LMAL", "{S}_FAL", "{S}FAL", "{S}_LM", "{S}LM"),
   asis = c("{S}ASI", "{S}ASIS", "{S}_ASIS", "{s}.ASIS_study", "{s}_ASIS_study", "{S}.ASIS",
-           "{S}_ASI"),
+           "{S}_ASI", "{S}_IAS", "{S}IAS"),
   psis = c("{S}PSI", "{S}PSIS", "{S}_PSIS", "{s}.PSIS_study", "{s}_PSIS_study", "{S}.PSIS",
-           "{S}_PSI"),
+           "{S}_PSI", "{S}_IPS", "{S}IPS"),
   hip = c("hip_{side}", "{S}HJC", "{S}_HJC", "{s}_HJC_study"),
-  knee = c("{S}KNE", "{S}_KNE", "knee_{side}", "{s}_knee_study", "{s}_knee"),
-  shoulder = c("{S}SHO", "{S}_SHO", "shoulder_{side}", "{s}_shoulder_study")
+  knee = c("{S}KNE", "{S}_KNE", "knee_{side}", "{s}_knee_study", "{s}_knee", "{S}_FLE",
+           "{S}FLE", "{S}_LE", "{S}LE"),
+  shoulder = c("{S}SHO", "{S}_SHO", "shoulder_{side}", "{s}_shoulder_study", "{S}_SAE",
+               "{S}SAE")
 )
 
 .role_candidates <- function(role, side) {
