@@ -1,0 +1,122 @@
+# Package index
+
+## Reading data
+
+Read gait data from motion capture, modelling and pose estimation
+
+- [`gait_read()`](https://cttir.github.io/gaitR/reference/gait_read.md)
+  : Read gait data from any supported format
+- [`gait_read_c3d()`](https://cttir.github.io/gaitR/reference/gait_read_c3d.md)
+  : Read a C3D file
+- [`gait_read_vicon_csv()`](https://cttir.github.io/gaitR/reference/gait_read_vicon_csv.md)
+  : Read a 'Vicon Nexus' CSV export
+- [`gait_read_trc()`](https://cttir.github.io/gaitR/reference/gait_read_trc.md)
+  [`gait_read_mot()`](https://cttir.github.io/gaitR/reference/gait_read_trc.md)
+  : Read 'OpenSim' and 'OpenCap' files
+- [`gait_read_keypoints()`](https://cttir.github.io/gaitR/reference/gait_read_keypoints.md)
+  : Read pose estimation keypoints
+- [`gait_keypoints_from_table()`](https://cttir.github.io/gaitR/reference/gait_keypoints_from_table.md)
+  : Build a keypoint trial from a table
+- [`gait_skeleton()`](https://cttir.github.io/gaitR/reference/gait_skeleton.md)
+  : Keypoint skeletons
+- [`gait_register_reader()`](https://cttir.github.io/gaitR/reference/gait_register_reader.md)
+  [`gait_readers()`](https://cttir.github.io/gaitR/reference/gait_register_reader.md)
+  : Register a reader for an additional format
+- [`gait_add_signals()`](https://cttir.github.io/gaitR/reference/gait_add_signals.md)
+  : Add scalar signals to a trial
+
+## Data model
+
+The gait_trial structure and access to its contents
+
+- [`gait_trial()`](https://cttir.github.io/gaitR/reference/gait_trial.md)
+  : Create a gait trial
+- [`validate_gait_trial()`](https://cttir.github.io/gaitR/reference/validate_gait_trial.md)
+  : Check a gait trial
+- [`gait_n_frames()`](https://cttir.github.io/gaitR/reference/gait_properties.md)
+  [`gait_time()`](https://cttir.github.io/gaitR/reference/gait_properties.md)
+  [`gait_point_names()`](https://cttir.github.io/gaitR/reference/gait_properties.md)
+  : Basic properties of a gait trial
+- [`gait_point()`](https://cttir.github.io/gaitR/reference/gait_point.md)
+  [`gait_points_long()`](https://cttir.github.io/gaitR/reference/gait_point.md)
+  : Extract point trajectories
+- [`gait_set_point()`](https://cttir.github.io/gaitR/reference/gait_set_point.md)
+  : Add or replace points in a trial
+- [`gait_window()`](https://cttir.github.io/gaitR/reference/gait_window.md)
+  : Keep a time window of a trial
+- [`gait_history()`](https://cttir.github.io/gaitR/reference/gait_history.md)
+  : Processing history of a trial
+
+## Processing
+
+Gap filling, filtering, walking direction and passes
+
+- [`gait_fill_gaps()`](https://cttir.github.io/gaitR/reference/gait_fill_gaps.md)
+  : Fill gaps in point trajectories
+- [`gait_filter()`](https://cttir.github.io/gaitR/reference/gait_filter.md)
+  : Low-pass filter trajectories without phase shift
+- [`gait_residual_cutoff()`](https://cttir.github.io/gaitR/reference/gait_residual_cutoff.md)
+  : Choose a filter cut-off by residual analysis
+- [`gait_axes()`](https://cttir.github.io/gaitR/reference/gait_axes.md)
+  : Laboratory axes of a trial
+- [`gait_passes()`](https://cttir.github.io/gaitR/reference/gait_passes.md)
+  : Detect straight walking passes
+- [`gait_find_marker()`](https://cttir.github.io/gaitR/reference/gait_find_marker.md)
+  : Find the point used for an anatomical role
+
+## Events and cycles
+
+- [`gait_detect_events()`](https://cttir.github.io/gaitR/reference/gait_detect_events.md)
+  : Detect gait events from kinematics
+- [`gait_cycles()`](https://cttir.github.io/gaitR/reference/gait_cycles.md)
+  : Segment gait cycles
+- [`gait_normalise()`](https://cttir.github.io/gaitR/reference/gait_normalise.md)
+  : Time-normalise variables over gait cycles
+
+## Parameters
+
+- [`gait_spatiotemporal()`](https://cttir.github.io/gaitR/reference/gait_spatiotemporal.md)
+  : Spatiotemporal gait parameters
+- [`gait_spatiotemporal_summary()`](https://cttir.github.io/gaitR/reference/gait_spatiotemporal_summary.md)
+  : Summarise spatiotemporal parameters
+- [`gait_angle_2d()`](https://cttir.github.io/gaitR/reference/gait_angle_2d.md)
+  [`gait_foot_progression()`](https://cttir.github.io/gaitR/reference/gait_angle_2d.md)
+  : Projected joint angles and foot progression
+
+## Graphics
+
+- [`plot_gait_curves()`](https://cttir.github.io/gaitR/reference/plot_gait_curves.md)
+  : Plot variables over the gait cycle
+- [`plot_gait_events()`](https://cttir.github.io/gaitR/reference/plot_gait_events.md)
+  : Plot trajectories with gait events
+- [`plot_spatiotemporal()`](https://cttir.github.io/gaitR/reference/plot_spatiotemporal.md)
+  : Plot spatiotemporal parameters
+- [`plot_stick()`](https://cttir.github.io/gaitR/reference/plot_stick.md)
+  : Plot a stick figure
+- [`gait_colours()`](https://cttir.github.io/gaitR/reference/gait_colours.md)
+  [`theme_gait()`](https://cttir.github.io/gaitR/reference/gait_colours.md)
+  : Colours and theme for gait graphics
+
+## Simulation
+
+- [`gait_simulate()`](https://cttir.github.io/gaitR/reference/gait_simulate.md)
+  : Simulate a gait trial with known ground truth
+- [`gait_to_image()`](https://cttir.github.io/gaitR/reference/gait_to_image.md)
+  : Project a 3D trial into a video image
+
+## Sharing and Python
+
+- [`gait_deidentify()`](https://cttir.github.io/gaitR/reference/gait_deidentify.md)
+  : Remove personal identifiers from a trial
+- [`gait_write_c3d()`](https://cttir.github.io/gaitR/reference/gait_write_c3d.md)
+  : Write a gait trial to a C3D file
+- [`gait_to_python()`](https://cttir.github.io/gaitR/reference/gait_to_python.md)
+  [`gait_from_python()`](https://cttir.github.io/gaitR/reference/gait_to_python.md)
+  : Exchange gait trials with Python
+
+## Package
+
+- [`gaitR`](https://cttir.github.io/gaitR/reference/gaitR-package.md)
+  [`gaitR-package`](https://cttir.github.io/gaitR/reference/gaitR-package.md)
+  : gaitR: Clinical Gait Analysis from Motion Capture, Markerless and
+  Other Systems

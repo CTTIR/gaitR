@@ -1,0 +1,54 @@
+# Time-normalise variables over gait cycles
+
+Resamples variables to `n` points from 0 to 100 % of each valid gait
+cycle. Points with a side prefix or suffix (`LHipAngles`,
+`hip_flexion_r`, `knee_left`) are normalised over cycles of their own
+side; other variables over the cycles of both sides.
+
+## Usage
+
+``` r
+gait_normalise(x, variables = NULL, n = 101L, include_invalid = FALSE)
+```
+
+## Arguments
+
+- x:
+
+  A `gait_trial` with cycles (see
+  [`gait_cycles()`](https://cttir.github.io/gaitR/reference/gait_cycles.md)).
+
+- variables:
+
+  Names of points or signals. By default all points of type angle,
+  moment, power and force, and all signals.
+
+- n:
+
+  Number of samples per cycle (101 gives 1 % steps).
+
+- include_invalid:
+
+  Also normalise cycles flagged as invalid.
+
+## Value
+
+A tibble with columns `variable`, `component` (`x`, `y`, `z` or `value`
+for signals), `side`, `cycle`, `percent` and `value`.
+
+## Examples
+
+``` r
+tr <- gait_cycles(gait_detect_events(gait_simulate(n_strides = 5)))
+nd <- gait_normalise(tr)
+head(nd)
+#> # A tibble: 6 × 6
+#>   variable   component side  cycle percent value
+#>   <chr>      <chr>     <chr> <int>   <dbl> <dbl>
+#> 1 LHipAngles x         left      1       0  33.6
+#> 2 LHipAngles x         left      1       1  34.1
+#> 3 LHipAngles x         left      1       2  34.6
+#> 4 LHipAngles x         left      1       3  34.9
+#> 5 LHipAngles x         left      1       4  35.1
+#> 6 LHipAngles x         left      1       5  35.3
+```
