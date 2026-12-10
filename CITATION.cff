@@ -4,6 +4,8 @@ type: software
 title: 'gaitR: Clinical Gait Analysis from Motion Capture, Markerless and Other Systems'
 version: 0.1.0
 authors:
+- family-names: Kasselmann
+  given-names: Nils
 - family-names: Heller
   given-names: R.
   affiliation: "Ulm University"
