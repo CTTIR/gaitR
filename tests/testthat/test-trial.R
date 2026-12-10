@@ -75,6 +75,39 @@ test_that("off-record annotations can be retained or explicitly rejected", {
   expect_error(validate_gait_trial(tr), "finite times")
 })
 
+test_that("event-frame validation accepts nearest samples at half-frame ties", {
+  # 1.5 s is exactly halfway between frames 3 and 4 on this shifted clock.
+  tr <- gait_trial(rate = 10, signals = matrix(1, 10, 1), start_time = 1.25,
+    events = data.frame(side = "left", type = "foot_strike", time = 1.5))
+  for (frame in c(3L, 4L)) {
+    tr$events$frame <- frame
+    expect_silent(validate_gait_trial(tr))
+  }
+  for (frame in c(2L, 5L, 3.25, Inf)) {
+    tr$events$frame <- frame
+    expect_error(validate_gait_trial(tr), "Event frames")
+  }
+  tr$events$frame <- 3L
+  tr$events$time <- 1.5 + .Machine$double.eps
+  expect_silent(validate_gait_trial(tr))
+  tr$events$time <- 1.5 + 1e-6
+  expect_error(validate_gait_trial(tr), "Event frames")
+  tr$events$frame <- 4L
+  expect_silent(validate_gait_trial(tr))
+})
+
+test_that("constructor checks event frames before integer coercion", {
+  trial <- function(frame) gait_trial(rate = 10, signals = matrix(1, 10, 1),
+    events = data.frame(side = "left", type = "foot_strike", time = 0.25, frame = frame))
+  for (frame in list(3.25, Inf, 2^31, "4")) {
+    expect_error(trial(frame), "numeric whole-number")
+  }
+  for (frame in list(NA, NA_real_, NA_integer_)) {
+    expect_identical(trial(frame)$events$frame, NA_integer_)
+  }
+  expect_identical(trial(4)$events$frame, 4L)
+})
+
 test_that("spatial units are canonical before metric analysis", {
   pts <- array(1.5, c(10, 3, 3), dimnames = list(NULL, c("heel", "centre", "angle"), c("x", "y", "z")))
   tr <- gait_trial(pts, rate = 100, point_type = c("marker", "virtual", "angle"),

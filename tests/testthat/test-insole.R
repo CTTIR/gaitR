@@ -7,6 +7,11 @@ insole_copy <- function() {
   p
 }
 
+insole_reference <- function(path) {
+  text <- rawToChar(readBin(path, "raw", n = file.info(path)$size))
+  utils::read.delim(text = text, sep = ";", check.names = FALSE)
+}
+
 test_that("released insole samples keep exact raw values and nominal clock", {
   left <- gait_read_insole_gaitrite(insole_fixture(), "left")
   right <- gait_read_insole_gaitrite(insole_fixture(), "right")
@@ -46,6 +51,21 @@ test_that("reference clocks stay separate and source foot coding is preserved", 
   expect_false(any(c("Time", "backup_date", "Pt_id", "PT_Code") %in% names(info$reference_contacts)))
   expect_equal(x$provenance$source, "L.csv")
   expect_false(grepl(insole_fixture(), jsonlite::toJSON(x$meta, auto_unbox = TRUE), fixed = TRUE))
+})
+
+test_that("quoted control bytes do not truncate walkway contact records", {
+  p <- insole_copy()
+  reference <- paste0(
+    'Event;Foot;FirstContact;FootFlat;LastContact;PressureData\r\n',
+    '1;0;1.25;1.5;2;"before\032after"\r\n',
+    '2;1;2.25;2.5;3;"plain"\r\n',
+    '3;0;3.25;3.5;4;"last"\r\n')
+  writeBin(charToRaw(reference), file.path(p, "gaitrite_test.csv"))
+  expect_no_warning(x <- gait_read_insole_gaitrite(p))
+  contacts <- x$meta$insole_gaitrite$reference_contacts
+  expect_equal(contacts$event, 1:3)
+  expect_equal(contacts$side, c("left", "right", "left"))
+  expect_equal(contacts$LastContact, c(2, 3, 4))
 })
 
 test_that("standing clips can lack reference metadata and explicit rate is identified", {
@@ -88,7 +108,7 @@ test_that("insole schema, side, rate and malformed samples fail explicitly", {
 
 test_that("reference side and contact ordering cannot be silently misread", {
   p <- insole_copy(); f <- file.path(p, "gaitrite_test.csv")
-  d <- utils::read.delim(f, sep = ";", check.names = FALSE)
+  d <- insole_reference(f)
   d$Foot[1] <- 2
   utils::write.table(d, f, sep = ";", row.names = FALSE)
   expect_error(gait_read_insole_gaitrite(p), "Foot = 0")
@@ -113,7 +133,7 @@ test_that("auxiliary JSON is an object and its verbatim-retention boundary is ex
   jsonlite::write_json(list(operator_note = "PRIVATE-SYNC-NOTE", source_path = "/private/source"),
     f, auto_unbox = TRUE)
   ref <- file.path(p, "gaitrite_test.csv")
-  d <- utils::read.delim(ref, sep = ";", check.names = FALSE)
+  d <- insole_reference(ref)
   d$Name <- "PRIVATE-REFERENCE-PERSON"
   utils::write.table(d, ref, sep = ";", row.names = FALSE)
   x <- gait_read_insole_gaitrite(p)

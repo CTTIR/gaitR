@@ -15,6 +15,7 @@
 #' JavaScript dependencies come from the installed packages and are included
 #' by `htmlwidgets::saveWidget()`, without a network service. A static poster
 #' and event table remain usable when JavaScript or WebGL is unavailable.
+#' The poster is written directly as SVG and needs no system graphics device.
 #' Playback starts only after the user activates the viewer. The browser
 #' receives only the selected scene, curves, events and display settings,
 #' not the trial's free-text metadata or source path.
@@ -229,18 +230,117 @@ render_gait_widget <- function(expr, env = parent.frame(), quoted = FALSE) {
            "marker opacity follows confidence, unknown confidence is faded. No new threshold is applied.") else ""))
 }
 
+# Serialize the already prepared scene without opening a graphics device.
+# This keeps the static fallback available on headless systems without Cairo
+# or XQuartz and uses the same measured geometry and perspective as the plots.
+.widget_poster_svg <- function(scene, i) {
+  n <- length(scene$times)
+  p <- length(scene$names)
+  points <- array(scene$positions, c(3L, p, n))
+  centre <- matrix(scene$centres, ncol = 3L, byrow = TRUE)
+  centre <- if (scene$options$follow) centre[i, ] else colMeans(centre)
+  centre[3L] <- 0
+  camera <- .camera(-30, 12, 4000)
+  shapes <- list()
+  add <- function(kind, xyz, colour, width = 1, opacity = 1, fit = TRUE,
+                  fill = "none", arrow = FALSE, radius = 4) {
+    xyz <- matrix(xyz, ncol = 3L)
+    if (!all(is.finite(xyz))) return(invisible(NULL))
+    xy <- .project(sweep(xyz, 2L, centre, "-"), camera)[, 1:2, drop = FALSE]
+    if (!all(is.finite(xy))) return(invisible(NULL))
+    shapes[[length(shapes) + 1L]] <<- list(kind = kind, xy = xy, colour = colour,
+      width = width, opacity = opacity, fit = fit, fill = fill, arrow = arrow, radius = radius)
+  }
+  point <- function(frame, marker) points[, marker, frame]
+  # Floor grid and plates may extend outside the fitted body view.
+  for (f in seq(-1250, 1250, by = 250))
+    add("line", rbind(centre + c(f, -750, 0), centre + c(f, 750, 0)),
+        "#E3E1DD", fit = FALSE)
+  for (l in seq(-750, 750, by = 250))
+    add("line", rbind(centre + c(-1250, l, 0), centre + c(1250, l, 0)),
+        "#E3E1DD", fit = FALSE)
+  for (plate in scene$plates)
+    add("polygon", t(plate$corners), "#BDB8B0", fit = FALSE, fill = "#F1EFEB")
+  for (segment in scene$segments) {
+    a <- point(i, segment$from + 1L); b <- point(i, segment$to + 1L)
+    a[3L] <- b[3L] <- 0
+    add("line", rbind(a, b), "#5D5852", width = 8, opacity = 0.08, fit = FALSE)
+  }
+  breaks <- matrix(scene$breaks, nrow = n, byrow = TRUE)
+  first <- which(scene$times >= scene$times[i] - scene$options$trail)[1L]
+  if (scene$options$trail > 0 && first < i) {
+    for (side in c("left", "right")) {
+      marker <- scene$heels[[side]] + 1L
+      if (is.na(marker) || marker < 1L) next
+      for (j in seq.int(first + 1L, i)) {
+        if (breaks[j, marker]) next
+        a <- point(j - 1L, marker); b <- point(j, marker)
+        a[3L] <- b[3L] <- 0
+        add("line", rbind(a, b), scene$colours[[side]], width = 2, opacity = 0.35)
+      }
+    }
+  }
+  for (polygon in scene$polygons)
+    add("polygon", t(points[, polygon$vertices + 1L, i, drop = FALSE][, , 1L]),
+        scene$colours[[polygon$side]], opacity = polygon$alpha,
+        fill = scene$colours[[polygon$side]])
+  for (segment in scene$segments)
+    add("line", rbind(point(i, segment$from + 1L), point(i, segment$to + 1L)),
+        scene$colours[[segment$side]], width = if (segment$side == "centre") 4 else 6)
+  for (j in seq_len(p)) {
+    if (scene$hidden[j] && j != scene$head + 1L) next
+    confidence <- if (is.null(scene$confidence)) 1 else scene$confidence[(i - 1L) * p + j]
+    opacity <- if (is.finite(confidence)) 0.2 + 0.8 * confidence else 0.45
+    add("circle", matrix(point(i, j), nrow = 1L), scene$colours[[scene$sides[j]]],
+        width = 1.5, fill = "white", opacity = opacity,
+        radius = if (j == scene$head + 1L) 17 else 4)
+  }
+  for (plate in scene$plates) {
+    index <- (i - 1L) * 3L + seq_len(3L)
+    a <- plate$cop[index]
+    b <- a + plate$force[index] * scene$options$force_scale
+    add("line", rbind(a, b), "#343C40", width = 3, arrow = TRUE)
+    add("circle", matrix(a, nrow = 1L), "#343C40", fill = "white", radius = 4)
+  }
+  bounds <- do.call(rbind, lapply(Filter(function(s) s$fit, shapes), `[[`, "xy"))
+  if (is.null(bounds)) {
+    body <- '<text x="400" y="220" text-anchor="middle">No complete pose at this sample.</text>'
+  } else {
+    xr <- range(bounds[, 1L]); yr <- range(bounds[, 2L])
+    scale <- min(740 / max(diff(xr), 1), 350 / max(diff(yr), 1))
+    number <- function(z) formatC(z, format = "f", digits = 2, decimal.mark = ".")
+    body <- paste(vapply(shapes, function(shape) {
+      xy <- cbind(400 + (shape$xy[, 1L] - mean(xr)) * scale,
+                  220 - (shape$xy[, 2L] - mean(yr)) * scale)
+      style <- paste0(' stroke="', shape$colour, '" stroke-width="', number(shape$width),
+        '" opacity="', number(shape$opacity), '" fill="', shape$fill, '"')
+      if (shape$kind == "circle") return(paste0('<circle cx="', number(xy[1L, 1L]),
+        '" cy="', number(xy[1L, 2L]), '" r="', number(shape$radius), '"', style, '/>'))
+      coords <- paste(paste(number(xy[, 1L]), number(xy[, 2L]), sep = ","), collapse = " ")
+      paste0(if (shape$kind == "polygon") '<polygon' else '<polyline',
+        ' points="', coords, '"', style, ' stroke-linecap="round" stroke-linejoin="round"',
+        if (shape$arrow) ' marker-end="url(#force-arrow)"' else '', '/>')
+    }, character(1)), collapse = "\n")
+  }
+  paste0('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img">',
+    '<title>Static gait pose</title><desc>Measured markers and supplied joint centres. ',
+    'Left is terracotta, right blue; missing segments are omitted.</desc>',
+    '<defs><marker id="force-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" ',
+    'orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#343C40"/></marker></defs>',
+    '<rect width="800" height="450" fill="white"/>', body,
+      '<g font-family="sans-serif" font-size="13"><text x="24" y="430" fill="',
+    scene$colours$left, '">Left</text><text x="80" y="430" fill="', scene$colours$right,
+    '">Right</text><text x="148" y="430" fill="#343C40">Forces: ',
+    formatC(scene$options$force_scale, format = "fg", digits = 4, decimal.mark = "."),
+    ' mm/N</text></g></svg>')
+}
+
 .widget_fallback <- function(x, scene) {
-  i <- which.min(abs(scene$times - stats::median(scene$times)))
-  filename <- tempfile(fileext = ".svg")
-  on.exit(unlink(filename), add = TRUE)
-  grDevices::svg(filename, width = 8, height = 4.5, bg = "white")
-  device <- grDevices::dev.cur()
-  on.exit(if (device %in% grDevices::dev.list()) grDevices::dev.off(device), add = TRUE)
-  print(plot_skeleton_3d(x, time = scene$times[i], forces = TRUE,
-                        force_scale = scene$options$force_scale, trail = scene$options$trail,
-                        follow = scene$options$follow))
-  grDevices::dev.off(device)
-  svg <- paste(readLines(filename, warn = FALSE), collapse = "\n")
+  observed <- apply(is.finite(array(scene$positions,
+    c(3L, length(scene$names), length(scene$times)))), 3L, sum)
+  best <- which(observed == max(observed))
+  i <- best[which.min(abs(scene$times[best] - stats::median(scene$times)))]
+  svg <- .widget_poster_svg(scene, i)
   # Embed as an image to isolate SVG IDs across multiple viewers in one article.
   uri <- paste0("data:image/svg+xml;base64,", jsonlite::base64_enc(charToRaw(svg)))
   rows <- lapply(scene$events, function(e) htmltools::tags$tr(

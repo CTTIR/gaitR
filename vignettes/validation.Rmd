@@ -17,6 +17,7 @@ resource_files:
   - stress-followup.csv
   - treadmill-override.csv
   - kuopio-repair.csv
+  - velocity-followup.csv
 ---
 
 <!-- cttir-vignette-logo: start -->
@@ -104,6 +105,17 @@ and event type. The assignment maximises the number of matches, then minimises
 total absolute timing error. A detection cannot satisfy two annotations.
 Duplicate references are retained and counted; they are not silently removed.
 Reference events within 0.1 s of the recording edges are excluded.
+
+The tables below include a complete replay of the velocity detector after
+repairing threshold interpolation and excluding candidates inside observed
+heel-marker gaps. All 10,512 analysed recording identities were checked,
+including tuning and supplementary-reference comparisons; their input
+checksums matched the original run. Event times changed in 25 Bertaux and
+14 Fukuchi recordings, with unchanged event totals. Those recordings were
+rematched independently against each frozen reference source. The other seven
+datasets and the Zeni/O'Connor outputs were unchanged, and the original
+Schreiber tuning/held-out split was preserved.
+[Download the correction accounting](velocity-followup.csv).
 
 Bias is detected minus reference time: a negative value means early detection.
 Mean absolute error (MAE) and the original "within 20 ms" percentage describe
@@ -428,8 +440,10 @@ visible in the results.
 ## Readability and processing robustness
 
 Timing agreement does not establish that every recording supports every
-operation. The separate, preserved stress run reads every locally available C3D in ten
-datasets, including 1,153 Kuopio recordings extracted from the `m1_17` archive.
+operation. The separate, preserved stress run reads the selected local C3D
+inventory: 12,616 files across ten datasets, including 1,153 C3D files from the first 17 participants of the
+[Kuopio dataset](https://zenodo.org/records/10559504), extracted from the local
+`m1_17` archive. The other 34 participants are outside this stress sample.
 It also attempts filtering, event detection, cycles, force plates and static
 3D plotting. The TRC/MOT reader and GPS workbook have their own protocols;
 they do not enter this C3D denominator.
@@ -455,7 +469,7 @@ whose outputs need inspection, not automatically proven software defects.
 The original stress receipt exposed unrecognised Kuopio rigid-cluster marker
 names and unhelpful errors for recordings whose marker coordinates were all
 missing. After adding explicitly scoped marker roles and clear geometry
-checks, all 1,153 available Kuopio recordings and fourteen individually
+checks, all 1,153 Kuopio recordings in that archive and fourteen individually
 reviewed failures from the other datasets were processed again.
 
 ```{r stress-followup, echo=FALSE}

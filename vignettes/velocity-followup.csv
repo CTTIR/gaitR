@@ -1,0 +1,10 @@
+"dataset","trials","candidates","unbracketed_candidates","candidates_inside_heel_gap","affected_trials","old_events","new_events"
+"bertaux2022",4696,36371,24,2,25,72555,72555
+"fukuchi2018",1969,26870,50,0,14,53318,53318
+"gaitrecvr2024",821,5411,0,0,0,10739,10739
+"samala2024",85,542,0,0,0,1067,1067
+"schreiber2019",1143,2346,0,0,0,5714,5714
+"vancriekinge2023",601,3499,0,0,0,6939,6939
+"vanderzee2022",298,32319,0,0,0,64673,64673
+"vielemeyer2026",755,2203,0,0,0,4565,4565
+"viglialoro2025",144,1072,0,0,0,2119,2119

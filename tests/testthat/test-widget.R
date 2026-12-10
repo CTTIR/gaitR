@@ -107,10 +107,33 @@ test_that("reported point confidence is retained without inventing a threshold",
   expect_true(all(is.finite(pos[, match("LHEE", scene$names), 1])))
 })
 
+test_that("static posters need no Cairo device and preserve shared geometry", {
+  testthat::local_mocked_bindings(
+    svg = function(...) stop("SVG graphics device unavailable"),
+    dev.off = function(...) stop("No graphics device may be closed"),
+    .package = "grDevices")
+  before <- grDevices::dev.list()
+  scene <- .widget_scene(gait_simulate(n_strides = 2, seed = 1))
+  expect_no_warning(svg <- .widget_poster_svg(scene, 50L))
+  expect_match(svg, 'viewBox="0 0 800 450"')
+  expect_match(svg, "<polyline")
+  expect_match(svg, "<polygon")
+  expect_false(grepl("NaN|Inf", svg))
+  expect_identical(grDevices::dev.list(), before)
+  plates <- .widget_scene(vancriekinge_trials$healthy_1, from = 3.3, to = 3.5)
+  svg <- .widget_poster_svg(plates, which.min(abs(plates$times - 3.4)))
+  expect_match(svg, 'marker-end="url\\(#force-arrow\\)"')
+  expect_match(svg, "0.8 mm/N", fixed = TRUE)
+})
+
 test_that("standalone widgets contain an accessible static fallback", {
   skip_if_not_installed("htmlwidgets")
   skip_if_not_installed("htmltools")
   skip_if_not_installed("plotly")
+  testthat::local_mocked_bindings(
+    svg = function(...) stop("SVG graphics device unavailable"),
+    dev.off = function(...) stop("No graphics device may be closed"),
+    .package = "grDevices")
   tr <- gait_simulate(n_strides = 2, seed = 1)
   w <- gait_widget(tr, from = 0.5, to = 1.5)
   expect_s3_class(w, "htmlwidget")

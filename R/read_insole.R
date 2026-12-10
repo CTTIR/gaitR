@@ -71,7 +71,11 @@ gait_read_insole_gaitrite <- function(path, side = c("left", "right"), rate = 64
   reference_file <- file.path(path, "gaitrite_test.csv")
   contacts <- NULL
   if (file.exists(reference_file)) {
-    ref <- utils::read.delim(reference_file, sep = ";", check.names = FALSE,
+    # Quoted pressure payloads contain control bytes, including Ctrl-Z, which
+    # is an end-of-file marker in Windows text-mode connections.
+    reference_text <- rawToChar(readBin(reference_file, "raw",
+                                        n = file.info(reference_file)$size))
+    ref <- utils::read.delim(text = reference_text, sep = ";", check.names = FALSE,
       stringsAsFactors = FALSE, colClasses = "character", quote = "\"", comment.char = "",
       na.strings = c("", "NA", "NaN", "nan"))
     fields <- c("Event", "Foot", "FirstContact", "FootFlat", "LastContact")

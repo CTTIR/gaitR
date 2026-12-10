@@ -35,7 +35,8 @@
 #' @param events Optional data frame of gait events with columns `side`
 #'   (`"left"`, `"right"` or `"none"`), `type` (for example `"foot_strike"`,
 #'   `"foot_off"`) and `time` (seconds, on the same clock as `start_time`:
-#'   an event at the first frame has `time = start_time`).
+#'   an event at the first frame has `time = start_time`). An optional `frame`
+#'   column contains numeric whole-number nearest-sample indices or `NA`.
 #' @param space `"lab"` for 3D laboratory coordinates or `"image"` for 2D image
 #'   coordinates.
 #' @param vertical Name of the vertical axis (`"x"`, `"y"` or `"z"`), or `NA` to
@@ -180,7 +181,8 @@ gait_trial <- function(points = NULL, rate, point_type = "marker",
 #' @param event_bounds Whether to retain annotations outside the acquired
 #'   recording (`"allow"`, the default for readers of cropped C3D trials), or
 #'   reject them (`"error"`). Event times must always be finite and any supplied
-#'   frame indices must agree with the trial clock.
+#'   frame indices must identify a nearest sample on the trial clock. At an
+#'   exact half-frame tie, either adjacent sample is accepted.
 #' @return `x`, invisibly.
 #' @export
 validate_gait_trial <- function(x, event_bounds = c("allow", "error")) {
@@ -263,7 +265,14 @@ validate_gait_trial <- function(x, event_bounds = c("allow", "error")) {
       anyNA(ev$type) || any(!nzchar(ev$type)) || anyNA(ev$source)) {
     cli::cli_abort("Events need valid sides, event types, sources and finite times.")
   }
-  if (any(!is.na(ev$frame) & (ev$frame != .time_to_frame(x, ev$time)))) {
+  frame_position <- (ev$time - x$start_time) * x$rate + 1
+  frame_tolerance <- 64 * .Machine$double.eps * pmax(1, abs(frame_position))
+  # Either adjacent sample is a nearest frame at an exact half-frame tie.
+  # Requiring one rounded result makes validity depend on floating-point
+  # evaluation and on whether rounding precedes the one-based offset.
+  if (!is.numeric(ev$frame) || any(!is.na(ev$frame) &
+      (!is.finite(ev$frame) | !is.finite(frame_position) | ev$frame != round(ev$frame) |
+       abs(ev$frame - frame_position) > 0.5 + frame_tolerance))) {
     cli::cli_abort("Event frames must agree with event times and the trial clock.")
   }
   if (event_bounds == "error" && nrow(ev) && (d[1] == 0L ||
@@ -538,11 +547,20 @@ gait_history <- function(x) {
   if (!all(need %in% names(events))) {
     cli::cli_abort("{.arg events} needs columns {.field {need}}.")
   }
+  frame <- rep(NA_integer_, nrow(events))
+  if ("frame" %in% names(events) && !all(is.na(events$frame))) {
+    value <- events$frame
+    if (!is.numeric(value) || any(!is.na(value) &
+        (!is.finite(value) | value != round(value) | abs(value) > .Machine$integer.max))) {
+      cli::cli_abort("Event frames must be numeric whole-number indices representable as integers, or {.val NA}.")
+    }
+    frame <- as.integer(value)
+  }
   out <- tibble::tibble(
     side = .norm_side(events$side),
     type = as.character(events$type),
     time = as.numeric(events$time),
-    frame = if ("frame" %in% names(events)) as.integer(events$frame) else NA_integer_,
+    frame = frame,
     source = if ("source" %in% names(events)) as.character(events$source) else "user",
     method = if ("method" %in% names(events)) as.character(events$method) else NA_character_
   )

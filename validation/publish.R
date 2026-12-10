@@ -66,12 +66,18 @@ velocity_context <- file.path(out, "velocity_followup_context.json")
 if (file.exists(velocity_context)) {
   velocity_summary <- utils::read.csv(file.path(out, "velocity_followup_summary.csv"))
   velocity_manifest <- read_manifest(file.path(out, "velocity_followup_manifest.json"))
+  velocity_trials <- utils::read.csv(file.path(out, "velocity_followup_trials.csv"))
+  inventory <- utils::read.csv(file.path(out, "input_inventory.csv"))
+  idx <- match(velocity_trials$trial_id, inventory$trial_id)
+  if (anyNA(idx) || any(velocity_trials$source_sha256 != inventory$sha256[idx]))
+    stop("Velocity replay inputs must match the frozen benchmark checksums.")
   if (!identical(velocity_manifest$sampling_limit, "none"))
     stop("A partial velocity follow-up cannot replace the complete benchmark.")
   utils::write.csv(velocity_summary, file.path("vignettes", "velocity-followup.csv"), row.names = FALSE)
   provenance$velocity_revision <- list(context = jsonlite::read_json(velocity_context),
     manifest = velocity_manifest,
     summary = velocity_summary,
+    input_checksums_verified = nrow(velocity_trials),
     legacy_manifest_note = "Per-dataset manifests identify the original run. Velocity event tables were subsequently revised under this separate manifest; other methods and reference annotations were retained.")
 }
 accounting <- file.path(out, "accounting_summary.csv")
@@ -111,6 +117,8 @@ if (nzchar(stress_dir)) {
     reporting_recipe_sha256 = digest::digest(file = "validation/stress_summary.R", algo = "sha256"))
   incident <- file.path(stress_dir, "execution-reconciliation.json")
   if (file.exists(incident)) provenance$stress$execution <- jsonlite::read_json(incident)
+  scope <- file.path(stress_dir, "stress_scope.json")
+  if (file.exists(scope)) provenance$stress$input_scope <- jsonlite::read_json(scope)
 }
 followup_dir <- Sys.getenv("GAITR_FOLLOWUP_OUTPUT", "")
 if (nzchar(followup_dir)) {

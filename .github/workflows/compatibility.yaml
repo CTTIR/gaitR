@@ -28,6 +28,10 @@ jobs:
         with:
           r-version: ${{ matrix.r }}
           use-public-rspm: false
+      - name: Install system dependencies for test infrastructure
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libuv1-dev pkg-config
       - name: Install hard dependencies and test infrastructure
         shell: Rscript {0}
         run: |
@@ -38,14 +42,22 @@ jobs:
           packages <- setdiff(packages, c('R', rownames(installed.packages(priority = c('base', 'recommended')))))
           minimum <- getRversion() < '4.2.0'
           if (minimum) packages <- setdiff(packages, 'ggplot2')
-          install.packages(unique(c(packages, 'testthat', 'withr')), dependencies = NA, Ncpus = 1)
+          required <- unique(c(packages, 'testthat', 'withr'))
+          install.packages(required, dependencies = NA, Ncpus = 1)
           if (minimum) {
             # Exercise the declared minimum graphics API as well as minimum R.
             install.packages('remotes')
             remotes::install_version('ggplot2', version = '3.4.0', dependencies = NA,
               upgrade = 'never')
           }
-          install.packages('.', repos = NULL, type = 'source')
+          required <- unique(c(required, 'ggplot2'))
+          unavailable <- required[!vapply(required, requireNamespace, logical(1), quietly = TRUE)]
+          if (length(unavailable))
+            stop('Dependency installation failed: ', paste(unavailable, collapse = ', '))
+          if (minimum) stopifnot(packageVersion('ggplot2') == '3.4.0')
+          status <- system2(file.path(R.home('bin'), 'R'), c('CMD', 'INSTALL', '--no-multiarch', '.'))
+          if (status != 0L) stop('Package installation failed with exit status ', status)
+          stopifnot(requireNamespace('gaitR', quietly = TRUE))
       - name: Verify the core and useful missing-dependency errors
         shell: Rscript {0}
         run: |

@@ -59,14 +59,18 @@ run_one <- function(id) {
     updates <- list()
     if (changed) for (nm in names(reference_blocks[[id]])) {
       d <- reference_blocks[[id]][[nm]]
-      ref <- data.frame(side = d$side, type = d$type, time = d$ref_time)
-      # Confirm that the legacy computation reproduces the saved assignments.
-      prior <- match_events(ref, a)$matched
-      if (!isTRUE(all.equal(prior$detected_time, d$detected_time, tolerance = 1e-10)))
-        stop("Legacy reconstruction differs from its saved matched events: ", id, " / ", nm)
-      matched <- match_events(ref, b)$matched
-      cols <- intersect(names(matched), names(d))
-      d[cols] <- matched[cols]
+      # Some tables contain both file annotations and independent plate contacts.
+      # A detection may be assessed once in each independent reference stratum.
+      for (idx in split(seq_len(nrow(d)), d$reference)) {
+        ref <- data.frame(side = d$side[idx], type = d$type[idx], time = d$ref_time[idx])
+        prior <- match_events(ref, a)$matched
+        if (!isTRUE(all.equal(prior$detected_time, d$detected_time[idx], tolerance = 1e-10)))
+          stop("Legacy reconstruction differs from its saved matched events: ", id, " / ", nm,
+               " / ", d$reference[idx[1]])
+        matched <- match_events(ref, b)$matched
+        cols <- intersect(names(matched), names(d))
+        d[idx, cols] <- matched[cols]
+      }
       updates[[nm]] <- d
     }
     list(audit = data.frame(trial_id = id, dataset = sub("/.*", "", id),
@@ -81,6 +85,10 @@ run_one <- function(id) {
 results <- validation_lapply(ids, run_one)
 if (any(vapply(results, inherits, logical(1), "try-error"))) stop("A comparison worker failed; checkpoints retained.")
 audits <- do.call(rbind, lapply(results, `[[`, "audit"))
+inventory <- utils::read.csv(file.path(baseline, "input_inventory.csv"))
+idx <- match(audits$trial_id, inventory$trial_id)
+if (anyNA(idx) || any(audits$source_sha256 != inventory$sha256[idx]))
+  stop("Input checksums differ from the frozen benchmark inventory.")
 if (length(results) != length(ids)) {
   utils::write.csv(audits, file.path(out, "velocity_followup_smoke.csv"), row.names = FALSE)
   validation_finish()

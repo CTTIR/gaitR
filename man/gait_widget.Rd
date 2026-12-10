@@ -73,6 +73,7 @@ The optional packages 'htmlwidgets', 'htmltools' and 'plotly' are required.
 JavaScript dependencies come from the installed packages and are included
 by \code{htmlwidgets::saveWidget()}, without a network service. A static poster
 and event table remain usable when JavaScript or WebGL is unavailable.
+The poster is written directly as SVG and needs no system graphics device.
 Playback starts only after the user activates the viewer. The browser
 receives only the selected scene, curves, events and display settings,
 not the trial's free-text metadata or source path.

@@ -4,7 +4,8 @@
 * `gait_widget()` adds optional, offline-capable 3D inspection with linked
   curves, event navigation, camera presets, keyboard playback controls,
   static fallback and view/data export. The README uses four equal camera
-  tiles above aligned angle and force traces.
+  tiles above aligned angle and force traces. The static SVG preview does
+  not require Cairo or a display server.
 * Event comparison uses maximum-cardinality one-to-one matching before
   minimising timing error. Duplicate annotations cannot reuse detections;
   reports distinguish missed events from timing accuracy among matches.
@@ -44,6 +45,7 @@
 * The release-specific Insole-GAITRite reader imports one foot's raw scalar
   channels at an explicitly nominal clock. Reference contacts and auxiliary
   synchronization metadata remain separate until clocks are established.
+  Quoted control bytes in reference files no longer truncate contacts on Windows.
 * Aligned waveform comparisons report bias, MAE, RMSE, maximum error,
   correlation and missingness without hidden temporal alignment. Scalar
   symmetry reports fixed left-minus-right conventions and explicit zero or
@@ -57,6 +59,8 @@
   model angles and other non-spatial point units retain their meaning.
 * C3D writing rejects analog sampling rates that are not positive integer
   multiples of the point rate, preventing silent changes to analog duration.
+* Event-frame validation accepts either nearest sample at exact half-frame
+  ties, avoiding platform-dependent rounding failures without changing times.
 * The documented Kuopio marker set has a gated role fallback and measured
   cluster views. Its complete pelvis-cluster centroid tracks progression;
   it is not presented as an anatomical hip centre. Recordings without usable

@@ -172,8 +172,10 @@ Rscript validation/stress.R 10           # seeded subset per dataset
 Rscript validation/stress_summary.R      # classify saved issues and file counts
 ```
 
-Stress coverage includes every registered local C3D dataset and available
-Kuopio C3D files. If Kuopio is still archived, extract only its C3D members to
+Stress coverage describes the selected local C3D inventory across registered datasets and
+[Kuopio C3D files](https://zenodo.org/records/10559504). The reported run
+uses the first 17 participants (1,153 C3D members), not all 51 participants
+of the full dataset. If Kuopio is still archived, extract only its C3D members to
 a separate data directory; the source archive remains unchanged:
 
 ```sh

@@ -56,7 +56,8 @@ EMG) sampled at \code{analog_rate}.}
 \item{events}{Optional data frame of gait events with columns \code{side}
 (\code{"left"}, \code{"right"} or \code{"none"}), \code{type} (for example \code{"foot_strike"},
 \code{"foot_off"}) and \code{time} (seconds, on the same clock as \code{start_time}:
-an event at the first frame has \code{time = start_time}).}
+an event at the first frame has \code{time = start_time}). An optional \code{frame}
+column contains numeric whole-number nearest-sample indices or \code{NA}.}
 
 \item{space}{\code{"lab"} for 3D laboratory coordinates or \code{"image"} for 2D image
 coordinates.}
