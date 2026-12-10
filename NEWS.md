@@ -8,6 +8,11 @@
   are recognised.
 * Event names from different systems (`Foot Strike1`, `Heel Strike`,
   `Initial Contact`, `Toe Off`) are harmonised to `foot_strike` and `foot_off`.
+* C3D labels with several subject prefixes: the prefix of the measured
+  subject is removed, further subjects or props get `S2:`, `S3:` (found on
+  the Van Criekinge et al. 2023 data).
+* Validation on Van Criekinge et al. (2023), Vicon 'Plug-in Gait', 138
+  able-bodied adults and 50 people after stroke, as an independent test.
 * Reading C3D with `engine = "c3dr"` uses the frame rate and residuals stored
   by 'c3dr'.
 

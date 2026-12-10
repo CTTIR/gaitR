@@ -276,9 +276,13 @@ gait_read_c3d <- function(path, engine = c("r", "c3dr", "ezc3d"),
   prefixes <- ifelse(grepl(":", labels), sub(":.*$", "", labels), "")
   person_terms <- unique(c(person_terms, prefixes[nzchar(prefixes)]))
   stripped <- sub("^.*:", "", labels)
-  up <- unique(prefixes[nzchar(prefixes)])
-  if (length(up) > 1L) {
-    stripped <- ifelse(nzchar(prefixes), paste0("S", match(prefixes, up), ":", stripped), stripped)
+  # The most frequent prefix is the measured subject and is removed; labels
+  # of further subjects or props keep a neutral prefix (S2:, S3:, ...).
+  pt <- table(prefixes[nzchar(prefixes)])
+  if (length(pt) > 1L) {
+    up <- names(sort(pt, decreasing = TRUE))
+    num <- match(prefixes, up)
+    stripped <- ifelse(nzchar(prefixes) & num > 1L, paste0("S", num, ":", stripped), stripped)
   }
   stripped <- make.unique(trimws(stripped), sep = "_")
 

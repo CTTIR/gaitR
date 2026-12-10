@@ -34,3 +34,13 @@ test_that("the pure R reader matches c3dr", {
   expect_equal(unname(a$points), unname(b$points), tolerance = 1e-6)
   expect_equal(gait_point_names(a), gait_point_names(b))
 })
+
+test_that("the main subject prefix is removed and others are neutral", {
+  pts <- array(1, dim = c(5, 4, 3),
+               dimnames = list(NULL, c("Jane:LHEE", "Jane:RHEE", "Jane:SACR", "Prop:X"),
+                               c("x", "y", "z")))
+  f <- withr::local_tempfile(fileext = ".c3d")
+  gait_write_c3d(gait_trial(pts, rate = 100), f)
+  back <- suppressMessages(gait_read_c3d(f))
+  expect_equal(gait_point_names(back), c("LHEE", "RHEE", "SACR", "S2:X"))
+})

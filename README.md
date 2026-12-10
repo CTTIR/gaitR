@@ -81,7 +81,10 @@ used as alternative engines for cross-checks: `gait_read_c3d(path, engine = "c3d
   compared. Validated against labelled events of 50 adults at five walking
   speeds (Schreiber and Moissenet 2019): at self-selected speed, foot strike
   bias +4 ms (mean absolute error 10 ms) and foot off bias -11 ms (13 ms) in
-  subjects not used for tuning; see [`validation/README.md`](validation/README.md).
+  subjects not used for tuning. On an independent Vicon Plug-in Gait dataset
+  (Van Criekinge et al. 2023; 138 able-bodied adults, 50 after stroke) foot
+  strike bias was -0.4 ms (MAE 13 ms) and +0.9 ms (27 ms) after stroke; see
+  [`validation/README.md`](validation/README.md).
 * **Cycles:** `gait_cycles()` segments strides and records why a cycle is
   rejected; `gait_normalise()` resamples to 0 to 100 % of the cycle.
 * **Parameters:** `gait_spatiotemporal()` (speed, cadence, stride and step

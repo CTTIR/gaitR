@@ -93,3 +93,57 @@ trials: 1143  subjects: 50
 Results depend on the marker set: the calcaneus and second metatarsal markers
 used here sit differently from 'Plug-in Gait' `HEE` and `TOE`. Further datasets
 (Vicon/Plug-in Gait, clinical populations, markerless) follow.
+
+## Gait events: Van Criekinge et al. (2023), Vicon 'Plug-in Gait'
+
+Van Criekinge T, Saeys W, Truijen S, Vereeck L, Sloot LH, Hallemans A (2023).
+A full-body motion capture gait dataset of 138 able-bodied adults across the
+life span and 50 stroke survivors. *Scientific Data* 10:852.
+<https://doi.org/10.1038/s41597-023-02767-y>. Data: figshare collection
+<https://doi.org/10.6084/m9.figshare.c.6503791> (C3D files CC0).
+
+Vicon Nexus, full-body 'Plug-in Gait' (`HEE`, `TOE`), 100 Hz, overground
+walking at self-selected speed; gait events stored in the files. 601 trials
+of 188 people (138 able-bodied adults aged 21 to 86, 50 people after stroke)
+contained reference events. The procedure was the same as above. **Nothing was
+tuned on these data:** the velocity threshold had been fixed on Schreiber and
+Moissenet (2019) before they were opened, so the table is an independent test.
+
+```sh
+Rscript validation/vancriekinge2023.R
+```
+
+| Method | Event | Group | n | Detected % | Bias ms | SD ms | MAE ms | Within 20 ms % | Extra |
+|---|---|---|---|---|---|---|---|---|---|
+| velocity | foot off | healthy | 2403 | 98.5 | +0.3 | 15.3 | 11.0 | 85.5 | 19 |
+| velocity | foot off | stroke | 1117 | 89.3 | -17.9 | 29.3 | 27.2 | 45.0 | 11 |
+| zeni | foot off | healthy | 2403 | 98.5 | +0.3 | 15.3 | 11.0 | 85.5 | 20 |
+| zeni | foot off | stroke | 1117 | 89.5 | -17.9 | 29.3 | 27.2 | 45.0 | 42 |
+| oconnor | foot off | healthy | 2403 | 99.2 | -12.2 | 16.9 | 17.2 | 63.3 | 759 |
+| oconnor | foot off | stroke | 1117 | 89.7 | -27.7 | 31.3 | 33.3 | 35.8 | 138 |
+| velocity | foot strike | healthy | 2422 | 97.6 | -0.4 | 19.9 | 13.3 | 80.4 | 19 |
+| velocity | foot strike | stroke | 1111 | 91.8 | +0.9 | 38.7 | 27.4 | 52.5 | 11 |
+| zeni | foot strike | healthy | 2422 | 97.5 | -45.4 | 19.9 | 46.2 | 5.8 | 20 |
+| zeni | foot strike | stroke | 1111 | 87.5 | -51.9 | 38.5 | 54.7 | 15.1 | 42 |
+| oconnor | foot strike | healthy | 2422 | 95.4 | +0.4 | 18.9 | 12.8 | 81.8 | 759 |
+| oconnor | foot strike | stroke | 1111 | 53.2 | -35.6 | 39.3 | 40.6 | 37.2 | 138 |
+
+**Findings.**
+
+* The default velocity method reproduced its Schreiber result on 'Plug-in
+  Gait' data: foot strike bias -0.4 ms (MAE 13 ms) in able-bodied adults and
+  +0.9 ms (MAE 27 ms) after stroke; Zeni detected foot strike 45 to 52 ms
+  early.
+* Foot off (Zeni, used by the default) was unbiased in able-bodied adults
+  (+0.3 ms, MAE 11 ms) and 18 ms early after stroke.
+* O'Connor matched the default for foot strike in able-bodied adults but
+  produced many extra events (759 in 450 trials) and found only half of the
+  foot strikes after stroke.
+* Missed events after stroke concentrated in people walking slower than about
+  0.35 m/s (for example 0.1 m/s), the limitation already seen for very slow
+  walking above. Pathological gait has larger errors (SD 29 to 39 ms):
+  check events visually (`plot_gait_events()`) or use force plate events where
+  available.
+* The data revealed a reader problem, now fixed: C3D files with labels of two
+  subject prefixes kept the prefixes, so heel and pelvis markers were not
+  found.
