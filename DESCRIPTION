@@ -3,9 +3,10 @@ Title: Clinical Gait Analysis from Motion Capture, Markerless and Other Systems
 Version: 0.1.0.9000
 Authors@R: c(
     person("N.", "Kasselmann", role = "aut"),
-    person("R.", "Heller", email = "raban.heller@uni-ulm.de",
-           role = c("aut", "cre", "cph"),
-           comment = c(affiliation = "Ulm University"))
+    person("Kevin", "Dallaker", role = "aut"),
+    person("Hans-Joachim", "Riesner", role = "aut"),
+    person("Gerhard", "Achatz", role = "aut"),
+    person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph"), comment = c(affiliation = "Ulm University"))
   )
 Description: Reads gait data from marker-based motion capture ('C3D' files
     and 'Vicon Nexus' text exports), musculoskeletal modelling files

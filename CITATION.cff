@@ -6,6 +6,12 @@ version: 0.1.0.9000
 authors:
 - family-names: Kasselmann
   given-names: N.
+- family-names: Dallaker
+  given-names: Kevin
+- family-names: Riesner
+  given-names: Hans-Joachim
+- family-names: Achatz
+  given-names: Gerhard
 - family-names: Heller
   given-names: R.
   affiliation: "Ulm University"
