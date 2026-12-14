@@ -40,7 +40,6 @@ Authors:
 \itemize{
   \item R. Heller \email{raban.heller@uni-ulm.de} (affiliation: Ulm University) [copyright holder]
   \item N. Kasselmann
-  \item Kevin Dallaker
   \item Hans-Joachim Riesner
   \item Gerhard Achatz
 }
