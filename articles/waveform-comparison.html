@@ -38,7 +38,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">gaitR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -180,12 +180,15 @@ averages before calculating an index.</p>
 <p>The signed index is
 <code>200 * (left - right) / (left + right)</code>. Its absolute value
 is also returned. This is the explicitly oriented mean-normalised index
-associated with <a href="https://pubmed.ncbi.nlm.nih.gov/2958572/" class="external-link">Robinson, Herzog and
-Nigg (1987)</a>; implementations differ in which side is subtracted or
-whether the result is absolute. Here a positive signed index always
-means a larger left value. The left/right ratio has equality at one. The
-signed log ratio, <code>100 * (log(left) - log(right))</code>, has
-equality at zero and changes sign when the limbs are exchanged.</p>
+associated with Robinson, Herzog and Nigg (1987)<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;Robinson RO, Herzog W, Nigg BM (1987). Use of force
+platform variables to quantify the effects of chiropractic manipulation
+on gait symmetry. &lt;em&gt;J Manipulative Physiol Ther&lt;/em&gt;, 10(4):172–176.
+PMID: 2958572.&lt;/p&gt;"><sup>1</sup></a>; implementations
+differ in which side is subtracted or whether the result is absolute.
+Here a positive signed index always means a larger left value. The
+left/right ratio has equality at one. The signed log ratio,
+<code>100 * (log(left) - log(right))</code>, has equality at zero and
+changes sign when the limbs are exchanged.</p>
 <div class="figure">
 <img src="waveform-comparison_files/figure-html/symmetry-figure-1.png" class="r-plt" alt="For synthetic positive left-to-right ratios, a signed symmetry index and a signed log ratio cross zero at equality. Swapping the limbs reverses the sign, while the two formulas have different ranges." width="100%"><p class="caption">
 Mathematical examples only. Both signed measures retain direction, but
@@ -214,6 +217,7 @@ externally supplied original feature basis, a documented control
 reference and independent numerical verification; it supplies no default
 basis.</p>
 </div>
+
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>

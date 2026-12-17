@@ -1,6 +1,6 @@
 # Changelog
 
-## gaitR (development version)
+## gaitR 0.2.0
 
 - [`gait_widget()`](https://cttir.github.io/gaitR/reference/gait_widget.md)
   adds optional, offline-capable 3D inspection with linked curves, event

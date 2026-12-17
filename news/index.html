@@ -15,7 +15,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">gaitR</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +58,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="gaitr-development-version">gaitR (development version)<a class="anchor" aria-label="anchor" href="#gaitr-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="gaitr-020">gaitR 0.2.0<a class="anchor" aria-label="anchor" href="#gaitr-020"></a></h2>
 <ul><li>
 <code><a href="../reference/gait_widget.html">gait_widget()</a></code> adds optional, offline-capable 3D inspection with linked curves, event navigation, camera presets, keyboard playback controls, static fallback and view/data export. The README uses four equal camera tiles above aligned angle and force traces. The static SVG preview does not require Cairo or a display server.</li>
 <li>Event comparison uses maximum-cardinality one-to-one matching before minimising timing error. Duplicate annotations cannot reuse detections; reports distinguish missed events from timing accuracy among matches.</li>
@@ -81,7 +81,7 @@
 <li>Event-frame validation accepts either nearest sample at exact half-frame ties, avoiding platform-dependent rounding failures without changing times.</li>
 <li>The documented Kuopio marker set has a gated role fallback and measured cluster views. Its complete pelvis-cluster centroid tracks progression; it is not presented as an anatomical hip centre. Recordings without usable geometry now stop with a clear message instead of internal plotting errors.</li>
 </ul><div class="section level3">
-<h3 id="validation-across-open-datasets-and-a-published-calculator-development-version">Validation across open datasets and a published calculator<a class="anchor" aria-label="anchor" href="#validation-across-open-datasets-and-a-published-calculator-development-version"></a></h3>
+<h3 id="validation-across-open-datasets-and-a-published-calculator-0-2-0">Validation across open datasets and a published calculator<a class="anchor" aria-label="anchor" href="#validation-across-open-datasets-and-a-published-calculator-0-2-0"></a></h3>
 <ul><li><p><code><a href="../reference/gait_read_c3d.html">gait_read_c3d()</a></code> typed all model outputs as markers (point type labels were read with length 0); angles, moments and powers now get their type and unit again. Positions stored in m or cm are converted to mm on reading (C3D and ‘Vicon Nexus’ CSV). Events without a context take the side from the label (<code>LHS</code>, <code>RTO</code>). Analog offsets of unsigned data are read unsigned.</p></li>
 <li><p><code><a href="../reference/gait_profile_score.html">gait_profile_score()</a></code>: the overall score counts the pelvis once (15 Gait Variable Scores, as in Baker et al. 2009); before, it averaged 18. Checked against the GDI-GPS calculator of Baker (2009): identical to 1e-14 degrees.</p></li>
 <li><p><code><a href="../reference/gait_cycles.html">gait_cycles()</a></code> marks cycles that span more than one stride (<code>opposite_events</code>) or are more than 1.5 times as long as the median cycle (<code>long</code>) as invalid.</p></li>

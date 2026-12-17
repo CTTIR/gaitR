@@ -40,5 +40,5 @@ gait_write_c3d(tr, f)
 gait_read_c3d(f)
 #> <gait_trial> lab space, 333 frames at 100 Hz (3.33 s)
 #> Points: angle 6, marker 12
-#> Meta: system = gaitR 0.1.0.9000
+#> Meta: system = gaitR 0.2.0
 ```

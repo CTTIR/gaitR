@@ -98,13 +98,12 @@ gait_symmetry(left = c(1, 1.2, 0), right = c(1, 1, 0), unit = "s")
 
 The signed index is `200 * (left - right) / (left + right)`. Its
 absolute value is also returned. This is the explicitly oriented
-mean-normalised index associated with [Robinson, Herzog and Nigg
-(1987)](https://pubmed.ncbi.nlm.nih.gov/2958572/); implementations
-differ in which side is subtracted or whether the result is absolute.
-Here a positive signed index always means a larger left value. The
-left/right ratio has equality at one. The signed log ratio,
-`100 * (log(left) - log(right))`, has equality at zero and changes sign
-when the limbs are exchanged.
+mean-normalised index associated with Robinson, Herzog and Nigg
+(1987)[^1]; implementations differ in which side is subtracted or
+whether the result is absolute. Here a positive signed index always
+means a larger left value. The left/right ratio has equality at one. The
+signed log ratio, `100 * (log(left) - log(right))`, has equality at zero
+and changes sign when the limbs are exchanged.
 
 ![For synthetic positive left-to-right ratios, a signed symmetry index
 and a signed log ratio cross zero at equality. Swapping the limbs
@@ -134,3 +133,8 @@ implementation](https://cttir.github.io/gaitR/articles/gait-deviation-index.md)
 requires an externally supplied original feature basis, a documented
 control reference and independent numerical verification; it supplies no
 default basis.
+
+[^1]: Robinson RO, Herzog W, Nigg BM (1987). Use of force platform
+    variables to quantify the effects of chiropractic manipulation on
+    gait symmetry. *J Manipulative Physiol Ther*, 10(4):172–176. PMID:
+    2958572.
