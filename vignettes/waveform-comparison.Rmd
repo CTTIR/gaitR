@@ -98,11 +98,15 @@ gait_symmetry(left = c(1, 1.2, 0), right = c(1, 1, 0), unit = "s")
 
 The signed index is `200 * (left - right) / (left + right)`. Its absolute value
 is also returned. This is the explicitly oriented mean-normalised index
-associated with [Robinson, Herzog and Nigg (1987)](https://pubmed.ncbi.nlm.nih.gov/2958572/); implementations differ in
+associated with Robinson, Herzog and Nigg (1987)[^robinson1987]; implementations differ in
 which side is subtracted or whether the result is absolute. Here a positive
 signed index always means a larger left value. The left/right ratio has equality
 at one. The signed log ratio, `100 * (log(left) - log(right))`, has equality at
 zero and changes sign when the limbs are exchanged.
+
+[^robinson1987]: Robinson RO, Herzog W, Nigg BM (1987). Use of force platform
+    variables to quantify the effects of chiropractic manipulation on gait
+    symmetry. *J Manipulative Physiol Ther*, 10(4):172–176. PMID: 2958572.
 
 ```{r symmetry-figure, echo=FALSE, fig.alt="For synthetic positive left-to-right ratios, a signed symmetry index and a signed log ratio cross zero at equality. Swapping the limbs reverses the sign, while the two formulas have different ranges.", fig.cap="Mathematical examples only. Both signed measures retain direction, but their values are on different scales and are not interchangeable clinical cutoffs."}
 ratio <- exp(seq(log(.4), log(2.5), length.out = 101))

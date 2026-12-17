@@ -1,6 +1,6 @@
 Package: gaitR
 Title: Clinical Gait Analysis from Motion Capture, Markerless and Other Systems
-Version: 0.1.0.9000
+Version: 0.2.0
 Authors@R: c(
     person("N.", "Kasselmann", role = "aut"),
     person("R.", "Heller", email = "raban.heller@uni-ulm.de",
@@ -32,6 +32,8 @@ Description: Reads gait data from marker-based motion capture ('C3D' files
     <doi:10.1038/s41597-023-02767-y>). Optional interfaces hand data to and
     from 'Python' gait tools through 'reticulate'.
 License: MIT + file LICENSE
+Copyright: The Insole-GAITRite fixture is distributed under CC BY 4.0;
+    see inst/extdata/insole-gaitrite/README.md for its source and attribution.
 Encoding: UTF-8
 Language: en-GB
 Roxygen: list(markdown = TRUE)

@@ -1,4 +1,4 @@
-# gaitR (development version)
+# gaitR 0.2.0
 
 
 * `gait_widget()` adds optional, offline-capable 3D inspection with linked

@@ -19,3 +19,4 @@
 ^vignettes/figures/walk\.gif$
 ^man/figures/showcase-.*$
 ^man/figures/logo-.*$
+^cran-comments\.md$
