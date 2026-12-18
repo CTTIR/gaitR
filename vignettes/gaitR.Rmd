@@ -38,9 +38,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
                       dpi = 110, out.width = "100%")
 ```
 
-gaitR takes gait data from a file to gait events, gait cycles,
-spatiotemporal parameters and graphics. This vignette follows one trial
-through the whole chain.
+The analysis of a single trial in gaitR is described from file import to the
+identification of gait events and gait cycles, the assessment of
+spatiotemporal parameters and their graphical representation.
 
 ```{r setup}
 library(gaitR)
@@ -159,8 +159,8 @@ gait_history(trial)
 
 ## See it in three dimensions
 
-With full-body markers and force plates, the walk can be drawn in three
-dimensions, with the ground reaction force under the feet:
+Full-body markers and force plates allow a three-dimensional representation of
+the walk, including the ground reaction force under the feet:
 
 ```{r skeleton, fig.alt = "Recorded full-body markers and model joint centres with a force vector at 3.30 seconds.", fig.height = 3}
 healthy <- gait_events_forceplate(vancriekinge_trials$healthy_1)

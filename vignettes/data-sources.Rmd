@@ -38,9 +38,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
                       dpi = 110, out.width = "100%")
 ```
 
-gaitR brings data from different systems into the same `gait_trial`
-structure. The shared processing interface supports method comparisons, but
-equivalent structure alone does not establish equivalent measurements.
+In gaitR, data obtained from different systems are represented in the same
+`gait_trial` structure. The shared processing interface supports method
+comparisons, but equivalent structure alone does not establish equivalent
+measurements.
 
 ```{r setup}
 library(gaitR)
@@ -192,9 +193,9 @@ insole$meta$insole_gaitrite$reference_clock
 nrow(insole$events)
 ```
 
-The auxiliary synchronization JSON is retained without applying its offsets;
-its complete clock-transform convention is not documented in this release.
-Import the right foot in a separate call, and establish common clocks before
+The auxiliary synchronization JSON is retained. Its offsets are not applied,
+as the full clock-transform convention is undocumented in this release. Import
+the right foot in a separate call, and establish common clocks before
 comparing feet or reference contacts. Raw values must not be interpreted as
 newtons, kilopascals or laboratory COP coordinates. This is a demonstrated
 reader for one published layout, not a wearable agreement study or universal
@@ -273,8 +274,8 @@ storage and rounded text exports can introduce small numerical differences.
 ## Comparing systems
 
 Because all sources share one structure, a comparison reduces to running the
-same chain on both trials. Here the same simulated walk is "measured" by a
-marker system and by a 30 Hz video:
+same chain on both trials. In this example, the same simulated walk is
+"measured" using a marker system and a 30 Hz video:
 
 ```{r compare}
 sim <- gait_simulate(n_strides = 8, seed = 2)

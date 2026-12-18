@@ -16,9 +16,10 @@ library(gaitR)
 source("figure-recipes.R")
 ```
 
-An analysis can contain several cycles per recording, several recordings per
-visit and several visits per person. Keeping these levels explicit prevents a
-participant with more recorded strides from dominating the result.
+In a single analysis, several cycles may be available per recording, several
+recordings per visit and several visits per person. Keeping these levels
+explicit prevents a participant with more recorded strides from dominating the
+result.
 
 ## Recordings with study identity
 
@@ -94,9 +95,9 @@ patchwork::wrap_plots(p1, p2) + patchwork::plot_annotation(
   caption = "Synthetic example; equal trial weighting within each visit. No clinical threshold or inference is implied.")
 ```
 
-Inspect `baseline_n_trials`, `followup_n_trials`, the corresponding total-trial
-counts, finite-value counts and missing-value counts before interpreting a
-change. A change in the original measurement unit is not automatically
+Before interpreting a change, examine `baseline_n_trials`, `followup_n_trials`
+and the corresponding counts of total trials, finite values and missing
+values. A change in the original measurement unit is not automatically
 clinically important. [Reliability and agreement](reliability.html) explains
 measurement error, SEM and MDC; a treatment-effect model requires its own
 design and assumptions.
