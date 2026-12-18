@@ -96,19 +96,19 @@
 
     
     
-<p>A stable ranking of people can coexist with a substantial measurement
-offset. For a gait study, specify the question before choosing the
-statistic: repeatability of one visit, reliability of an average, or
+<p>A substantial measurement offset can persist despite a stable ranking
+of individuals. For a gait study, specify the question before choosing
+the statistic: repeatability of one visit, reliability of an average, or
 agreement between matched measurements. The examples below are
 <strong>simulated measurements</strong>, not clinical validation
 data.</p>
 <div class="section level2">
 <h2 id="a-systematic-offset-changes-the-question">A systematic offset changes the question<a class="anchor" aria-label="anchor" href="#a-systematic-offset-changes-the-question"></a>
 </h2>
-<p>Here, 24 simulated participants each have three speed measurements.
-The second and third occasions have deliberately added offsets of 0.10
-and 0.14 m/s. Each row is one participant; each column is the same
-occasion across participants.</p>
+<p>In this example, three speed measurements are available for each of
+the 24 simulated participants. The second and third occasions have
+deliberately added offsets of 0.10 and 0.14 m/s. Each row is one
+participant; each column is the same occasion across participants.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">472</span><span class="op">)</span></span>
 <span><span class="va">true_speed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">1.8</span>, length.out <span class="op">=</span> <span class="fl">24</span><span class="op">)</span></span>

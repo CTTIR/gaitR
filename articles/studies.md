@@ -1,9 +1,9 @@
 # Participants, visits and reference strata
 
-An analysis can contain several cycles per recording, several recordings
-per visit and several visits per person. Keeping these levels explicit
-prevents a participant with more recorded strides from dominating the
-result.
+In a single analysis, several cycles may be available per recording,
+several recordings per visit and several visits per person. Keeping
+these levels explicit prevents a participant with more recorded strides
+from dominating the result.
 
 ## Recordings with study identity
 
@@ -105,10 +105,10 @@ linking the same person. A second panel shows each paired change;
 neither panel treats repeated cycles as independent
 people.](studies_files/figure-html/change-figure-1.png)
 
-Inspect `baseline_n_trials`, `followup_n_trials`, the corresponding
-total-trial counts, finite-value counts and missing-value counts before
-interpreting a change. A change in the original measurement unit is not
-automatically clinically important. [Reliability and
+Before interpreting a change, examine `baseline_n_trials`,
+`followup_n_trials` and the corresponding counts of total trials, finite
+values and missing values. A change in the original measurement unit is
+not automatically clinically important. [Reliability and
 agreement](https://cttir.github.io/gaitR/articles/reliability.md)
 explains measurement error, SEM and MDC; a treatment-effect model
 requires its own design and assumptions.

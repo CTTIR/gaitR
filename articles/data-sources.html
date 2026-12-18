@@ -115,8 +115,8 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="gaitR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="gaitR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p>gaitR brings data from different systems into the same
-<code>gait_trial</code> structure. The shared processing interface
+<p>In gaitR, data obtained from different systems are represented in the
+same <code>gait_trial</code> structure. The shared processing interface
 supports method comparisons, but equivalent structure alone does not
 establish equivalent measurements.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -324,15 +324,14 @@ trial’s event table:</p>
 <span><span class="co">#&gt; [1] "original GAITRite clock; unaligned"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">insole</span><span class="op">$</span><span class="va">events</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
-<p>The auxiliary synchronization JSON is retained without applying its
-offsets; its complete clock-transform convention is not documented in
-this release. Import the right foot in a separate call, and establish
-common clocks before comparing feet or reference contacts. Raw values
-must not be interpreted as newtons, kilopascals or laboratory COP
-coordinates. This is a demonstrated reader for one published layout, not
-a wearable agreement study or universal GAITRite import. Auxiliary
-metadata may contain free text or paths and should be reviewed before
-sharing.</p>
+<p>The auxiliary synchronization JSON is retained. Its offsets are not
+applied, as the full clock-transform convention is undocumented in this
+release. Import the right foot in a separate call, and establish common
+clocks before comparing feet or reference contacts. Raw values must not
+be interpreted as newtons, kilopascals or laboratory COP coordinates.
+This is a demonstrated reader for one published layout, not a wearable
+agreement study or universal GAITRite import. Auxiliary metadata may
+contain free text or paths and should be reviewed before sharing.</p>
 </div>
 <div class="section level3">
 <h3 id="markerless-keypoints">Markerless keypoints<a class="anchor" aria-label="anchor" href="#markerless-keypoints"></a>
@@ -425,8 +424,9 @@ numerical differences.</p>
 <h2 id="comparing-systems">Comparing systems<a class="anchor" aria-label="anchor" href="#comparing-systems"></a>
 </h2>
 <p>Because all sources share one structure, a comparison reduces to
-running the same chain on both trials. Here the same simulated walk is
-“measured” by a marker system and by a 30 Hz video:</p>
+running the same chain on both trials. In this example, the same
+simulated walk is “measured” using a marker system and a 30 Hz
+video:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_simulate.html">gait_simulate</a></span><span class="op">(</span>n_strides <span class="op">=</span> <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">video</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_to_image.html">gait_to_image</a></span><span class="op">(</span><span class="va">sim</span>, view <span class="op">=</span> <span class="st">"sagittal"</span>, rate <span class="op">=</span> <span class="fl">30</span>, noise <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>

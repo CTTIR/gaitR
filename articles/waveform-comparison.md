@@ -1,10 +1,10 @@
 # Waveform differences and bilateral symmetry
 
-A curve can preserve its shape while shifting by several degrees. A
-bilateral ratio can change simply because a measurement’s zero was
-redefined. This article shows how to keep those distinctions visible.
-All examples are synthetic; none defines a clinical threshold or a
-normative population.
+A shift of several degrees can occur without a change in the shape of
+the curve. A bilateral ratio can change simply because a measurement’s
+zero was redefined. This article shows how to keep those distinctions
+visible. All examples are synthetic; none defines a clinical threshold
+or a normative population.
 
 ## Compare the same quantity on the same phase grid
 
@@ -100,10 +100,10 @@ The signed index is `200 * (left - right) / (left + right)`. Its
 absolute value is also returned. This is the explicitly oriented
 mean-normalised index associated with Robinson, Herzog and Nigg
 (1987)[^1]; implementations differ in which side is subtracted or
-whether the result is absolute. Here a positive signed index always
-means a larger left value. The left/right ratio has equality at one. The
-signed log ratio, `100 * (log(left) - log(right))`, has equality at zero
-and changes sign when the limbs are exchanged.
+whether the result is absolute. A positive signed index in this analysis
+always denotes a larger value on the left. The left/right ratio has
+equality at one. The signed log ratio, `100 * (log(left) - log(right))`,
+has equality at zero and changes sign when the limbs are exchanged.
 
 ![For synthetic positive left-to-right ratios, a signed symmetry index
 and a signed log ratio cross zero at equality. Swapping the limbs

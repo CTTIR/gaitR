@@ -1,17 +1,17 @@
 # Reliability, measurement error and agreement
 
-A stable ranking of people can coexist with a substantial measurement
-offset. For a gait study, specify the question before choosing the
+A substantial measurement offset can persist despite a stable ranking of
+individuals. For a gait study, specify the question before choosing the
 statistic: repeatability of one visit, reliability of an average, or
 agreement between matched measurements. The examples below are
 **simulated measurements**, not clinical validation data.
 
 ## A systematic offset changes the question
 
-Here, 24 simulated participants each have three speed measurements. The
-second and third occasions have deliberately added offsets of 0.10 and
-0.14 m/s. Each row is one participant; each column is the same occasion
-across participants.
+In this example, three speed measurements are available for each of the
+24 simulated participants. The second and third occasions have
+deliberately added offsets of 0.10 and 0.14 m/s. Each row is one
+participant; each column is the same occasion across participants.
 
 ``` r
 

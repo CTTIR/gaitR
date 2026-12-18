@@ -2,10 +2,10 @@
 
 ![gaitR logo](figures/logo.svg)![gaitR logo](figures/logo-dark.svg)
 
-Every number that gaitR reports per gait cycle depends on two things:
-when the foot strikes the ground and leaves it, and, for kinetics, the
-force under the foot. This article explains how gaitR finds both and how
-well that agrees with reference data. The checks cover nine open event
+The values reported by gaitR for each gait cycle depend on the timing of
+initial contact and foot-off and, for kinetic measurements, on the force
+under the foot. This article explains how gaitR finds both and how well
+that agrees with reference data. The checks cover nine open event
 datasets, an OpenSim reader dataset and a published GPS calculator
 example. Reproducible scripts are in the `validation/` folder of the
 source repository. The aggregate summary and its provenance are shipped
@@ -100,11 +100,11 @@ force-plate contacts.
 
 ### Bias and participant uncertainty
 
-Each point below is the mean of the participant-specific biases;
-participants with at least one successful match have equal weight.
-People with no matches remain in the coverage denominator but have no
-defined timing bias. Bars are 95% percentile bootstrap intervals from
-2,000 resamples of participants (seed 20261210). They describe
+Each point represents the mean of the participant-specific biases.
+Participants with at least one successful match contribute equally to
+this mean. People with no matches remain in the coverage denominator but
+have no defined timing bias. Bars are 95% percentile bootstrap intervals
+from 2,000 resamples of participants (seed 20261210). They describe
 between-participant uncertainty in these recordings, rather than
 treating every repeated stride as an independent person. The table below
 also retains the event-pooled statistics for comparison with the earlier
@@ -396,8 +396,9 @@ laboratory, against 25 ms for the method of Zeni et al.
 Automatic classification has a specific limitation: the pelvis must
 remain within a 400 mm horizontal range. In the stress run, four Fukuchi
 and eight van der Zee treadmill recordings exceeded this limit
-(400.3–761.2 mm), were treated as overground and produced no default
-events. The default threshold was kept fixed throughout the validation.
+(400.3–761.2 mm). These recordings were treated as overground and
+yielded no default events. The default threshold was kept fixed
+throughout the validation.
 
 For a recording **independently known to be a treadmill trial**,
 explicit conversion provides a reproducible override:

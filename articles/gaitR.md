@@ -2,9 +2,9 @@
 
 ![gaitR logo](figures/logo.svg)![gaitR logo](figures/logo-dark.svg)
 
-gaitR takes gait data from a file to gait events, gait cycles,
-spatiotemporal parameters and graphics. This vignette follows one trial
-through the whole chain.
+The analysis of a single trial in gaitR is described from file import to
+the identification of gait events and gait cycles, the assessment of
+spatiotemporal parameters and their graphical representation.
 
 ``` r
 
@@ -254,17 +254,18 @@ gait_history(trial)
 #> # A tibble: 5 × 3
 #>   step          details                                      when               
 #>   <chr>         <chr>                                        <dttm>             
-#> 1 create        source = walk_sim.c3d                        2026-12-18 10:22:45
-#> 2 read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-18 10:22:45
-#> 3 filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-18 10:22:45
-#> 4 detect_events method = velocity, sides = left/right, even… 2026-12-18 10:22:46
-#> 5 cycles        source = algorithm, cycles = 5, valid = 5    2026-12-18 10:22:47
+#> 1 create        source = walk_sim.c3d                        2026-12-18 16:27:37
+#> 2 read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-18 16:27:37
+#> 3 filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-18 16:27:37
+#> 4 detect_events method = velocity, sides = left/right, even… 2026-12-18 16:27:38
+#> 5 cycles        source = algorithm, cycles = 5, valid = 5    2026-12-18 16:27:39
 ```
 
 ## See it in three dimensions
 
-With full-body markers and force plates, the walk can be drawn in three
-dimensions, with the ground reaction force under the feet:
+Full-body markers and force plates allow a three-dimensional
+representation of the walk, including the ground reaction force under
+the feet:
 
 ``` r
 

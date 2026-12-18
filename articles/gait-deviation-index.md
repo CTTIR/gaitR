@@ -1,7 +1,7 @@
 # Gait Deviation Index with a supplied reference
 
-The original Gait Deviation Index (GDI) compresses nine kinematic curves
-into 15 feature coefficients, measures their distance from a control
+The original Gait Deviation Index (GDI) represents nine kinematic curves
+by 15 feature coefficients, measures their distance from a control
 centre, and standardises the natural logarithm of that distance. The
 method is described by [Schwartz and Rozumalski
 (2008)](https://doi.org/10.1016/j.gaitpost.2008.05.001).
@@ -99,9 +99,9 @@ before scoring.
 
 ## Register and verify a reference
 
-The following is a template for an externally prepared reference. It is
-not run in this article because no original coefficients or control data
-are distributed with the package.
+The following is a template for an externally prepared reference. This
+calculation is omitted here because neither the original coefficients
+nor the control data are supplied with the package.
 
 ``` r
 
@@ -152,10 +152,10 @@ units. Its 38 independent control curves also reproduced the supplied
 reference moments. The workbook, original coefficients and person-level
 curves are not included.
 
-The shipped tests use explicitly artificial coordinate vectors with
-distances and scores known by algebra. They verify ordering, projection,
-logarithmic scaling, separate side/cycle handling, missingness, unit
-declarations and rejection of inconsistent reference inputs. Those
-artificial vectors are not offered as a GDI reference. Numerical
-reproduction is distinct from clinical validation or measurement
-equivalence across acquisition systems.
+The supplied tests use deliberately constructed coordinate vectors for
+which distances and scores are known algebraically. They verify
+ordering, projection, logarithmic scaling, separate side/cycle handling,
+missingness, unit declarations and rejection of inconsistent reference
+inputs. Those artificial vectors are not offered as a GDI reference.
+Numerical reproduction is distinct from clinical validation or
+measurement equivalence across acquisition systems.

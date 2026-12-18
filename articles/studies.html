@@ -96,10 +96,10 @@
 
     
     
-<p>An analysis can contain several cycles per recording, several
-recordings per visit and several visits per person. Keeping these levels
-explicit prevents a participant with more recorded strides from
-dominating the result.</p>
+<p>In a single analysis, several cycles may be available per recording,
+several recordings per visit and several visits per person. Keeping
+these levels explicit prevents a participant with more recorded strides
+from dominating the result.</p>
 <div class="section level2">
 <h2 id="recordings-with-study-identity">Recordings with study identity<a class="anchor" aria-label="anchor" href="#recordings-with-study-identity"></a>
 </h2>
@@ -186,13 +186,12 @@ treatment benefit.</p>
 <span><span class="fu">patchwork</span><span class="fu">::</span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">p2</span><span class="op">)</span> <span class="op">+</span> <span class="fu">patchwork</span><span class="fu">::</span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_annotation.html" class="external-link">plot_annotation</a></span><span class="op">(</span></span>
 <span>  caption <span class="op">=</span> <span class="st">"Synthetic example; equal trial weighting within each visit. No clinical threshold or inference is implied."</span><span class="op">)</span></span></code></pre></div>
 <p><img src="studies_files/figure-html/change-figure-1.png" class="r-plt" alt="Synthetic participant speeds before and after a visit, with lines linking the same person. A second panel shows each paired change; neither panel treats repeated cycles as independent people." width="672" style="display: block; margin: auto;"></p>
-<p>Inspect <code>baseline_n_trials</code>,
-<code>followup_n_trials</code>, the corresponding total-trial counts,
-finite-value counts and missing-value counts before interpreting a
-change. A change in the original measurement unit is not automatically
-clinically important. <a href="reliability.html">Reliability and
-agreement</a> explains measurement error, SEM and MDC; a
-treatment-effect model requires its own design and assumptions.</p>
+<p>Before interpreting a change, examine <code>baseline_n_trials</code>,
+<code>followup_n_trials</code> and the corresponding counts of total
+trials, finite values and missing values. A change in the original
+measurement unit is not automatically clinically important. <a href="reliability.html">Reliability and agreement</a> explains
+measurement error, SEM and MDC; a treatment-effect model requires its
+own design and assumptions.</p>
 </div>
 <div class="section level2">
 <h2 id="prespecified-reference-strata">Prespecified reference strata<a class="anchor" aria-label="anchor" href="#prespecified-reference-strata"></a>

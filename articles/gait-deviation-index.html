@@ -96,8 +96,8 @@
 
     
     
-<p>The original Gait Deviation Index (GDI) compresses nine kinematic
-curves into 15 feature coefficients, measures their distance from a
+<p>The original Gait Deviation Index (GDI) represents nine kinematic
+curves by 15 feature coefficients, measures their distance from a
 control centre, and standardises the natural logarithm of that distance.
 The method is described by <a href="https://doi.org/10.1016/j.gaitpost.2008.05.001" class="external-link">Schwartz and
 Rozumalski (2008)</a>.</p>
@@ -189,9 +189,9 @@ intended side/cycles before scoring.</p>
 <div class="section level2">
 <h2 id="register-and-verify-a-reference">Register and verify a reference<a class="anchor" aria-label="anchor" href="#register-and-verify-a-reference"></a>
 </h2>
-<p>The following is a template for an externally prepared reference. It
-is not run in this article because no original coefficients or control
-data are distributed with the package.</p>
+<p>The following is a template for an externally prepared reference.
+This calculation is omitted here because neither the original
+coefficients nor the control data are supplied with the package.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Prepared outside the package from an identified original source:</span></span>
 <span><span class="va">reference_inputs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"my-verified-original-gdi-inputs.rds"</span><span class="op">)</span></span>
@@ -238,13 +238,13 @@ repository. Maximum absolute discrepancy was below <span class="math inline">4\t
 independent control curves also reproduced the supplied reference
 moments. The workbook, original coefficients and person-level curves are
 not included.</p>
-<p>The shipped tests use explicitly artificial coordinate vectors with
-distances and scores known by algebra. They verify ordering, projection,
-logarithmic scaling, separate side/cycle handling, missingness, unit
-declarations and rejection of inconsistent reference inputs. Those
-artificial vectors are not offered as a GDI reference. Numerical
-reproduction is distinct from clinical validation or measurement
-equivalence across acquisition systems.</p>
+<p>The supplied tests use deliberately constructed coordinate vectors
+for which distances and scores are known algebraically. They verify
+ordering, projection, logarithmic scaling, separate side/cycle handling,
+missingness, unit declarations and rejection of inconsistent reference
+inputs. Those artificial vectors are not offered as a GDI reference.
+Numerical reproduction is distinct from clinical validation or
+measurement equivalence across acquisition systems.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

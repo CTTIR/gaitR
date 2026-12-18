@@ -115,19 +115,19 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="gaitR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="gaitR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p>Comparing two systems requires correspondence in <strong>time,
-physical landmarks, coordinate frames and units</strong> before it
-requires a statistical test. This article uses known synthetic
-transformations, so the recovered alignment can be checked against
-truth. These checks do not establish clinical agreement between any
-particular systems.</p>
+<p>Before two systems are compared statistically, correspondence in
+<strong>time, physical landmarks, coordinate frames and units</strong>
+must be established. This article uses known synthetic transformations,
+so the recovered alignment can be checked against truth. These checks do
+not establish clinical agreement between any particular systems.</p>
 <div class="section level2">
 <h2 id="align-clocks-with-independent-anchors">Align clocks with independent anchors<a class="anchor" aria-label="anchor" href="#align-clocks-with-independent-anchors"></a>
 </h2>
 <p>Three paired synchronisation pulses map the acquisition clock to the
-reference clock. Here the offset is 0.20 s and the rate differs by 0.2%.
-<code>drift = FALSE</code> fits only an offset; turn on drift only when
-the acquisition protocol supports estimating it.</p>
+reference clock. In this example, the offset amounts to 0.20 s and the
+difference in rate to 0.2%. <code>drift = FALSE</code> fits only an
+offset; turn on drift only when the acquisition protocol supports
+estimating it.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_simulate.html">gait_simulate</a></span><span class="op">(</span>n_strides <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">anchors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span></span>

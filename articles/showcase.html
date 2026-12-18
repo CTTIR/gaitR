@@ -115,13 +115,13 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="gaitR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="gaitR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p>This article walks through what gaitR does with real clinical gait
-data. All figures are drawn from data that ship with the package: six
-walking trials and a normative reference from the open dataset of Van
-Criekinge et al. (2023), which the authors released under CC0 (public
-domain). They recorded 138 able-bodied adults aged 21 to 86 years and 50
-people after stroke with a ‘Vicon’ system, the ‘Plug-in Gait’ model and
-force plates.</p>
+<p>The application of gaitR is illustrated using clinical gait data. All
+figures are based on the data supplied with the package: six walking
+trials and a normative reference from the open dataset of Van Criekinge
+et al. (2023), which the authors released under CC0 (public domain).
+They recorded 138 able-bodied adults aged 21 to 86 years and 50 people
+after stroke with a ‘Vicon’ system, the ‘Plug-in Gait’ model and force
+plates.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cttir.github.io/gaitR/">gaitR</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"figure-recipes.R"</span><span class="op">)</span></span>
@@ -150,8 +150,8 @@ cut-off frequency can be chosen with Winter’s residual analysis.</p>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_residual_cutoff.html">gait_residual_cutoff</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_fill_gaps.html">gait_fill_gaps</a></span><span class="op">(</span><span class="va">st</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_residual_cutoff.html">plot_residual_cutoff</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="showcase_files/figure-html/residual-1.png" class="r-plt" alt="Trajectory residual versus filter cutoff for the bundled stroke recording." width="100%"></p>
-<p>The residual flattens early here because ‘Vicon Nexus’ had already
-filtered the exported trajectories. Each step is logged:</p>
+<p>The early plateau of the residual is attributable to prior filtering
+of the exported trajectories by ‘Vicon Nexus’. Each step is logged:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">st</span> <span class="op">&lt;-</span> <span class="va">st</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/gait_fill_gaps.html">gait_fill_gaps</a></span><span class="op">(</span>max_gap <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -297,9 +297,9 @@ normative mean into one number in degrees (Baker et al. 2009); the Gait
 Variable Scores show where it comes from. Here they are for both people
 against the same reference. The standard score requires all nine
 specified variables for each evaluated side. An incomplete profile
-raises an error; <code>allow_partial = TRUE</code> explicitly produces a
-labelled partial profile with missing-variable counts, which must not be
-interpreted as standard GPS:</p>
+raises an error. Setting <code>allow_partial = TRUE</code> explicitly
+produces a labelled partial profile with counts of missing variables.
+This result must not be interpreted as standard GPS:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="fu"><a href="../reference/gait_profile_score.html">gait_profile_score</a></span><span class="op">(</span><span class="va">healthy</span>, <span class="va">vancriekinge_reference</span><span class="op">)</span>, group <span class="op">=</span> <span class="st">"Able-bodied"</span><span class="op">)</span>,</span>
@@ -409,7 +409,7 @@ to see how measurement noise affects event detection:</p>
 <div class="section level2">
 <h2 id="interactive-app">Interactive app<a class="anchor" aria-label="anchor" href="#interactive-app"></a>
 </h2>
-<p>Everything shown here is also available without writing code:
+<p>All analyses shown here can also be performed without writing code:
 <code><a href="../reference/gait_app.html">gait_app()</a></code> opens an app that runs on your own computer
 only. It loads the example data, a simulated trial or your own C3D, CSV,
 TRC, MOT or keypoint file, and shows events, curves with the normative

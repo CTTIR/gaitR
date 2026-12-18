@@ -2,10 +2,10 @@
 
 ![gaitR logo](figures/logo.svg)![gaitR logo](figures/logo-dark.svg)
 
-gaitR is written in pure R, but many gait tools are written in Python:
-pose estimation (‘MediaPipe’, ‘OpenPose’ wrappers), ‘OpenSim’ scripting
-and the C3D library ‘ezc3d’. gaitR exchanges data with them through
-**reticulate**.
+Although gaitR is implemented entirely in R, many tools for gait
+analysis are written in Python: pose estimation (‘MediaPipe’, ‘OpenPose’
+wrappers), ‘OpenSim’ scripting and the C3D library ‘ezc3d’. gaitR
+exchanges data with them through **reticulate**.
 
 ``` r
 
@@ -70,14 +70,15 @@ ggplot(d, aes(time, value, colour = series, linetype = series)) +
 numerical difference. The bridge preserves the acquisition clock and
 millimetre units.](python_files/figure-html/bridge-fidelity-1.png)
 
-This always-executed example checks the dictionary layout in R. It is
-distinct from the optional **actual NumPy** transfer below. The
-package’s Python test job executes that transfer and checks coordinate
-arrays, event timing, character missingness, signal/analog units, rates
-and processing history. Cycles and derived truth annotations are not
-transferred: recompute cycles from the retained events, and keep
-simulation truth with the source trial. A bridge transfers data; it does
-not automatically implement any Python analysis method.
+This always-executed example checks the dictionary layout in R. The
+optional **actual NumPy** transfer described below is a separate
+procedure. The package’s Python test job executes that transfer and
+checks coordinate arrays, event timing, character missingness,
+signal/analog units, rates and processing history. Cycles and derived
+truth annotations are not transferred: recompute cycles from the
+retained events, and keep simulation truth with the source trial. A
+bridge transfers data; it does not automatically implement any Python
+analysis method.
 
 ## From R to Python and back
 

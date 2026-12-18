@@ -2,10 +2,10 @@
 
 ![gaitR logo](figures/logo.svg)![gaitR logo](figures/logo-dark.svg)
 
-gaitR brings data from different systems into the same `gait_trial`
-structure. The shared processing interface supports method comparisons,
-but equivalent structure alone does not establish equivalent
-measurements.
+In gaitR, data obtained from different systems are represented in the
+same `gait_trial` structure. The shared processing interface supports
+method comparisons, but equivalent structure alone does not establish
+equivalent measurements.
 
 ``` r
 
@@ -249,15 +249,14 @@ nrow(insole$events)
 #> [1] 0
 ```
 
-The auxiliary synchronization JSON is retained without applying its
-offsets; its complete clock-transform convention is not documented in
-this release. Import the right foot in a separate call, and establish
-common clocks before comparing feet or reference contacts. Raw values
-must not be interpreted as newtons, kilopascals or laboratory COP
-coordinates. This is a demonstrated reader for one published layout, not
-a wearable agreement study or universal GAITRite import. Auxiliary
-metadata may contain free text or paths and should be reviewed before
-sharing.
+The auxiliary synchronization JSON is retained. Its offsets are not
+applied, as the full clock-transform convention is undocumented in this
+release. Import the right foot in a separate call, and establish common
+clocks before comparing feet or reference contacts. Raw values must not
+be interpreted as newtons, kilopascals or laboratory COP coordinates.
+This is a demonstrated reader for one published layout, not a wearable
+agreement study or universal GAITRite import. Auxiliary metadata may
+contain free text or paths and should be reviewed before sharing.
 
 ### Markerless keypoints
 
@@ -371,8 +370,8 @@ numerical differences.
 ## Comparing systems
 
 Because all sources share one structure, a comparison reduces to running
-the same chain on both trials. Here the same simulated walk is
-“measured” by a marker system and by a 30 Hz video:
+the same chain on both trials. In this example, the same simulated walk
+is “measured” using a marker system and a 30 Hz video:
 
 ``` r
 

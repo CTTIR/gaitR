@@ -2,10 +2,10 @@
 
 ![gaitR logo](figures/logo.svg)![gaitR logo](figures/logo-dark.svg)
 
-This article walks through what gaitR does with real clinical gait data.
-All figures are drawn from data that ship with the package: six walking
+The application of gaitR is illustrated using clinical gait data. All
+figures are based on the data supplied with the package: six walking
 trials and a normative reference from the open dataset of Van Criekinge
-et al. (2023), which the authors released under CC0 (public domain).
+et al. (2023), which the authors released under CC0 (public domain).
 They recorded 138 able-bodied adults aged 21 to 86 years and 50 people
 after stroke with a ‘Vicon’ system, the ‘Plug-in Gait’ model and force
 plates.
@@ -47,8 +47,8 @@ plot_residual_cutoff(r)
 ![Trajectory residual versus filter cutoff for the bundled stroke
 recording.](showcase_files/figure-html/residual-1.png)
 
-The residual flattens early here because ‘Vicon Nexus’ had already
-filtered the exported trajectories. Each step is logged:
+The early plateau of the residual is attributable to prior filtering of
+the exported trajectories by ‘Vicon Nexus’. Each step is logged:
 
 ``` r
 
@@ -243,9 +243,9 @@ normative mean into one number in degrees (Baker et al. 2009); the Gait
 Variable Scores show where it comes from. Here they are for both people
 against the same reference. The standard score requires all nine
 specified variables for each evaluated side. An incomplete profile
-raises an error; `allow_partial = TRUE` explicitly produces a labelled
-partial profile with missing-variable counts, which must not be
-interpreted as standard GPS:
+raises an error. Setting `allow_partial = TRUE` explicitly produces a
+labelled partial profile with counts of missing variables. This result
+must not be interpreted as standard GPS:
 
 ``` r
 
@@ -387,7 +387,7 @@ attr(comparison, "summary")
 
 ## Interactive app
 
-Everything shown here is also available without writing code:
+All analyses shown here can also be performed without writing code:
 [`gait_app()`](https://cttir.github.io/gaitR/reference/gait_app.md)
 opens an app that runs on your own computer only. It loads the example
 data, a simulated trial or your own C3D, CSV, TRC, MOT or keypoint file,

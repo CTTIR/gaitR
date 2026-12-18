@@ -2,18 +2,18 @@
 
 ![gaitR logo](figures/logo.svg)![gaitR logo](figures/logo-dark.svg)
 
-Comparing two systems requires correspondence in **time, physical
-landmarks, coordinate frames and units** before it requires a
-statistical test. This article uses known synthetic transformations, so
-the recovered alignment can be checked against truth. These checks do
-not establish clinical agreement between any particular systems.
+Before two systems are compared statistically, correspondence in **time,
+physical landmarks, coordinate frames and units** must be established.
+This article uses known synthetic transformations, so the recovered
+alignment can be checked against truth. These checks do not establish
+clinical agreement between any particular systems.
 
 ## Align clocks with independent anchors
 
 Three paired synchronisation pulses map the acquisition clock to the
-reference clock. Here the offset is 0.20 s and the rate differs by 0.2%.
-`drift = FALSE` fits only an offset; turn on drift only when the
-acquisition protocol supports estimating it.
+reference clock. In this example, the offset amounts to 0.20 s and the
+difference in rate to 0.2%. `drift = FALSE` fits only an offset; turn on
+drift only when the acquisition protocol supports estimating it.
 
 ``` r
 

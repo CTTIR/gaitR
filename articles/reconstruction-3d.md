@@ -2,13 +2,13 @@
 
 ![gaitR logo](figures/logo.svg)![gaitR logo](figures/logo-dark.svg)
 
-This article builds a three-dimensional picture of walking in stages:
-one instant, several points of view, a whole gait cycle, the forces
-under the feet and finally an animation. It uses the trials of the open
-dataset of Van Criekinge et al. (2023, CC0) that ship with the package:
-an able-bodied adult (`healthy_*`) and a person after stroke
-(`stroke_*`), recorded with ‘Vicon Nexus’, the full-body ‘Plug-in Gait’
-model and force plates.
+The three-dimensional representation of walking is developed in
+successive steps: one instant, several points of view, a whole gait
+cycle, the forces under the feet and finally an animation. It uses the
+trials of the open dataset of Van Criekinge et al. (2023, CC0) that ship
+with the package: an able-bodied adult (`healthy_*`) and a person after
+stroke (`stroke_*`), recorded with ‘Vicon Nexus’, the full-body ‘Plug-in
+Gait’ model and force plates.
 
 ``` r
 
@@ -68,9 +68,9 @@ colours.](reconstruction-3d_files/figure-html/views-1.png)
 ## Stage 3: a gait cycle at a glance
 
 Several instants in one picture give a stroboscopic view, from light to
-dark. Between two foot strikes of the right foot, the able-bodied adult
-covers more ground than the person after stroke, and in the stroke trial
-the right arm swings much less than the left:
+dark. Between two successive right foot strikes, the able-bodied adult
+covers a greater distance than the person after stroke. In the stroke
+trial, the right arm swings considerably less than the left:
 
 ``` r
 
@@ -203,8 +203,8 @@ and vertical-force traces. Playback is slowed to 40
 percent.](../reference/figures/showcase-hero.png)
 
 Other views are named pairs of azimuth and elevation, for example
-`views = list(Behind = c(-90, 8), Above = c(-30, 60))`. The `variables`
-argument chooses the curves below the figure.
+`views = list(Behind = c(-90, 8), Above = c(-30, 60))`. The curves
+displayed below the figure are specified by the `variables` argument.
 
 ## Interactive inspection
 

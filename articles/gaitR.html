@@ -115,9 +115,9 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="gaitR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="gaitR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p>gaitR takes gait data from a file to gait events, gait cycles,
-spatiotemporal parameters and graphics. This vignette follows one trial
-through the whole chain.</p>
+<p>The analysis of a single trial in gaitR is described from file import
+to the identification of gait events and gait cycles, the assessment of
+spatiotemporal parameters and their graphical representation.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cttir.github.io/gaitR/">gaitR</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"figure-recipes.R"</span><span class="op">)</span></span></code></pre></div>
@@ -323,17 +323,18 @@ frame with <code>variable</code>, <code>percent</code>,
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 3</span></span></span>
 <span><span class="co">#&gt;   step          details                                      when               </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                        <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>             </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> create        source = walk_sim.c3d                        2026-12-18 <span style="color: #949494;">10:22:45</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-18 <span style="color: #949494;">10:22:45</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-18 <span style="color: #949494;">10:22:45</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> detect_events method = velocity, sides = left/right, even… 2026-12-18 <span style="color: #949494;">10:22:46</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> cycles        source = algorithm, cycles = 5, valid = 5    2026-12-18 <span style="color: #949494;">10:22:47</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> create        source = walk_sim.c3d                        2026-12-18 <span style="color: #949494;">16:27:37</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-18 <span style="color: #949494;">16:27:37</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-18 <span style="color: #949494;">16:27:37</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> detect_events method = velocity, sides = left/right, even… 2026-12-18 <span style="color: #949494;">16:27:38</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> cycles        source = algorithm, cycles = 5, valid = 5    2026-12-18 <span style="color: #949494;">16:27:39</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="see-it-in-three-dimensions">See it in three dimensions<a class="anchor" aria-label="anchor" href="#see-it-in-three-dimensions"></a>
 </h2>
-<p>With full-body markers and force plates, the walk can be drawn in
-three dimensions, with the ground reaction force under the feet:</p>
+<p>Full-body markers and force plates allow a three-dimensional
+representation of the walk, including the ground reaction force under
+the feet:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">healthy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_forceplates.html">gait_events_forceplate</a></span><span class="op">(</span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">healthy_1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_skeleton_3d.html">plot_skeleton_3d</a></span><span class="op">(</span><span class="va">healthy</span>, time <span class="op">=</span> <span class="fl">3.3</span><span class="op">)</span></span></code></pre></div>
