@@ -237,29 +237,30 @@ normalised curves are stacked:</p>
 <span><span class="co">#&gt;   less than 90% of samples set to <span style="color: #0000BB;">"NA"</span>.</span></span>
 <span><span class="co">#&gt;   Fill short gaps first with `gait_fill_gaps()`.</span></span>
 <span><span class="va">cycles_stroke</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gait_cycles.html">gait_cycles</a></span><span class="op">(</span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">stroke_1</span>, source <span class="op">=</span> <span class="st">"file"</span><span class="op">)</span></span></code></pre></div>
-<p>The sagittal-plane kinematics of the able-bodied adult lie within the
-normative band (grey, mean ± SD of 138 adults); the coloured bands show
-the person’s own variability between cycles:</p>
+<p>In the able-bodied adult, sagittal-plane kinematics lie within the
+normative band (grey, mean ± SD of 138 adults). The coloured bands
+indicate the variability between gait cycles in this individual:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sagittal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"R"</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HipAngles"</span>, <span class="st">"KneeAngles"</span>, <span class="st">"AnkleAngles"</span><span class="op">)</span>,</span>
 <span>                                            each <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_gait_curves.html">plot_gait_curves</a></span><span class="op">(</span><span class="va">healthy</span>, variables <span class="op">=</span> <span class="va">sagittal</span>, reference <span class="op">=</span> <span class="va">vancriekinge_reference</span>,</span>
 <span>                 x <span class="op">=</span> <span class="fu"><a href="../reference/gait_cycles.html">gait_cycles</a></span><span class="op">(</span><span class="va">vancriekinge_trials</span><span class="op">$</span><span class="va">healthy_1</span>, source <span class="op">=</span> <span class="st">"file"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="showcase_files/figure-html/curves-healthy-1.png" class="r-plt" alt="Sagittal joint curves for one able-bodied adult against the reference mean plus or minus one standard deviation." width="100%"></p>
-<p>After stroke, the picture changes: the right knee flexes clearly less
-in swing than the left, the left hip does not extend fully in terminal
-stance, and the left knee stays flexed during stance. The dashed lines
-mark foot off:</p>
+<p>In the participant examined after stroke, flexion of the right knee
+during swing is appreciably less than that of the left knee. The left
+hip does not extend fully in terminal stance, and the left knee remains
+flexed during stance. The dashed lines indicate foot-off:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_gait_curves.html">plot_gait_curves</a></span><span class="op">(</span><span class="va">stroke</span>, variables <span class="op">=</span> <span class="va">sagittal</span>, reference <span class="op">=</span> <span class="va">vancriekinge_reference</span>,</span>
 <span>                 x <span class="op">=</span> <span class="va">cycles_stroke</span><span class="op">)</span></span></code></pre></div>
 <p><img src="showcase_files/figure-html/curves-stroke-1.png" class="r-plt" alt="Sagittal joint curves for one person after stroke, with left and right variability and a normative band." width="100%"></p>
-<p>The same works in the frontal and transverse planes, and for the
-joint moments and powers computed by ‘Plug-in Gait’. Kinetics are only
-meaningful while the foot is on a force plate, so
-<code><a href="../reference/gait_cycles.html">gait_cycles()</a></code> marks those cycles in the column
-<code>force_plate</code>; the function above keeps moments and powers
-only from them (the reference was built the same way):</p>
+<p>The same procedure applies to the frontal and transverse planes and
+to the joint moments and powers calculated by ‘Plug-in Gait’. Kinetic
+measurements are interpretable only while the foot is on a force plate.
+The corresponding cycles are identified by <code><a href="../reference/gait_cycles.html">gait_cycles()</a></code> in
+the column <code>force_plate</code>. The function above retains moments
+and powers only for these cycles. The same criterion was applied to the
+reference data:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_gait_curves.html">plot_gait_curves</a></span><span class="op">(</span><span class="va">stroke</span>, variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"LPelvisAngles"</span>, <span class="st">"RPelvisAngles"</span>, <span class="st">"LHipAngles"</span>,</span>
 <span>                                       <span class="st">"RHipAngles"</span>, <span class="st">"LFootProgressAngles"</span>,</span>

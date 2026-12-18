@@ -152,9 +152,9 @@ stroke <- person("stroke", c(kinematics, kinetics))
 cycles_stroke <- gait_cycles(vancriekinge_trials$stroke_1, source = "file")
 ```
 
-The sagittal-plane kinematics of the able-bodied adult lie within the
-normative band (grey, mean ± SD of 138 adults); the coloured bands show
-the person’s own variability between cycles:
+In the able-bodied adult, sagittal-plane kinematics lie within the
+normative band (grey, mean ± SD of 138 adults). The coloured bands
+indicate the variability between gait cycles in this individual:
 
 ``` r
 
@@ -168,10 +168,10 @@ plot_gait_curves(healthy, variables = sagittal, reference = vancriekinge_referen
 mean plus or minus one standard
 deviation.](showcase_files/figure-html/curves-healthy-1.png)
 
-After stroke, the picture changes: the right knee flexes clearly less in
-swing than the left, the left hip does not extend fully in terminal
-stance, and the left knee stays flexed during stance. The dashed lines
-mark foot off:
+In the participant examined after stroke, flexion of the right knee
+during swing is appreciably less than that of the left knee. The left
+hip does not extend fully in terminal stance, and the left knee remains
+flexed during stance. The dashed lines indicate foot-off:
 
 ``` r
 
@@ -183,13 +183,14 @@ plot_gait_curves(stroke, variables = sagittal, reference = vancriekinge_referenc
 variability and a normative
 band.](showcase_files/figure-html/curves-stroke-1.png)
 
-The same works in the frontal and transverse planes, and for the joint
-moments and powers computed by ‘Plug-in Gait’. Kinetics are only
-meaningful while the foot is on a force plate, so
+The same procedure applies to the frontal and transverse planes and to
+the joint moments and powers calculated by ‘Plug-in Gait’. Kinetic
+measurements are interpretable only while the foot is on a force plate.
+The corresponding cycles are identified by
 [`gait_cycles()`](https://cttir.github.io/gaitR/reference/gait_cycles.md)
-marks those cycles in the column `force_plate`; the function above keeps
-moments and powers only from them (the reference was built the same
-way):
+in the column `force_plate`. The function above retains moments and
+powers only for these cycles. The same criterion was applied to the
+reference data:
 
 ``` r
 

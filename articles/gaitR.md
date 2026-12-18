@@ -254,11 +254,11 @@ gait_history(trial)
 #> # A tibble: 5 × 3
 #>   step          details                                      when               
 #>   <chr>         <chr>                                        <dttm>             
-#> 1 create        source = walk_sim.c3d                        2026-12-18 16:27:37
-#> 2 read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-18 16:27:37
-#> 3 filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-18 16:27:37
-#> 4 detect_events method = velocity, sides = left/right, even… 2026-12-18 16:27:38
-#> 5 cycles        source = algorithm, cycles = 5, valid = 5    2026-12-18 16:27:39
+#> 1 create        source = walk_sim.c3d                        2026-12-18 17:57:59
+#> 2 read_c3d      engine = r, format = intel, frames = 451, p… 2026-12-18 17:57:59
+#> 3 filter        Butterworth low-pass, 2nd order dual pass, … 2026-12-18 17:57:59
+#> 4 detect_events method = velocity, sides = left/right, even… 2026-12-18 17:58:01
+#> 5 cycles        source = algorithm, cycles = 5, valid = 5    2026-12-18 17:58:02
 ```
 
 ## See it in three dimensions
